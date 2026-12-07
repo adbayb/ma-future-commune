@@ -89,6 +89,29 @@ describe("shared HTTP retry boundaries", () => {
 		expect(cause).toBeInstanceOf(HttpTransportError);
 	});
 
+	test("should download binary files unencoded and retry truncated ones", async () => {
+		const fetcher = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(
+				new Response(new Uint8Array(2), { headers: { "Content-Length": "4" } }),
+			)
+			.mockResolvedValueOnce(
+				new Response(new Uint8Array(4), { headers: { "Content-Length": "4" } }),
+			);
+
+		const request = createBytesClient({ fetcher })("https://example.test");
+
+		await vi.runAllTimersAsync();
+		await expect(request).resolves.toHaveLength(4);
+
+		expect(fetcher.mock.calls[0]?.[1]?.headers).toStrictEqual({
+			"Accept": "application/octet-stream",
+			"Accept-Encoding": "identity",
+		});
+
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	});
+
 	test("should retry truncated JSON but keep persistently malformed data fatal", async () => {
 		const fetcher = vi
 			.fn<typeof fetch>()

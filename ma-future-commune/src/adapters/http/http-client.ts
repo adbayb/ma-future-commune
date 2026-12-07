@@ -127,7 +127,7 @@ const sleep = async (durationMs: number) => {
  * @returns A function fetching a URL as JSON.
  */
 export const createJsonClient = (options: HttpClientOptions = {}): GetJson => {
-	return createHttpClient(options, "application/json", async (response) => {
+	return createHttpClient(options, { Accept: "application/json" }, async (response) => {
 		return response.json() as Promise<unknown>;
 	});
 };
@@ -139,7 +139,7 @@ export const createJsonClient = (options: HttpClientOptions = {}): GetJson => {
  * @returns A function fetching a URL as text.
  */
 export const createTextClient = (options: HttpClientOptions = {}): GetText => {
-	return createHttpClient(options, "text/csv, text/plain, */*", async (response) => {
+	return createHttpClient(options, { Accept: "text/csv, text/plain, */*" }, async (response) => {
 		return response.text();
 	});
 };
@@ -151,14 +151,33 @@ export const createTextClient = (options: HttpClientOptions = {}): GetText => {
  * @returns A function fetching a URL as bytes.
  */
 export const createBytesClient = (options: HttpClientOptions = {}): GetBytes => {
-	return createHttpClient(options, "application/octet-stream", async (response) => {
-		return new Uint8Array(await response.arrayBuffer());
-	});
+	return createHttpClient(
+		options,
+		// Binary files are usually compressed already; an on-the-fly encoding hides truncation.
+		{ "Accept": "application/octet-stream", "Accept-Encoding": "identity" },
+		async (response) => {
+			const bytes = new Uint8Array(await response.arrayBuffer());
+			const expectedLength = Number(response.headers.get("content-length") ?? Number.NaN);
+
+			if (
+				response.headers.get("content-encoding") === null &&
+				Number.isFinite(expectedLength) &&
+				bytes.length !== expectedLength
+			) {
+				// Same classification as an interrupted body, so the download is retried.
+				throw new TypeError("terminated", {
+					cause: new Error(`Received ${bytes.length} of ${expectedLength} bytes`),
+				});
+			}
+
+			return bytes;
+		},
+	);
 };
 
 const createHttpClient = <Body>(
 	options: HttpClientOptions,
-	accept: string,
+	headers: Readonly<Record<string, string>>,
 	readBody: (response: Response) => Promise<Body>,
 ) => {
 	const {
@@ -206,7 +225,7 @@ const createHttpClient = <Body>(
 	const fetchBody = async (url: string, attempt: number): Promise<Body> => {
 		try {
 			const response = await fetcher(url, {
-				headers: { Accept: accept },
+				headers,
 				signal: AbortSignal.timeout(timeoutMs),
 			});
 
