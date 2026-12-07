@@ -1,5 +1,14 @@
+export { createCachedJsonClient } from "./cached-json-client";
 export type { GetBytes, GetJson, GetText, HttpClientOptions } from "./http-client";
-export { createBytesClient, createJsonClient, createTextClient, HttpError } from "./http-client";
+
+export {
+	createBytesClient,
+	createJsonClient,
+	createTextClient,
+	HttpError,
+	HttpTransportError,
+} from "./http-client";
+
 export { lookupInBatches } from "./lookup-in-batches";
 
 export {

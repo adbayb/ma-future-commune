@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { HttpError } from "../http";
+import { HttpError, HttpTransportError } from "../http";
 import { GeorisquesNaturalRisksAdapter } from "./natural-risks-adapter";
 
 const stubClayRisk = (clayRisk: Record<string, unknown>) => {
@@ -17,7 +17,16 @@ describe("georisquesNaturalRisks with a stubbed API", () => {
 		vi.restoreAllMocks();
 	});
 
-	test("should retain other communes when the risk report returns HTTP 404", async () => {
+	test.each([
+		new HttpError(
+			"https://georisques.gouv.fr/api/v1/resultats_rapport_risque?code_insee=98611",
+			404,
+		),
+		new HttpTransportError(
+			"https://georisques.gouv.fr/api/v1/resultats_rapport_risque?code_insee=98611",
+			new TypeError("fetch failed"),
+		),
+	])("should retain other communes when the risk report is unavailable: %s", async (cause) => {
 		const warning = vi.spyOn(console, "warn").mockImplementation(() => {
 			/* Empty */
 		});
@@ -28,12 +37,7 @@ describe("georisquesNaturalRisks with a stubbed API", () => {
 			.mockResolvedValueOnce({ data: [] })
 			.mockResolvedValueOnce({ data: [] })
 			.mockResolvedValueOnce({ data: [], results: 0, total_pages: 0 })
-			.mockRejectedValueOnce(
-				new HttpError(
-					"https://georisques.gouv.fr/api/v1/resultats_rapport_risque?code_insee=98611",
-					404,
-				),
-			)
+			.mockRejectedValueOnce(cause)
 			.mockResolvedValueOnce({ data: [] })
 			.mockResolvedValueOnce({ data: [{ zone_sismicite: "3" }] })
 			.mockResolvedValueOnce({ data: [{ classe_potentiel: 2 }] })
@@ -57,7 +61,7 @@ describe("georisquesNaturalRisks with a stubbed API", () => {
 		});
 
 		expect(warning).toHaveBeenCalledWith(
-			"[Géorisques] Data unavailable for 98611: HTTP 404 on https://georisques.gouv.fr/api/v1/resultats_rapport_risque?code_insee=98611",
+			`[Géorisques] Data unavailable for 98611: ${cause.message}`,
 		);
 	});
 

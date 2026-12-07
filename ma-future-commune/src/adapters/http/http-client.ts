@@ -37,6 +37,58 @@ export class HttpError extends Error {
 
 const RETRYABLE_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
 
+const TRANSPORT_CODES = new Set([
+	"EAI_AGAIN",
+	"ECONNREFUSED",
+	"ECONNRESET",
+	"ENOTFOUND",
+	"EPIPE",
+	"ETIMEDOUT",
+	"UND_ERR_BODY_TIMEOUT",
+	"UND_ERR_CONNECT_TIMEOUT",
+	"UND_ERR_HEADERS_TIMEOUT",
+	"UND_ERR_SOCKET",
+]);
+
+export class HttpTransportError extends Error {
+	public constructor(url: string, cause: unknown) {
+		super(`Transport retries exhausted on ${url}`, { cause });
+		this.name = "HttpTransportError";
+	}
+}
+
+export const isTransientHttpError = (error: unknown): boolean => {
+	return (
+		error instanceof HttpTransportError ||
+		(error instanceof HttpError && RETRYABLE_STATUSES.has(error.status))
+	);
+};
+
+const isTransportFailure = (error: unknown): boolean => {
+	return (
+		error instanceof Error &&
+		(error.name === "AbortError" ||
+			error.name === "TimeoutError" ||
+			(error instanceof TypeError &&
+				(error.message === "fetch failed" || error.message === "terminated")) ||
+			("code" in error && typeof error.code === "string" && TRANSPORT_CODES.has(error.code)))
+	);
+};
+
+const retryDelay = (error: unknown, attempt: number): number => {
+	const header =
+		error instanceof HttpError ? error.response?.headers.get("retry-after") : undefined;
+
+	if (header === null || header === undefined) {
+		return Math.min(30_000, 2 ** attempt * 1000);
+	}
+
+	const seconds = Number(header);
+	const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
+
+	return Math.min(30_000, requested > 0 ? requested : 2 ** attempt * 1000);
+};
+
 const sleep = async (durationMs: number) => {
 	return new Promise((resolve) => {
 		setTimeout(resolve, durationMs);
@@ -127,40 +179,46 @@ const createHttpClient = <Body>(
 	};
 
 	const fetchBody = async (url: string, attempt: number): Promise<Body> => {
-		let response: Response;
-
 		try {
-			response = await fetcher(url, {
+			const response = await fetcher(url, {
 				headers: { Accept: accept },
 				signal: AbortSignal.timeout(timeoutMs),
 			});
+
+			if (!response.ok) {
+				throw new HttpError(url, response.status, response);
+			}
+
+			return await readBody(response);
 		} catch (error) {
-			if (attempt >= retries) {
+			const transportFailure = isTransportFailure(error);
+
+			if (
+				!transportFailure &&
+				!isTransientHttpError(error) &&
+				!(error instanceof SyntaxError)
+			) {
 				throw error;
 			}
 
-			await sleep(2 ** attempt * 1000);
+			if (attempt >= retries) {
+				if (transportFailure) {
+					throw new HttpTransportError(url, error);
+				}
+
+				throw error;
+			}
+
+			if (error instanceof HttpError) {
+				await error.response?.body?.cancel().catch((error_: unknown) => {
+					console.warn(`Cannot discard failed response on ${url}:`, error_);
+				});
+			}
+
+			await sleep(retryDelay(error, attempt));
 
 			return fetchBody(url, attempt + 1);
 		}
-
-		if (response.ok) {
-			return readBody(response);
-		}
-
-		if (!RETRYABLE_STATUSES.has(response.status) || attempt >= retries) {
-			throw new HttpError(url, response.status, response);
-		}
-
-		const retryAfterSeconds = Number(response.headers.get("retry-after"));
-
-		await sleep(
-			Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
-				? retryAfterSeconds * 1000
-				: 2 ** attempt * 1000,
-		);
-
-		return fetchBody(url, attempt + 1);
 	};
 
 	return async (url: string) => {

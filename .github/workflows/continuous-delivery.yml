@@ -78,13 +78,27 @@ jobs:
                     gh release download "$tag" --pattern cities.json --dir ma-future-commune/snapshot
                     mv ma-future-commune/snapshot/cities.json ma-future-commune/snapshot/previous.json
                   fi
+            - name: Restore successful API responses
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ma-future-commune/snapshot/http-cache-v1
+                  key: snapshot-http-v1-${{ github.run_id }}-${{ github.run_attempt }}
+                  restore-keys: snapshot-http-v1-
             - name: Ingest public data
+              id: ingest
+              timeout-minutes: 300
               run: |
                   if [ -f ma-future-commune/snapshot/previous.json ]; then
                     pnpm --filter ma-future-commune ingest snapshot/cities.json snapshot/previous.json
                   else
                     pnpm --filter ma-future-commune ingest snapshot/cities.json
                   fi
+            - name: Save API checkpoints even when ingestion fails
+              if: always() && steps.ingest.outcome != '' && steps.ingest.outcome != 'skipped'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ma-future-commune/snapshot/http-cache-v1
+                  key: snapshot-http-v1-${{ github.run_id }}-${{ github.run_attempt }}
             - name: Verify the snapshot builds within the GitHub Pages limit
               env:
                   DATA_SOURCE: snapshot

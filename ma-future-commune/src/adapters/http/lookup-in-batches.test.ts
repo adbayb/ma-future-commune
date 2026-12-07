@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { HttpError } from "./http-client";
+import { HttpError, HttpTransportError } from "./http-client";
 import { lookupInBatches } from "./lookup-in-batches";
 
 describe("batch lookup recovery", () => {
@@ -74,25 +74,57 @@ describe("batch lookup recovery", () => {
 		expect(fetchBatch).toHaveBeenCalledWith(["19"]);
 	});
 
-	test.each([400, 401, 403, 429, 503])(
-		"should propagate HTTP %i with its cause",
-		async (status) => {
-			const error = new HttpError("https://example.test", status);
+	test.each([400, 401, 403])("should propagate HTTP %i with its cause", async (status) => {
+		const error = new HttpError("https://example.test", status);
 
-			await expect(
-				lookupInBatches({
-					batchSize: 2,
-					cityCodes: ["44109", "98611"],
-					fetchBatch: vi.fn().mockRejectedValue(error),
-					source: "Test API",
-				}),
-			).rejects.toHaveProperty("cause", error);
+		await expect(
+			lookupInBatches({
+				batchSize: 2,
+				cityCodes: ["44109", "98611"],
+				fetchBatch: vi.fn().mockRejectedValue(error),
+				source: "Test API",
+			}),
+		).rejects.toHaveProperty("cause", error);
+	});
+
+	test.each([
+		new HttpTransportError("https://example.test", new TypeError("fetch failed")),
+		new HttpError("https://example.test", 429),
+		new HttpError("https://example.test", 503),
+	])(
+		"should omit an exhausted transient batch without multiplying retries: %s",
+		async (cause) => {
+			const warning = vi.spyOn(console, "warn").mockImplementation(() => {
+				/* Empty */
+			});
+
+			const fetchBatch = vi
+				.fn()
+				.mockRejectedValueOnce(cause)
+				.mockResolvedValueOnce([["74010", "Annecy"]]);
+
+			const result = await lookupInBatches({
+				batchSize: 2,
+				cityCodes: ["44109", "98611", "74010"],
+				fetchBatch,
+				source: "Test API",
+			});
+
+			expect(result).toStrictEqual(new Map([["74010", "Annecy"]]));
+			expect(fetchBatch.mock.calls).toStrictEqual([[["44109", "98611"]], [["74010"]]]);
+
+			expect(warning).toHaveBeenCalledWith(
+				`[Test API] Data unavailable for 44109, 98611: ${cause.message}`,
+			);
 		},
 	);
 
-	test("should reject missing shared exports without splitting or repeatedly downloading them", async () => {
-		const error = new HttpError("https://example.test/export.csv", 404);
-		const fetchBatch = vi.fn().mockRejectedValue(error);
+	test.each([
+		new HttpError("https://example.test/export.csv", 404),
+		new HttpError("https://example.test/export.csv", 503),
+		new HttpTransportError("https://example.test/export.csv", new TypeError("fetch failed")),
+	])("should reject unavailable shared exports without splitting: %s", async (cause) => {
+		const fetchBatch = vi.fn().mockRejectedValue(cause);
 
 		await expect(
 			lookupInBatches({
@@ -102,8 +134,48 @@ describe("batch lookup recovery", () => {
 				missingRecords: "reject",
 				source: "National export",
 			}),
-		).rejects.toHaveProperty("cause", error);
+		).rejects.toHaveProperty("cause", cause);
 
 		expect(fetchBatch.mock.calls).toStrictEqual([[["44109", "98611", "74010"]]]);
+	});
+
+	test.each([new SyntaxError("Malformed source"), new TypeError("Programming error")])(
+		"should preserve unexpected failures: %s",
+		async (cause) => {
+			await expect(
+				lookupInBatches({
+					batchSize: 1,
+					cityCodes: ["44109"],
+					fetchBatch: vi.fn().mockRejectedValue(cause),
+					source: "Test API",
+				}),
+			).rejects.toHaveProperty("cause", cause);
+		},
+	);
+
+	test("should stop a sustained source outage instead of retrying every remaining commune", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
+		const cityCodes = Array.from({ length: 100 }, (_, index) => {
+			return String(index);
+		});
+
+		const fetchBatch = vi.fn().mockRejectedValue(new HttpError("https://example.test", 503));
+
+		await expect(
+			lookupInBatches({
+				batchSize: 1,
+				cityCodes,
+				fetchBatch,
+				source: "Test API",
+			}),
+		).rejects.toHaveProperty(
+			"cause.message",
+			"[Test API] Repeated transient failures; source unavailable",
+		);
+
+		expect(fetchBatch).not.toHaveBeenCalledWith(["99"]);
 	});
 });

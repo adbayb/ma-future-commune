@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { createJsonClient } from "../http";
 import { GeoportailUrbanismePlanningDocumentAdapter } from "./planning-document-adapter";
 
@@ -14,6 +14,10 @@ const missingGrid = (grid: string) => {
 };
 
 describe("géoportail planning documents", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	test("should leave the document unavailable when the intercommunality is absent from the grid", async () => {
 		const missing = missingGrid("200071785");
 
@@ -74,7 +78,6 @@ describe("géoportail planning documents", () => {
 			),
 		],
 		["malformed JSON", new Response("not JSON", { status: 400 })],
-		["a server error", new Response("unavailable", { status: 503 })],
 	])("should reject %s", async (_scenario, response) => {
 		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
 			getGeoJson: vi.fn(),
@@ -87,6 +90,28 @@ describe("géoportail planning documents", () => {
 		await expect(adapter.findByCityCodes(["02001"])).rejects.toHaveProperty(
 			"cause.status",
 			response.status,
+		);
+	});
+
+	test("should mark an exhausted server failure as unavailable rather than infer an RNU document", async () => {
+		const warning = vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
+		const response = new Response("unavailable", { status: 503 });
+
+		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
+			getGeoJson: vi.fn(),
+			getGpuJson: createJsonClient({
+				fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+				retries: 0,
+			}),
+		});
+
+		await expect(adapter.findByCityCodes(["02001"])).resolves.toStrictEqual(new Map());
+
+		expect(warning).toHaveBeenCalledWith(
+			expect.stringContaining("Data unavailable for 02001: HTTP 503"),
 		);
 	});
 });

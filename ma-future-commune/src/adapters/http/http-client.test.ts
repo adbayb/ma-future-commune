@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+	createBytesClient,
+	createJsonClient,
+	createTextClient,
+	HttpTransportError,
+} from "./http-client";
+
+const failedBody = () => {
+	return new Response(
+		new ReadableStream({
+			start(controller) {
+				controller.error(new TypeError("terminated"));
+			},
+		}),
+	);
+};
+
+const captureFailure = async (request: Promise<unknown>): Promise<unknown> => {
+	try {
+		await request;
+	} catch (error) {
+		return error;
+	}
+
+	throw new Error("Expected the request to reject");
+};
+
+describe("shared HTTP retry boundaries", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+	});
+
+	test("should retry ECONNRESET and preserve the exhausted cause", async () => {
+		const reset = Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" });
+		const failure = new TypeError("fetch failed", { cause: reset });
+		const fetcher = vi.fn<typeof fetch>().mockRejectedValue(failure);
+		const getJson = createJsonClient({ fetcher, retries: 2 });
+		const request = captureFailure(getJson("https://example.test"));
+
+		await vi.runAllTimersAsync();
+
+		const cause = await request;
+
+		expect(cause).toMatchObject({ name: "HttpTransportError", cause: failure });
+
+		expect(
+			fetcher.mock.calls.map(([url]) => {
+				return url;
+			}),
+		).toStrictEqual(["https://example.test", "https://example.test", "https://example.test"]);
+	});
+
+	test.each([createJsonClient, createTextClient, createBytesClient])(
+		"should retry response-body connection resets for %s",
+		async (createClient) => {
+			const fetcher = vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(failedBody())
+				.mockResolvedValueOnce(new Response('"recovered"'));
+
+			const request = createClient({ fetcher })("https://example.test");
+
+			await vi.runAllTimersAsync();
+			await expect(request).resolves.toBeDefined();
+
+			expect(
+				fetcher.mock.calls.map(([url]) => {
+					return url;
+				}),
+			).toStrictEqual(["https://example.test", "https://example.test"]);
+		},
+	);
+
+	test("should classify exhausted body-read failures as transport errors", async () => {
+		const fetcher = vi.fn<typeof fetch>().mockResolvedValue(failedBody());
+		const client = createJsonClient({ fetcher, retries: 0 });
+		const request = captureFailure(client("https://example.test"));
+
+		await vi.runAllTimersAsync();
+
+		const cause = await request;
+
+		expect(cause).toBeInstanceOf(HttpTransportError);
+	});
+
+	test("should retry truncated JSON but keep persistently malformed data fatal", async () => {
+		const fetcher = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(new Response('{"incomplete":'))
+			.mockResolvedValueOnce(new Response("not JSON"));
+
+		const client = createJsonClient({ fetcher, retries: 1 });
+		const request = captureFailure(client("https://example.test"));
+
+		await vi.runAllTimersAsync();
+
+		const cause = await request;
+
+		expect(cause).toBeInstanceOf(SyntaxError);
+	});
+
+	test.each(["999999", new Date(Date.now() + 86_400_000).toUTCString()])(
+		"should cap Retry-After at 30 seconds for %s",
+		async (retryAfter) => {
+			const fetcher = vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(
+					new Response(undefined, {
+						headers: { "Retry-After": retryAfter },
+						status: 429,
+					}),
+				)
+				.mockResolvedValueOnce(Response.json({ recovered: true }));
+
+			const request = createJsonClient({ fetcher })("https://example.test");
+
+			await vi.advanceTimersByTimeAsync(29_999);
+
+			expect(
+				fetcher.mock.calls.map(([url]) => {
+					return url;
+				}),
+			).toStrictEqual(["https://example.test"]);
+
+			await vi.advanceTimersByTimeAsync(1);
+			await expect(request).resolves.toStrictEqual({ recovered: true });
+		},
+	);
+
+	test("should release the queue after an exhausted request", async () => {
+		const fetcher = vi
+			.fn<typeof fetch>()
+			.mockRejectedValueOnce(new DOMException("Timed out", "TimeoutError"))
+			.mockResolvedValueOnce(Response.json({ healthy: true }));
+
+		const getJson = createJsonClient({ concurrency: 1, fetcher, retries: 0 });
+		const failed = captureFailure(getJson("https://example.test/failed"));
+		const healthy = getJson("https://example.test/healthy");
+
+		await vi.runAllTimersAsync();
+
+		const cause = await failed;
+
+		expect(cause).toBeInstanceOf(HttpTransportError);
+		await expect(healthy).resolves.toStrictEqual({ healthy: true });
+	});
+
+	test("should not disguise authentication or programming failures as unavailable records", async () => {
+		const error = new TypeError("Invalid request configuration");
+		const fetcher = vi.fn<typeof fetch>().mockRejectedValue(error);
+		const client = createJsonClient({ fetcher });
+		const request = captureFailure(client("https://example.test"));
+
+		await vi.runAllTimersAsync();
+
+		const cause = await request;
+
+		expect(cause).toBe(error);
+	});
+});

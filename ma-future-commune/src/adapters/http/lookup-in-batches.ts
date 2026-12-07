@@ -1,10 +1,10 @@
-import { HttpError } from "./http-client";
+import { HttpError, isTransientHttpError } from "./http-client";
 
 type LookupInBatchesInput<Data> = {
 	batchSize: number;
 	cityCodes: readonly string[];
 	fetchBatch: (cityCodes: readonly string[]) => Promise<Iterable<readonly [string, Data]>>;
-	/** Use "reject" for shared exports, where HTTP 404 means the source file is missing. */
+	/** Use "reject" for mandatory shared exports rather than omitting unavailable records. */
 	missingRecords?: "omit" | "reject";
 	/** Source name included in failures. */
 	source: string;
@@ -12,7 +12,8 @@ type LookupInBatchesInput<Data> = {
 
 /**
  * Fetch per-commune data with bounded concurrent batches. HTTP 404 batches are split to isolate
- * missing records, which are logged and omitted. Other failures reject the lookup.
+ * missing records. Exhausted transient batches are logged and omitted without another retry tree.
+ * Unexpected failures and mandatory shared-export failures reject the lookup.
  *
  * @param input - The communes, batch size, and batch fetcher.
  * @returns The data found, by commune code.
@@ -24,6 +25,7 @@ export const lookupInBatches = async <Data>(
 	const result = new Map<string, Data>();
 	const batches: (readonly string[])[] = [];
 	const workerCount = 16;
+	let consecutiveTransientFailures = 0;
 	let nextBatch = 0;
 	let failure: Error | undefined;
 
@@ -39,18 +41,36 @@ export const lookupInBatches = async <Data>(
 		batch: readonly string[],
 	): Promise<readonly (readonly [string, Data])[]> => {
 		try {
-			return [...(await fetchBatch(batch))];
+			const entries = [...(await fetchBatch(batch))];
+
+			consecutiveTransientFailures = 0;
+
+			return entries;
 		} catch (error) {
 			if (
 				missingRecords === "reject" ||
-				!(error instanceof HttpError) ||
-				error.status !== 404
+				!(
+					(error instanceof HttpError && error.status === 404) ||
+					isTransientHttpError(error)
+				)
 			) {
 				throw error;
 			}
 
-			if (batch.length === 1) {
-				console.warn(`[${source}] Data unavailable for ${batch[0]}: ${error.message}`);
+			if (isTransientHttpError(error)) {
+				consecutiveTransientFailures += 1;
+
+				if (consecutiveTransientFailures >= workerCount) {
+					throw new Error(`[${source}] Repeated transient failures; source unavailable`, {
+						cause: error,
+					});
+				}
+			}
+
+			if (batch.length === 1 || isTransientHttpError(error)) {
+				const message = error instanceof Error ? error.message : String(error);
+
+				console.warn(`[${source}] Data unavailable for ${batch.join(", ")}: ${message}`);
 
 				return [];
 			}

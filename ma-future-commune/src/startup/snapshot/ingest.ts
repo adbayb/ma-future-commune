@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { createRealAdapters } from "../create-adapters";
 import { parseCitySnapshot } from "./city-snapshot";
 import { validateNationalSnapshot } from "./national-snapshot";
@@ -16,8 +17,12 @@ const previous =
 		: // oxlint-disable-next-line node/no-top-level-await -- This executable is never loaded with require.
 			parseCitySnapshot(await readFile(previousPath, "utf8"));
 
+const cacheDirectory = join(dirname(output), "http-cache-v1");
+
+console.log(`HTTP checkpoints: ${cacheDirectory} (successful JSON responses, maximum age 24h)`);
+
 // oxlint-disable-next-line node/no-top-level-await -- This executable is never loaded with require.
-const snapshot = await createCitySnapshot(createRealAdapters(), () => {
+const snapshot = await createCitySnapshot(createRealAdapters(cacheDirectory), () => {
 	return new Date();
 });
 

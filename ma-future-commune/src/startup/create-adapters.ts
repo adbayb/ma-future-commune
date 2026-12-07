@@ -30,7 +30,13 @@ import { GeoApiGouvCityDirectoryAdapter } from "../adapters/geo-api-gouv/city-di
 import { GeoDvfLandSalesAdapter } from "../adapters/geo-dvf/land-sales-adapter";
 import { GeoportailUrbanismePlanningDocumentAdapter } from "../adapters/geoportail-urbanisme/planning-document-adapter";
 import { GeorisquesNaturalRisksAdapter } from "../adapters/georisques/natural-risks-adapter";
-import { createBytesClient, createJsonClient, createTextClient } from "../adapters/http";
+import {
+	createBytesClient,
+	createCachedJsonClient,
+	createJsonClient,
+	createTextClient,
+} from "../adapters/http";
+import type { HttpClientOptions } from "../adapters/http";
 import { IleDeFranceMobilitesTransportAdapter } from "../adapters/ile-de-france-mobilites/transport-adapter";
 import { InseeMelodiEducationStatisticsAdapter } from "../adapters/insee-melodi/education-statistics-adapter";
 import { InseeMelodiEmploymentStatisticsAdapter } from "../adapters/insee-melodi/employment-statistics-adapter";
@@ -69,22 +75,30 @@ export const createFakeAdapters = (): GetCityProfilesDependencies => {
 	};
 };
 
-export const createRealAdapters = (): GetCityProfilesDependencies => {
+export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfilesDependencies => {
+	const jsonClient = (options: HttpClientOptions) => {
+		const client = createJsonClient(options);
+
+		return jsonCacheDirectory === undefined
+			? client
+			: createCachedJsonClient(client, jsonCacheDirectory);
+	};
+
 	// One client per host, sized to each API's documented or observed rate limit.
-	const inseeMelodi = createJsonClient({ concurrency: 1, minIntervalMs: 2100 });
-	const geoApi = createJsonClient({ concurrency: 2 });
-	const dataEconomie = createJsonClient({ concurrency: 2 });
-	const dataGouvTabular = createJsonClient({ concurrency: 2 });
+	const inseeMelodi = jsonClient({ concurrency: 1, minIntervalMs: 2100 });
+	const geoApi = jsonClient({ concurrency: 2 });
+	const dataEconomie = jsonClient({ concurrency: 2 });
+	const dataGouvTabular = jsonClient({ concurrency: 2 });
 	const currentYear = new Date().getFullYear();
 
 	const regionalTransport = new IleDeFranceMobilitesTransportAdapter({
 		getGeoJson: geoApi,
-		getTransportJson: createJsonClient({ concurrency: 2, timeoutMs: 120_000 }),
+		getTransportJson: jsonClient({ concurrency: 2, timeoutMs: 120_000 }),
 	});
 
 	const nationalTransport = new SncfTransportAdapter({
 		getBytes: createBytesClient({ timeoutMs: 120_000 }),
-		getJson: createJsonClient({ timeoutMs: 120_000 }),
+		getJson: jsonClient({ timeoutMs: 120_000 }),
 		today: new Date().toISOString().slice(0, 10),
 	});
 
@@ -112,18 +126,14 @@ export const createRealAdapters = (): GetCityProfilesDependencies => {
 		}),
 		localServices: new InseeMelodiLocalServicesAdapter(inseeMelodi),
 		localTaxRates: new DataEconomieGouvLocalTaxRatesAdapter(dataEconomie),
-		naturalRisks: new GeorisquesNaturalRisksAdapter(
-			createJsonClient({ concurrency: 2, retries: 5 }),
-		),
+		naturalRisks: new GeorisquesNaturalRisksAdapter(jsonClient({ concurrency: 2, retries: 5 })),
 		planningDocument: new GeoportailUrbanismePlanningDocumentAdapter({
 			getGeoJson: geoApi,
-			getGpuJson: createJsonClient({ concurrency: 4 }),
+			getGpuJson: jsonClient({ concurrency: 4 }),
 		}),
 		populationHistory: new InseeMelodiPopulationHistoryAdapter(inseeMelodi),
-		realEstatePrices: new CeremaDv3fRealEstatePricesAdapter(
-			createJsonClient({ concurrency: 4 }),
-		),
-		schoolOffer: new DataEducationGouvSchoolOfferAdapter(createJsonClient({ concurrency: 2 })),
+		realEstatePrices: new CeremaDv3fRealEstatePricesAdapter(jsonClient({ concurrency: 4 })),
+		schoolOffer: new DataEducationGouvSchoolOfferAdapter(jsonClient({ concurrency: 2 })),
 		transport: {
 			async findByCityCodes(cityCodes) {
 				const [national, regional] = await Promise.all([
