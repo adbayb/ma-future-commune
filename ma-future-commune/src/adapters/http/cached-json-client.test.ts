@@ -46,17 +46,22 @@ describe("successful JSON checkpoints", () => {
 		const client = createCachedJsonClient(getJson, directory);
 
 		await Promise.all([client(URL), client(URL), client(`${URL}&page=2`)]);
-		expect(getJson.mock.calls).toStrictEqual([[URL], [`${URL}&page=2`]]);
+		// Checkpoint reads finish in any order, so only the set of upstream calls is deterministic.
+		expect(getJson).toHaveBeenCalledTimes(2);
+
+		expect(getJson.mock.calls).toStrictEqual(
+			expect.arrayContaining([[URL], [`${URL}&page=2`]]),
+		);
 	});
 
-	test("should refetch successful responses after 24 hours", async () => {
+	test("should refetch successful responses after 7 days", async () => {
 		const now = Date.now();
 		const clock = vi.spyOn(Date, "now").mockReturnValue(now);
 		const getJson = vi.fn().mockResolvedValue({ available: true });
 		const client = createCachedJsonClient(getJson, directory);
 
 		await client(URL);
-		clock.mockReturnValue(now + 24 * 60 * 60 * 1000);
+		clock.mockReturnValue(now + 7 * 24 * 60 * 60 * 1000);
 		await client(URL);
 		expect(getJson.mock.calls).toStrictEqual([[URL], [URL]]);
 	});

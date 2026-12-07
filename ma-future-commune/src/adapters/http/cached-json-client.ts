@@ -8,7 +8,8 @@ import { toRecord } from "./response-parsing";
 
 const compress = promisify(gzip);
 const decompress = promisify(gunzip);
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+// Long enough to resume a failed monthly refresh fixed days later, short enough for fresh data.
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const hasCode = (error: unknown, code: string): boolean => {
 	return error instanceof Error && "code" in error && error.code === code;
@@ -56,7 +57,7 @@ const readCheckpoint = async (
 };
 
 /**
- * Reuses successful JSON responses for 24 hours; disk failures remain explicit ingestion failures.
+ * Reuses successful JSON responses for 7 days; disk failures remain explicit ingestion failures.
  *
  * @param getJson - The rate-limited upstream client.
  * @param directory - The directory containing durable response checkpoints.

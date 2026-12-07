@@ -1,7 +1,7 @@
 import type { HousingStock, HousingStockPort } from "../../hexagon";
-import type { GetJson } from "../http";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
+import type { MelodiSource } from "./melodi";
 
 const TOTAL = "_T";
 const DWELLINGS = "DWELLINGS";
@@ -14,14 +14,14 @@ const HOUSE = "1";
 
 /** Census dwellings (INSEE): occupancy, tenure of main residences, and dwelling type. */
 export class InseeMelodiHousingStockAdapter implements HousingStockPort {
-	private readonly getJson: GetJson;
+	private readonly source: MelodiSource;
 
-	public constructor(getJson: GetJson) {
-		this.getJson = getJson;
+	public constructor(source: MelodiSource) {
+		this.source = source;
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {
-		const { getJson } = this;
+		const { source } = this;
 
 		const fetchBreakdown = async (
 			batch: readonly string[],
@@ -29,7 +29,7 @@ export class InseeMelodiHousingStockAdapter implements HousingStockPort {
 			filters: Readonly<Record<string, readonly string[]>>,
 		) => {
 			return new Map(
-				await fetchLatestMelodiValues(getJson, {
+				await fetchLatestMelodiValues(source, {
 					cityCodes: batch,
 					dataset: "DS_RP_LOGEMENT_PRINC",
 					filters: { RP_MEASURE: [DWELLINGS], ...filters },

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { GeorisquesNaturalRisksAdapter } from "../../adapters/georisques/natural-risks-adapter";
 import { HttpError } from "../../adapters/http";
 import { createFakeAdapters } from "../create-adapters";
-import { validateNationalSnapshot } from "./national-snapshot";
+import { guardNationalSources, validateNationalSnapshot } from "./national-snapshot";
 import { createCitySnapshot } from "./snapshot-ingestion";
 
 describe("national snapshot validation", () => {
@@ -69,5 +69,58 @@ describe("national snapshot validation", () => {
 		expect(() => {
 			validateNationalSnapshot(snapshot, previous);
 		}).toThrow("income coverage");
+	});
+
+	test("should fail fast on a duplicate directory code before querying sources", async () => {
+		const dependencies = createFakeAdapters();
+		const cities = await dependencies.cityDirectory.findAll();
+		const transport = vi.spyOn(dependencies.transport, "findByCityCodes");
+
+		dependencies.cityDirectory = {
+			findAll: vi.fn().mockResolvedValue([...cities, ...cities.slice(0, 1)]),
+		};
+
+		await expect(
+			createCitySnapshot(guardNationalSources(dependencies), () => {
+				return new Date();
+			}),
+		).rejects.toThrow("duplicate city codes");
+
+		expect(transport).not.toHaveBeenCalled();
+	});
+
+	test("should fail fast on a small national directory", async () => {
+		await expect(
+			guardNationalSources(createFakeAdapters()).cityDirectory.findAll(),
+		).rejects.toThrow("fewer than 30000 communes");
+	});
+
+	test("should fail as soon as one source loses most of its previous coverage", async () => {
+		vi.spyOn(console, "log").mockImplementation(() => {
+			/* Empty */
+		});
+
+		const dependencies = createFakeAdapters();
+
+		const sample = await createCitySnapshot(dependencies, () => {
+			return new Date();
+		});
+
+		const previous = {
+			...sample,
+			profiles: Array.from({ length: 3000 }).flatMap(() => {
+				return sample.profiles;
+			}),
+		};
+
+		const guarded = guardNationalSources(dependencies, previous);
+
+		const cityCodes = sample.profiles.map(({ code }) => {
+			return code;
+		});
+
+		await expect(guarded.incomeStatistics.findByCityCodes(cityCodes)).rejects.toThrow(
+			"insufficient income coverage",
+		);
 	});
 });

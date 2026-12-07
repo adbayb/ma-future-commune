@@ -1,24 +1,24 @@
 import type { IncomeStatistics, IncomeStatisticsPort } from "../../hexagon";
-import type { GetJson } from "../http";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
+import type { MelodiSource } from "./melodi";
 
 /** Filosofi (INSEE, DGFiP, Cnaf, Cnav, CCMSA): disposable income and poverty per commune. */
 export class InseeMelodiIncomeStatisticsAdapter implements IncomeStatisticsPort {
-	private readonly getJson: GetJson;
+	private readonly source: MelodiSource;
 
-	public constructor(getJson: GetJson) {
-		this.getJson = getJson;
+	public constructor(source: MelodiSource) {
+		this.source = source;
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {
-		const { getJson } = this;
+		const { source } = this;
 
 		return lookupInBatches({
 			batchSize: 50,
 			cityCodes,
 			async fetchBatch(batch) {
-				const latestValues = await fetchLatestMelodiValues(getJson, {
+				const latestValues = await fetchLatestMelodiValues(source, {
 					cityCodes: batch,
 					dataset: "DS_FILOSOFI_CC",
 					filters: { FILOSOFI_MEASURE: ["MED_SL", "PR_MD60"] },

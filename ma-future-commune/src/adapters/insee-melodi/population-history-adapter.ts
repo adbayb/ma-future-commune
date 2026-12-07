@@ -1,26 +1,25 @@
 import type { PopulationHistory, PopulationHistoryPort } from "../../hexagon";
-import type { GetJson } from "../http";
 import { lookupInBatches } from "../http";
-import { fetchMelodiObservations } from "./melodi";
+import type { MelodiSource } from "./melodi";
 
 const MUNICIPAL_POPULATION = "PMUN";
 
 /** Historical census populations (INSEE) since 1968, in the current commune boundaries. */
 export class InseeMelodiPopulationHistoryAdapter implements PopulationHistoryPort {
-	private readonly getJson: GetJson;
+	private readonly source: MelodiSource;
 
-	public constructor(getJson: GetJson) {
-		this.getJson = getJson;
+	public constructor(source: MelodiSource) {
+		this.source = source;
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {
-		const { getJson } = this;
+		const { source } = this;
 
 		return lookupInBatches({
 			batchSize: 50,
 			cityCodes,
 			async fetchBatch(batch) {
-				const observations = await fetchMelodiObservations(getJson, {
+				const observations = await source({
 					cityCodes: batch,
 					dataset: "DS_POPULATIONS_HISTORIQUES",
 					filters: { POPREF_MEASURE: [MUNICIPAL_POPULATION] },

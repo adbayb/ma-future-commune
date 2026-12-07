@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { createJsonClient } from "../http";
+import { createJsonClient, HttpError } from "../http";
 import { GeoportailUrbanismePlanningDocumentAdapter } from "./planning-document-adapter";
 
 const missingGrid = (grid: string) => {
@@ -34,6 +34,24 @@ describe("géoportail planning documents", () => {
 		});
 
 		await expect(adapter.findByCityCodes(["02001"])).resolves.toStrictEqual(new Map());
+	});
+
+	test("should inspect one missing-grid error shared by communes of the same intercommunality", async () => {
+		// The checkpointing client deduplicates in-flight URLs, so concurrent callers share one error.
+		const shared = new HttpError("https://www.geoportail-urbanisme.gouv.fr/api/document", 400, {
+			body: JSON.stringify(missingGrid("200071785")),
+		});
+
+		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
+			getGeoJson: vi.fn().mockResolvedValue({ codeEpci: "200071785" }),
+			getGpuJson: vi
+				.fn()
+				.mockResolvedValueOnce([])
+				.mockResolvedValueOnce([])
+				.mockRejectedValue(shared),
+		});
+
+		await expect(adapter.findByCityCodes(["02001", "02002"])).resolves.toStrictEqual(new Map());
 	});
 
 	test("should still look up the intercommunality when the commune is absent from the grid", async () => {
@@ -78,7 +96,11 @@ describe("géoportail planning documents", () => {
 			),
 		],
 		["malformed JSON", new Response("not JSON", { status: 400 })],
-	])("should reject %s", async (_scenario, response) => {
+	])("should report %s as an unexpected failure", async (_scenario, response) => {
+		const warning = vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
 		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
 			getGeoJson: vi.fn(),
 			getGpuJson: createJsonClient({
@@ -87,9 +109,11 @@ describe("géoportail planning documents", () => {
 			}),
 		});
 
-		await expect(adapter.findByCityCodes(["02001"])).rejects.toHaveProperty(
-			"cause.status",
-			response.status,
+		await expect(adapter.findByCityCodes(["02001"])).resolves.toStrictEqual(new Map());
+
+		expect(warning).toHaveBeenCalledWith(
+			"[Géoportail de l'urbanisme] Unexpected failure for 02001:",
+			expect.objectContaining({ status: response.status }),
 		);
 	});
 

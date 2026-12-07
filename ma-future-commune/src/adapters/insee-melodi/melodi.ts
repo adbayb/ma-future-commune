@@ -27,6 +27,21 @@ export type MelodiQuery = {
 	keyDimension: string;
 };
 
+/** Resolves the observations of a dataset for the requested communes, from the API or bulk files. */
+export type MelodiSource = (query: MelodiQuery) => Promise<MelodiObservation[]>;
+
+/**
+ * Query the paginated INSEE Melodi API: suited to a few communes, rate-limited nationally.
+ *
+ * @param getJson - The INSEE Melodi HTTP client.
+ * @returns A source querying the API.
+ */
+export const createMelodiApiSource = (getJson: GetJson): MelodiSource => {
+	return async (query) => {
+		return fetchMelodiObservations(getJson, query);
+	};
+};
+
 // GEO looks like `2025-COM-44109`: the prefix is the geography vintage.
 const CITY_GEO_PATTERN = /COM-(?<code>\w+)$/u;
 const MISSING_CITY_PATTERN = /^Aucun territoire trouvé pour COM-(?<code>[0-9A-Z]{5})-\d{4}\s*$/u;
@@ -36,15 +51,15 @@ const MISSING_CITY_PATTERN = /^Aucun territoire trouvé pour COM-(?<code>[0-9A-Z
  * period. Unfiltered dimensions can yield several series: the most aggregated one (most `_T` total
  * modalities) wins.
  *
- * @param getJson - The INSEE Melodi HTTP client.
+ * @param source - The INSEE Melodi source.
  * @param query - The dataset, communes, and dimension filters to query.
  * @returns Per commune code, the values of its latest period.
  */
 export const fetchLatestMelodiValues = async (
-	getJson: GetJson,
+	source: MelodiSource,
 	query: MelodiQuery,
 ): Promise<[string, MelodiLatestValues][]> => {
-	const observations = await fetchMelodiObservations(getJson, query);
+	const observations = await source(query);
 	const latestYearByCity = new Map<string, number>();
 
 	for (const { cityCode, year } of observations) {
@@ -99,8 +114,8 @@ export const fetchMelodiObservations = async (getJson: GetJson, query: MelodiQue
 			return await fetchMelodiPages(getJson, { ...query, cityCodes });
 		} catch (error) {
 			const missingCityCode =
-				error instanceof HttpError && error.status === 400 && error.response !== undefined
-					? MISSING_CITY_PATTERN.exec(await error.response.text())?.groups?.code
+				error instanceof HttpError && error.status === 400 && error.body !== undefined
+					? MISSING_CITY_PATTERN.exec(error.body)?.groups?.code
 					: undefined;
 
 			if (missingCityCode === undefined || !cityCodes.includes(missingCityCode)) {
@@ -183,7 +198,7 @@ const toObservation = (
 	return { key, cityCode, dimensions, value, year };
 };
 
-const countTotals = (observation: MelodiObservation) => {
+export const countTotals = (observation: MelodiObservation) => {
 	return Object.values(observation.dimensions).filter((value) => {
 		return value === "_T";
 	}).length;

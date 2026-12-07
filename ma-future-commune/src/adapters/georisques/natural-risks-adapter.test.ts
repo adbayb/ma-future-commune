@@ -65,12 +65,21 @@ describe("georisquesNaturalRisks with a stubbed API", () => {
 		);
 	});
 
-	test("should reject incomplete disaster pagination", async () => {
+	test("should omit a commune with incomplete disaster pagination", async () => {
+		const warning = vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
 		const getJson = vi.fn().mockResolvedValue({ data: [], results: 1, total_pages: 101 });
 
 		await expect(
 			new GeorisquesNaturalRisksAdapter(getJson).findByCityCodes(["44109"]),
-		).rejects.toThrow("[Géorisques] Failed 44109");
+		).resolves.toStrictEqual(new Map());
+
+		expect(warning).toHaveBeenCalledWith(
+			"[Géorisques] Unexpected failure for 44109:",
+			expect.any(Error),
+		);
 	});
 
 	test("should collect and order all disaster records across pages", async () => {

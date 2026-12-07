@@ -21,3 +21,5 @@ export {
 	toRecord,
 	toText,
 } from "./response-parsing";
+
+export { readZippedCsvRows } from "./zipped-csv";

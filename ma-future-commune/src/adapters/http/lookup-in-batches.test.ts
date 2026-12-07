@@ -74,19 +74,6 @@ describe("batch lookup recovery", () => {
 		expect(fetchBatch).toHaveBeenCalledWith(["19"]);
 	});
 
-	test.each([400, 401, 403])("should propagate HTTP %i with its cause", async (status) => {
-		const error = new HttpError("https://example.test", status);
-
-		await expect(
-			lookupInBatches({
-				batchSize: 2,
-				cityCodes: ["44109", "98611"],
-				fetchBatch: vi.fn().mockRejectedValue(error),
-				source: "Test API",
-			}),
-		).rejects.toHaveProperty("cause", error);
-	});
-
 	test.each([
 		new HttpTransportError("https://example.test", new TypeError("fetch failed")),
 		new HttpError("https://example.test", 429),
@@ -139,17 +126,83 @@ describe("batch lookup recovery", () => {
 		expect(fetchBatch.mock.calls).toStrictEqual([[["44109", "98611", "74010"]]]);
 	});
 
+	test.each([400, 401, 403])(
+		"should omit a commune failing with HTTP %i within the failure budget",
+		async (status) => {
+			const warning = vi.spyOn(console, "warn").mockImplementation(() => {
+				/* Empty */
+			});
+
+			const error = new HttpError("https://example.test/98611", status);
+
+			const fetchBatch = vi
+				.fn()
+				.mockResolvedValueOnce([["44109", "value"]])
+				.mockRejectedValueOnce(error)
+				.mockResolvedValueOnce([["74010", "value"]]);
+
+			const result = await lookupInBatches({
+				batchSize: 1,
+				cityCodes: ["44109", "98611", "74010"],
+				fetchBatch,
+				source: "Test API",
+			});
+
+			expect(result).toStrictEqual(
+				new Map([
+					["44109", "value"],
+					["74010", "value"],
+				]),
+			);
+
+			expect(warning).toHaveBeenCalledWith("[Test API] Unexpected failure for 98611:", error);
+		},
+	);
+
+	test("should isolate an unexpected failure inside a larger batch", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
+		const unusable = new TypeError("Body is unusable");
+
+		const fetchBatch = vi
+			.fn()
+			.mockRejectedValueOnce(unusable)
+			.mockResolvedValueOnce([["44109", "value"]])
+			.mockRejectedValueOnce(unusable)
+			.mockRejectedValueOnce(unusable)
+			.mockResolvedValueOnce([["74010", "value"]]);
+
+		const result = await lookupInBatches({
+			batchSize: 3,
+			cityCodes: ["44109", "98611", "74010"],
+			fetchBatch,
+			source: "Test API",
+		});
+
+		expect([...result.keys()]).toStrictEqual(["44109", "74010"]);
+	});
+
 	test.each([new SyntaxError("Malformed source"), new TypeError("Programming error")])(
-		"should preserve unexpected failures: %s",
+		"should reject systematic unexpected failures beyond the budget: %s",
 		async (cause) => {
+			vi.spyOn(console, "warn").mockImplementation(() => {
+				/* Empty */
+			});
+
+			const cityCodes = Array.from({ length: 50 }, (_, index) => {
+				return String(index);
+			});
+
 			await expect(
 				lookupInBatches({
 					batchSize: 1,
-					cityCodes: ["44109"],
+					cityCodes,
 					fetchBatch: vi.fn().mockRejectedValue(cause),
 					source: "Test API",
 				}),
-			).rejects.toHaveProperty("cause", cause);
+			).rejects.toHaveProperty("cause.cause", cause);
 		},
 	);
 

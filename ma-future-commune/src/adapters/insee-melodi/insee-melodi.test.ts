@@ -3,7 +3,7 @@ import { createJsonClient, HttpError } from "../http";
 import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
 import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
-import { fetchMelodiObservations } from "./melodi";
+import { createMelodiApiSource, fetchMelodiObservations } from "./melodi";
 
 const observation = (geo: string, year: string, dimensions: object, value: null | number) => {
 	return {
@@ -36,11 +36,9 @@ describe("melodi pagination", () => {
 				),
 		});
 
-		const result = await new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes([
-			"98611",
-			"44109",
-			"98612",
-		]);
+		const result = await new InseeMelodiIncomeStatisticsAdapter(
+			createMelodiApiSource(getJson),
+		).findByCityCodes(["98611", "44109", "98612"]);
 
 		expect(result.get("44109")?.medianLivingStandard).toBe(23_500);
 		expect(result.has("98611")).toBe(false);
@@ -72,11 +70,9 @@ describe("melodi pagination", () => {
 			paging: { next: "?page=2" },
 		};
 
-		const error = new HttpError(
-			"https://api.insee.fr/melodi/data/test?page=2",
-			400,
-			new Response("Aucun territoire trouvé pour COM-98611-2026", { status: 400 }),
-		);
+		const error = new HttpError("https://api.insee.fr/melodi/data/test?page=2", 400, {
+			body: "Aucun territoire trouvé pour COM-98611-2026",
+		});
 
 		const getJson = vi
 			.fn()
@@ -127,8 +123,10 @@ describe("melodi pagination", () => {
 		"Aucun territoire trouvé pour COM-98611-2026; invalid filter",
 		"Invalid request",
 	])("should reject an unrelated error: %s", async (message) => {
-		const response = new Response(message, { status: 400 });
-		const error = new HttpError("https://api.insee.fr/melodi/data/test", 400, response);
+		const error = new HttpError("https://api.insee.fr/melodi/data/test", 400, {
+			body: message,
+		});
+
 		const getJson = vi.fn().mockRejectedValue(error);
 
 		await expect(
@@ -191,10 +189,9 @@ describe("inseeMelodiIncomeStatistics with a stubbed API", () => {
 				paging: { isLast: true },
 			});
 
-		const result = await new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes([
-			"44109",
-			"74010",
-		]);
+		const result = await new InseeMelodiIncomeStatisticsAdapter(
+			createMelodiApiSource(getJson),
+		).findByCityCodes(["44109", "74010"]);
 
 		expect(getJson.mock.calls[0]?.[0]).toBe(
 			"https://api.insee.fr/melodi/data/DS_FILOSOFI_CC?GEO=COM-44109&GEO=COM-74010&FILOSOFI_MEASURE=MED_SL&FILOSOFI_MEASURE=PR_MD60",
@@ -205,12 +202,22 @@ describe("inseeMelodiIncomeStatistics with a stubbed API", () => {
 		});
 	});
 
-	test("should reject a failing batch", async () => {
+	test("should reject a systematically failing source", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
 		const getJson = vi.fn().mockRejectedValue(new Error("HTTP 503"));
 
+		const cityCodes = Array.from({ length: 1000 }, (_, index) => {
+			return String(index).padStart(5, "0");
+		});
+
 		await expect(
-			new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes(["44109"]),
-		).rejects.toThrow("[INSEE Melodi (Filosofi)] Failed 44109");
+			new InseeMelodiIncomeStatisticsAdapter(createMelodiApiSource(getJson)).findByCityCodes(
+				cityCodes,
+			),
+		).rejects.toThrow("[INSEE Melodi (Filosofi)] Failed");
 	});
 });
 
@@ -229,9 +236,9 @@ describe("inseeMelodiEducationStatistics with a stubbed API", () => {
 			],
 		});
 
-		const result = await new InseeMelodiEducationStatisticsAdapter(getJson).findByCityCodes([
-			"44109",
-		]);
+		const result = await new InseeMelodiEducationStatisticsAdapter(
+			createMelodiApiSource(getJson),
+		).findByCityCodes(["44109"]);
 
 		expect(result.get("44109")).toStrictEqual({
 			baccalaureate: 20,
@@ -263,7 +270,9 @@ describe("inseeMelodiHousingStock with a stubbed API", () => {
 				observations: [observation("78490", "2023", { TDW: "1" }, 40)],
 			});
 
-		const result = await new InseeMelodiHousingStockAdapter(getJson).findByCityCodes(["78490"]);
+		const result = await new InseeMelodiHousingStockAdapter(
+			createMelodiApiSource(getJson),
+		).findByCityCodes(["78490"]);
 
 		expect(result.get("78490")?.socialRented).toBe(20);
 

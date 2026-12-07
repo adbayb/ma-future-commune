@@ -22,6 +22,21 @@ describe("tabular API pagination", () => {
 		expect(getJson).toHaveBeenCalledTimes(20);
 	});
 
+	test("should reject oversized pagination from the first page", async () => {
+		const getJson = vi.fn().mockResolvedValue({
+			data: [],
+			links: { next: "https://example.test/page=2" },
+			meta: { page: 1, page_size: 50, total: 5000 },
+		});
+
+		await expect(fetchTabularRows(getJson, "resource", {})).rejects.toThrow(
+			"pagination exceeds 20 pages",
+		);
+
+		// oxlint-disable-next-line vitest/prefer-called-times -- The preset also requires called-once assertions.
+		expect(getJson).toHaveBeenCalledOnce();
+	});
+
 	test("should get the first row without following next pages", async () => {
 		const getJson = vi.fn().mockResolvedValue({
 			data: [{ annee: 2025 }],

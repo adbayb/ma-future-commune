@@ -10,10 +10,16 @@ type LookupInBatchesInput<Data> = {
 	source: string;
 };
 
+// Tolerates a few malformed or unexpected per-commune answers, never a systematic failure.
+const MIN_UNEXPECTED_FAILURE_BUDGET = 10;
+const MAX_UNEXPECTED_FAILURE_SHARE = 0.01;
+
 /**
  * Fetch per-commune data with bounded concurrent batches. HTTP 404 batches are split to isolate
  * missing records. Exhausted transient batches are logged and omitted without another retry tree.
- * Unexpected failures and mandatory shared-export failures reject the lookup.
+ * Unexpected failures are isolated the same way and omitted within a small budget (1% of communes,
+ * at least 10), so one odd commune cannot abort a national ingestion; beyond it, or for mandatory
+ * shared exports, the lookup rejects.
  *
  * @param input - The communes, batch size, and batch fetcher.
  * @returns The data found, by commune code.
@@ -26,6 +32,13 @@ export const lookupInBatches = async <Data>(
 	const batches: (readonly string[])[] = [];
 	const workerCount = 16;
 	let consecutiveTransientFailures = 0;
+	let unexpectedFailures = 0;
+
+	const unexpectedFailureBudget = Math.max(
+		MIN_UNEXPECTED_FAILURE_BUDGET,
+		Math.floor(cityCodes.length * MAX_UNEXPECTED_FAILURE_SHARE),
+	);
+
 	let nextBatch = 0;
 	let failure: Error | undefined;
 
@@ -47,14 +60,25 @@ export const lookupInBatches = async <Data>(
 
 			return entries;
 		} catch (error) {
-			if (
-				missingRecords === "reject" ||
-				!(
-					(error instanceof HttpError && error.status === 404) ||
-					isTransientHttpError(error)
-				)
-			) {
+			if (missingRecords === "reject") {
 				throw error;
+			}
+
+			const isMissing = error instanceof HttpError && error.status === 404;
+
+			if (!isMissing && !isTransientHttpError(error) && batch.length === 1) {
+				unexpectedFailures += 1;
+
+				if (unexpectedFailures > unexpectedFailureBudget) {
+					throw new Error(
+						`[${source}] More than ${unexpectedFailureBudget} unexpected failures`,
+						{ cause: error },
+					);
+				}
+
+				console.warn(`[${source}] Unexpected failure for ${batch[0]}:`, error);
+
+				return [];
 			}
 
 			if (isTransientHttpError(error)) {

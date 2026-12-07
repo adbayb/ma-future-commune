@@ -42,7 +42,7 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 					return toRecord(item);
 				});
 			} catch (error) {
-				if (await isMissingGrid(error, grid)) {
+				if (isMissingGrid(error, grid)) {
 					return [];
 				}
 
@@ -85,21 +85,17 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 	}
 }
 
-const isMissingGrid = async (error: unknown, grid: string) => {
-	if (!(error instanceof HttpError) || error.status !== 400 || error.response === undefined) {
+const isMissingGrid = (error: unknown, grid: string) => {
+	if (!(error instanceof HttpError) || error.status !== 400 || error.body === undefined) {
 		return false;
 	}
 
 	let body: unknown;
 
 	try {
-		body = await error.response.json();
-	} catch (parseError) {
-		if (parseError instanceof SyntaxError) {
-			return false;
-		}
-
-		throw parseError;
+		body = JSON.parse(error.body);
+	} catch {
+		return false;
 	}
 
 	const result = toRecord(body);

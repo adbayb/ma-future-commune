@@ -15,25 +15,51 @@ export type HttpClientOptions = {
 	timeoutMs?: number;
 };
 
+type HttpErrorDetails = {
+	/** Response body, read once so the error can be shared by deduplicated callers. */
+	body?: string | undefined;
+	/** `Retry-After` response header. */
+	retryAfter?: string | undefined;
+};
+
+// Error bodies are only inspected for short diagnostics; never buffer a large payload.
+const MAX_ERROR_BODY_LENGTH = 64 * 1024;
+
 export class HttpError extends Error {
+	public readonly body: string | undefined;
+
+	public readonly retryAfter: string | undefined;
+
 	public readonly status: number;
 
 	public readonly url: string;
 
-	public get response() {
-		return this.#response;
-	}
-
-	readonly #response: Response | undefined;
-
-	public constructor(url: string, status: number, response?: Response) {
+	public constructor(url: string, status: number, details: HttpErrorDetails = {}) {
 		super(`HTTP ${status} on ${url}`);
-		this.#response = response;
+		this.body = details.body;
+		this.retryAfter = details.retryAfter;
 		this.status = status;
 		this.url = url;
 		this.name = "HttpError";
 	}
 }
+
+const toHttpError = async (url: string, response: Response) => {
+	let body: string | undefined;
+
+	try {
+		const text = await response.text();
+
+		body = text.slice(0, MAX_ERROR_BODY_LENGTH);
+	} catch {
+		body = undefined;
+	}
+
+	return new HttpError(url, response.status, {
+		body,
+		retryAfter: response.headers.get("retry-after") ?? undefined,
+	});
+};
 
 const RETRYABLE_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
 
@@ -76,10 +102,9 @@ const isTransportFailure = (error: unknown): boolean => {
 };
 
 const retryDelay = (error: unknown, attempt: number): number => {
-	const header =
-		error instanceof HttpError ? error.response?.headers.get("retry-after") : undefined;
+	const header = error instanceof HttpError ? error.retryAfter : undefined;
 
-	if (header === null || header === undefined) {
+	if (header === undefined) {
 		return Math.min(30_000, 2 ** attempt * 1000);
 	}
 
@@ -186,7 +211,7 @@ const createHttpClient = <Body>(
 			});
 
 			if (!response.ok) {
-				throw new HttpError(url, response.status, response);
+				throw await toHttpError(url, response);
 			}
 
 			return await readBody(response);
@@ -207,12 +232,6 @@ const createHttpClient = <Body>(
 				}
 
 				throw error;
-			}
-
-			if (error instanceof HttpError) {
-				await error.response?.body?.cancel().catch((error_: unknown) => {
-					console.warn(`Cannot discard failed response on ${url}:`, error_);
-				});
 			}
 
 			await sleep(retryDelay(error, attempt));

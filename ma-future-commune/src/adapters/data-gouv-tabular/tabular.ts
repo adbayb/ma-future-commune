@@ -1,5 +1,5 @@
 import type { GetJson } from "../http";
-import { toArray, toRecord, toText } from "../http";
+import { toArray, toNumber, toRecord, toText } from "../http";
 
 const TABULAR_URL = "https://tabular-api.data.gouv.fr/api/resources";
 const MAX_PAGES = 20;
@@ -27,6 +27,10 @@ export const fetchTabularRows = async (
 			throw new TypeError(`data.gouv.fr: invalid data for ${resourceId}`);
 		}
 
+		if (page === 0) {
+			assertPageCount(resourceId, toRecord(response.meta));
+		}
+
 		for (const item of response.data) {
 			rows.push(toRecord(item));
 		}
@@ -39,6 +43,21 @@ export const fetchTabularRows = async (
 	}
 
 	return rows;
+};
+
+// Fails on the first page rather than after downloading every allowed page.
+const assertPageCount = (resourceId: string, meta: Record<string, unknown>) => {
+	const total = toNumber(meta.total);
+	const pageSize = toNumber(meta.page_size);
+
+	if (
+		total !== undefined &&
+		pageSize !== undefined &&
+		pageSize > 0 &&
+		Math.ceil(total / pageSize) > MAX_PAGES
+	) {
+		throw new Error(`data.gouv.fr: pagination exceeds ${MAX_PAGES} pages for ${resourceId}`);
+	}
 };
 
 /**

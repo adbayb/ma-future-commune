@@ -1,27 +1,27 @@
 import type { EmploymentStatistics, EmploymentStatisticsPort } from "../../hexagon";
-import type { GetJson } from "../http";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
+import type { MelodiSource } from "./melodi";
 
 const ACTIVE = "1T2";
 const UNEMPLOYED = "2";
 
 /** Census (recensement de la population, INSEE): labour force aged 15 to 64. */
 export class InseeMelodiEmploymentStatisticsAdapter implements EmploymentStatisticsPort {
-	private readonly getJson: GetJson;
+	private readonly source: MelodiSource;
 
-	public constructor(getJson: GetJson) {
-		this.getJson = getJson;
+	public constructor(source: MelodiSource) {
+		this.source = source;
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {
-		const { getJson } = this;
+		const { source } = this;
 
 		return lookupInBatches({
 			batchSize: 50,
 			cityCodes,
 			async fetchBatch(batch) {
-				const latestValues = await fetchLatestMelodiValues(getJson, {
+				const latestValues = await fetchLatestMelodiValues(source, {
 					cityCodes: batch,
 					dataset: "DS_RP_EMPLOI_LR_PRINC",
 					filters: {

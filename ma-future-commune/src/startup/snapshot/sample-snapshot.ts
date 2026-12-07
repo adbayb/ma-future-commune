@@ -1,0 +1,94 @@
+import type { GetCityProfiles, GetCityProfilesPort } from "../../hexagon";
+import type { CitySnapshot } from "./city-snapshot";
+
+type CityProfileOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
+
+type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];
+
+/**
+ * Communes exercising known edge cases: municipal arrondissements, Corsica, overseas departments,
+ * unsupported overseas collectivities, intercommunal plans, and small rural communes.
+ */
+const SAMPLE_CITY_CODES: ReadonlySet<string> = new Set([
+	"2A004",
+	"01001",
+	"02001",
+	"13055",
+	"21010",
+	"21011",
+	"44109",
+	"55050",
+	"69123",
+	"74010",
+	"75056",
+	"78490",
+	"97411",
+	"97608",
+	"98611",
+]);
+
+// Sections every sample commune set must expose at least once when its source works.
+const SECTIONS = [
+	"broadband",
+	"crime",
+	"developmentTax",
+	"education",
+	"employment",
+	"housing",
+	"income",
+	"landPrices",
+	"localServices",
+	"localTaxes",
+	"naturalRisks",
+	"planningDocument",
+	"populationTrend",
+	"realEstate",
+	"schools",
+	"transport",
+] as const satisfies readonly (keyof CityProfileOutput)[];
+
+/**
+ * Restrict ingestion to the sample communes so every source is exercised within minutes.
+ *
+ * @param dependencies - Data sources.
+ * @returns The same sources, with a filtered directory.
+ */
+export const restrictToSample = (
+	dependencies: GetCityProfilesDependencies,
+): GetCityProfilesDependencies => {
+	const { cityDirectory } = dependencies;
+
+	return {
+		...dependencies,
+		cityDirectory: {
+			async findAll() {
+				const cities = await cityDirectory.findAll();
+
+				return cities.filter((city) => {
+					return SAMPLE_CITY_CODES.has(city.code);
+				});
+			},
+		},
+	};
+};
+
+/**
+ * Reject a sample export whose directory or any source returned nothing.
+ *
+ * @param snapshot - Sample export.
+ */
+export const validateSampleSnapshot = (snapshot: CitySnapshot) => {
+	if (snapshot.profiles.length === 0) {
+		throw new Error("Sample snapshot has no communes");
+	}
+
+	const missingSections = SECTIONS.filter((section) => {
+		return snapshot.profiles.every((profile) => {
+			return profile[section] === undefined;
+		});
+	});
+
+	if (missingSections.length > 0) {
+		throw new Error(`Sample snapshot has no data for: ${missingSections.join(", ")}`);
+	}
+};

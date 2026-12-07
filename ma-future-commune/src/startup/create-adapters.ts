@@ -43,6 +43,7 @@ import { InseeMelodiEmploymentStatisticsAdapter } from "../adapters/insee-melodi
 import { InseeMelodiHousingStockAdapter } from "../adapters/insee-melodi/housing-stock-adapter";
 import { InseeMelodiIncomeStatisticsAdapter } from "../adapters/insee-melodi/income-statistics-adapter";
 import { InseeMelodiLocalServicesAdapter } from "../adapters/insee-melodi/local-services-adapter";
+import { createMelodiFileSource } from "../adapters/insee-melodi/melodi-file-source";
 import { InseeMelodiPopulationHistoryAdapter } from "../adapters/insee-melodi/population-history-adapter";
 import { SncfTransportAdapter } from "../adapters/sncf/transport-adapter";
 import type { GetCityProfiles } from "../hexagon";
@@ -84,8 +85,15 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 			: createCachedJsonClient(client, jsonCacheDirectory);
 	};
 
-	// One client per host, sized to each API's documented or observed rate limit.
-	const inseeMelodi = jsonClient({ concurrency: 1, minIntervalMs: 2100 });
+	/*
+	 * One client per host, sized to each API's documented or observed rate limit.
+	 * National archives: a dozen downloads instead of thousands of rate-limited API pages.
+	 */
+	const inseeMelodi = createMelodiFileSource({
+		getBytes: createBytesClient({ concurrency: 2, timeoutMs: 600_000 }),
+		getJson: jsonClient({ concurrency: 1, minIntervalMs: 2100 }),
+	});
+
 	const geoApi = jsonClient({ concurrency: 2 });
 	const dataEconomie = jsonClient({ concurrency: 2 });
 	const dataGouvTabular = jsonClient({ concurrency: 2 });

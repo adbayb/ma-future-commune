@@ -47,13 +47,19 @@ pnpm build
 2️⃣ Pour produire un instantané national à partir des API publiques, puis construire le site à partir de ce fichier :
 
 ```bash
-pnpm --filter ma-future-commune ingest snapshot/cities.json
-DATA_SOURCE=snapshot pnpm build
+cd ma-future-commune
+# Vérification rapide (quelques minutes) de chaque source sur des communes limites
+pnpm ingest sample snapshot/sample/cities.json
+# Une source à la fois : chaque appel écrit snapshot/sources/<source>.json.gz
+pnpm ingest source naturalRisks snapshot/sources
+# Assemblage des sources en instantané, avec le rapport snapshot/report.md
+pnpm ingest assemble snapshot/cities.json snapshot/sources
+cd .. && DATA_SOURCE=snapshot pnpm build
 ```
 
-L'ingestion peut être longue et exige un accès réseau. Elle effectue encore de nombreuses requêtes par commune : sa fiabilité et son temps d'exécution à l'échelle nationale ne sont pas établis. Le job GitHub est limité à 360 minutes. En cas d'échec d'une source ou de validation, l'ingestion ne remplace pas l'instantané existant. Pour comparer la couverture avec un export précédent, passer son chemin en deuxième argument : `pnpm --filter ma-future-commune ingest snapshot/cities.json snapshot/previous.json`.
+Lancer `pnpm ingest` sans argument liste les sources. Chaque source est interrogée pour toutes les communes et échoue dès que sa couverture est nulle ou inférieure à la moitié de celle de l'instantané précédent, passé en dernier argument (`snapshot/previous.json`). L'assemblage accepte en troisième argument le répertoire des sources de l'instantané précédent : une source absente y est reprise si elle a moins de 95 jours, et le rapport la signale. Les données INSEE sont lues depuis les archives CSV nationales de Melodi plutôt que depuis son API paginée.
 
-Les réponses JSON réussies sont enregistrées dans `http-cache-v1/`, à côté du fichier de sortie, sous forme compressée et avec écriture atomique. Relancer la même commande réutilise ces réponses pendant 24 heures ; les requêtes échouées sont retentées. Les réponses expirées sont actualisées, les fichiers corrompus sont signalés puis retéléchargés, et une erreur de stockage interrompt explicitement l'ingestion. Les exports texte et binaires sont retéléchargés.
+Les réponses JSON réussies sont enregistrées dans `http-cache-v1/`, à côté des fichiers de sortie, sous forme compressée et avec écriture atomique. Relancer la même commande réutilise ces réponses pendant 7 jours ; les requêtes échouées sont retentées. Les réponses expirées sont actualisées, les fichiers corrompus sont signalés puis retéléchargés, et une erreur de stockage interrompt explicitement l'ingestion. Les exports texte et binaires sont retéléchargés.
 
 3️⃣ Prévisualiser le site généré dans `ma-future-commune/dist` :
 
@@ -68,9 +74,9 @@ pnpm start
 
 ### Publication sur GitHub Pages
 
-Le workflow `.github/workflows/continuous-delivery.yml` actualise l'instantané chaque mois ou à la demande, le valide et le publie comme fichier d'une préversion GitHub. Le job `deploy` construit ensuite le site sans interroger les API publiques ; les pushs sur `main` utilisent le dernier instantané publié. Avant le premier déploiement, lancez le workflow manuellement pour créer cet instantané. Une actualisation échouée ne publie pas de nouvel instantané et ne déploie pas le site. Le pied de page indique la date d'export, distincte des dates propres aux sources. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
+Le workflow `.github/workflows/continuous-delivery.yml` actualise l'instantané chaque mois ou à la demande. Le job `sample-snapshot` vérifie d'abord chaque source sur un échantillon, construit le site et estime sa taille nationale. Les jobs `ingest-source` interrogent ensuite chaque source en parallèle, puis `refresh-snapshot` assemble, valide et publie l'instantané comme préversion GitHub, avec les fichiers de chaque source et le rapport de couverture en notes. Une source en échec reprend son fichier de l'instantané précédent s'il a moins de 95 jours ; sinon, aucun instantané n'est publié. Tout échec ouvre ou complète une issue « Échec de l'actualisation des données ». Le job `deploy` construit ensuite le site sans interroger les API publiques ; les pushs sur `main` utilisent le dernier instantané publié. Avant le premier déploiement, lancez le workflow manuellement pour créer cet instantané. Le pied de page indique la date d'export, distincte des dates propres aux sources. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
 
-Le job restaure les points de reprise des API et les sauvegarde même après un échec de l'ingestion. L'étape d'ingestion est limitée à 300 minutes pour laisser du temps à cette sauvegarde. Une nouvelle tentative, y compris après une correction du code, réutilise les réponses encore valides. Une suppression du cache GitHub ou un arrêt brutal du runner peut empêcher cette reprise ; ce cache ne remplace pas l'instantané validé publié.
+Chaque job restaure les points de reprise de ses API et les sauvegarde même après un échec. Une nouvelle tentative, y compris après une correction du code, réutilise les réponses encore valides. Une suppression du cache GitHub ou un arrêt brutal du runner peut empêcher cette reprise ; ce cache ne remplace pas l'instantané validé publié.
 
 <br>
 
@@ -91,7 +97,7 @@ src/
 
 Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
 
-Le client HTTP retente les erreurs de connexion et de lecture du corps, ainsi que les statuts HTTP temporaires (408, 425, 429, 500, 502, 503, 504). Les attentes entre tentatives sont plafonnées à 30 secondes. Le traitement partagé des requêtes par commune isole les réponses HTTP 404 et omet les lots dont les tentatives réseau sont épuisées, en journalisant les communes concernées, sans inventer de valeurs nulles. Il ne relance pas un arbre de tentatives pour un lot temporairement indisponible. Après 16 échecs temporaires consécutifs de lots, il interrompt l'export pour ne pas parcourir toutes les communes pendant une panne de source. Les exports partagés Arcep, SNCF et Île-de-France Mobilités restent obligatoires : leur indisponibilité interrompt l'ingestion. Les erreurs d'authentification, les données mal formées et les erreurs inattendues restent bloquantes. La validation nationale refuse une section entièrement absente ou une perte de plus de la moitié de sa couverture par rapport à l'instantané précédent.
+Le client HTTP retente les erreurs de connexion et de lecture du corps, ainsi que les statuts HTTP temporaires (408, 425, 429, 500, 502, 503, 504). Les attentes entre tentatives sont plafonnées à 30 secondes. Le traitement partagé des requêtes par commune isole les réponses HTTP 404 et omet les lots dont les tentatives réseau sont épuisées, en journalisant les communes concernées, sans inventer de valeurs nulles. Il ne relance pas un arbre de tentatives pour un lot temporairement indisponible. Après 16 échecs temporaires consécutifs de lots, il interrompt l'export pour ne pas parcourir toutes les communes pendant une panne de source. Les exports partagés Arcep, SNCF et Île-de-France Mobilités restent obligatoires : leur indisponibilité interrompt l'ingestion. Une commune en erreur inattendue (authentification, données mal formées) est journalisée et omise, dans la limite de 1 % des communes (au moins 10) ; au-delà, la source échoue. La validation nationale refuse une section entièrement absente ou une perte de plus de la moitié de sa couverture par rapport à l'instantané précédent.
 
 <br>
 
