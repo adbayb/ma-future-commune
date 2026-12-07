@@ -59,6 +59,7 @@ export class IleDeFranceMobilitesTransportAdapter implements TransportPort {
 					] as const;
 				});
 			},
+			missingRecords: "reject",
 			source: "Île-de-France Mobilités (transports)",
 		});
 	}

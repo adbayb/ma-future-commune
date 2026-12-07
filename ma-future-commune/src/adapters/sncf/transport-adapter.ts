@@ -60,6 +60,7 @@ export class SncfTransportAdapter implements TransportPort {
 
 				return findTrainLines(stations, archive, new Set(batch), today);
 			},
+			missingRecords: "reject",
 			source: "SNCF (transports)",
 		});
 	}

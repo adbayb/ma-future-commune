@@ -50,6 +50,7 @@ export class ArcepBroadbandCoverageAdapter implements BroadbandCoveragePort {
 					return [[cityCode, coverage] as const];
 				});
 			},
+			missingRecords: "reject",
 			source: "Arcep (fibre)",
 		});
 	}

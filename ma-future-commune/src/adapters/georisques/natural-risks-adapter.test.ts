@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { HttpError } from "../http";
 import { GeorisquesNaturalRisksAdapter } from "./natural-risks-adapter";
 
 const stubClayRisk = (clayRisk: Record<string, unknown>) => {
@@ -12,6 +13,54 @@ const stubClayRisk = (clayRisk: Record<string, unknown>) => {
 };
 
 describe("georisquesNaturalRisks with a stubbed API", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	test("should retain other communes when the risk report returns HTTP 404", async () => {
+		const warning = vi.spyOn(console, "warn").mockImplementation(() => {
+			/* Empty */
+		});
+
+		const getJson = vi
+			.fn()
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: [], results: 0, total_pages: 0 })
+			.mockRejectedValueOnce(
+				new HttpError(
+					"https://georisques.gouv.fr/api/v1/resultats_rapport_risque?code_insee=98611",
+					404,
+				),
+			)
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: [{ zone_sismicite: "3" }] })
+			.mockResolvedValueOnce({ data: [{ classe_potentiel: 2 }] })
+			.mockResolvedValueOnce({ data: [], results: 0, total_pages: 0 })
+			.mockResolvedValueOnce({
+				risquesNaturels: { retraitGonflementArgile: { present: false } },
+			});
+
+		const result = await new GeorisquesNaturalRisksAdapter(getJson).findByCityCodes([
+			"98611",
+			"44109",
+		]);
+
+		expect(result.has("98611")).toBe(false);
+
+		expect(result.get("44109")).toMatchObject({
+			clayShrinkSwellExposure: "none",
+			naturalDisasterCount: 0,
+			radonPotential: 2,
+			seismicZone: 3,
+		});
+
+		expect(warning).toHaveBeenCalledWith(
+			"[Géorisques] Data unavailable for 98611: HTTP 404 on https://georisques.gouv.fr/api/v1/resultats_rapport_risque?code_insee=98611",
+		);
+	});
+
 	test("should reject incomplete disaster pagination", async () => {
 		const getJson = vi.fn().mockResolvedValue({ data: [], results: 1, total_pages: 101 });
 

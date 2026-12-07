@@ -1,13 +1,18 @@
+import { HttpError } from "./http-client";
+
 type LookupInBatchesInput<Data> = {
 	batchSize: number;
 	cityCodes: readonly string[];
 	fetchBatch: (cityCodes: readonly string[]) => Promise<Iterable<readonly [string, Data]>>;
+	/** Use "reject" for shared exports, where HTTP 404 means the source file is missing. */
+	missingRecords?: "omit" | "reject";
 	/** Source name included in failures. */
 	source: string;
 };
 
 /**
- * Fetch per-commune data with bounded concurrent batches. A failed batch rejects the lookup.
+ * Fetch per-commune data with bounded concurrent batches. HTTP 404 batches are split to isolate
+ * missing records, which are logged and omitted. Other failures reject the lookup.
  *
  * @param input - The communes, batch size, and batch fetcher.
  * @returns The data found, by commune code.
@@ -15,7 +20,7 @@ type LookupInBatchesInput<Data> = {
 export const lookupInBatches = async <Data>(
 	input: LookupInBatchesInput<Data>,
 ): Promise<ReadonlyMap<string, Data>> => {
-	const { batchSize, cityCodes, fetchBatch, source } = input;
+	const { batchSize, cityCodes, fetchBatch, missingRecords = "omit", source } = input;
 	const result = new Map<string, Data>();
 	const batches: (readonly string[])[] = [];
 	const workerCount = 16;
@@ -30,6 +35,34 @@ export const lookupInBatches = async <Data>(
 		batches.push(cityCodes.slice(index, index + batchSize));
 	}
 
+	const getBatch = async (
+		batch: readonly string[],
+	): Promise<readonly (readonly [string, Data])[]> => {
+		try {
+			return [...(await fetchBatch(batch))];
+		} catch (error) {
+			if (
+				missingRecords === "reject" ||
+				!(error instanceof HttpError) ||
+				error.status !== 404
+			) {
+				throw error;
+			}
+
+			if (batch.length === 1) {
+				console.warn(`[${source}] Data unavailable for ${batch[0]}: ${error.message}`);
+
+				return [];
+			}
+
+			const middle = Math.floor(batch.length / 2);
+			const left = await getBatch(batch.slice(0, middle));
+			const right = await getBatch(batch.slice(middle));
+
+			return [...left, ...right];
+		}
+	};
+
 	const work = async () => {
 		while (failure === undefined && nextBatch < batches.length) {
 			const batch = batches[nextBatch];
@@ -41,7 +74,7 @@ export const lookupInBatches = async <Data>(
 			}
 
 			try {
-				for (const [cityCode, data] of await fetchBatch(batch)) {
+				for (const [cityCode, data] of await getBatch(batch)) {
 					result.set(cityCode, data);
 				}
 			} catch (error) {

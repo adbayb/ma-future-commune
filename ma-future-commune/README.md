@@ -85,7 +85,9 @@ src/
 └── startup/            # Routes, vues, compaction Astro et ingestion des instantanés
 ```
 
-Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles ; une erreur de source pendant l'ingestion interrompt l'export.
+Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
+
+Le traitement partagé des requêtes par commune isole les réponses HTTP 404, journalise les communes concernées et conserve les autres résultats. Les exports partagés Arcep, SNCF et Île-de-France Mobilités restent obligatoires : un fichier absent interrompt l'ingestion. Les autres erreurs non prises en charge par un adaptateur interrompent aussi l'export. La validation nationale refuse une section entièrement absente ou une perte de plus de la moitié de sa couverture par rapport à l'instantané précédent.
 
 <br>
 
