@@ -3,6 +3,42 @@ import { Unzip, UnzipInflate } from "fflate";
 // Feeds the inflater in bounded slices so national archives never decompress at once.
 const CHUNK_SIZE = 1024 * 1024;
 const CARRIAGE_RETURN_PATTERN = /\r$/u;
+// The end-of-central-directory record follows at most a 64 KiB comment.
+const END_OF_CENTRAL_DIRECTORY_SEARCH = 22 + 65_535;
+
+/**
+ * Check that bytes hold a complete zip archive: a local file header at the start and an
+ * end-of-central-directory record at the end. Catches truncated or non-zip responses before
+ * inflating them.
+ *
+ * @param archive - The downloaded bytes.
+ * @returns Whether the bytes look like a complete zip archive.
+ */
+export const isZipArchive = (archive: Uint8Array): boolean => {
+	// Signatures start with "PK" (80, 75).
+	const hasSignature = (offset: number, third: number, fourth: number) => {
+		return (
+			archive[offset] === 80 &&
+			archive[offset + 1] === 75 &&
+			archive[offset + 2] === third &&
+			archive[offset + 3] === fourth
+		);
+	};
+
+	if (!hasSignature(0, 3, 4)) {
+		return false;
+	}
+
+	const lowest = Math.max(0, archive.length - END_OF_CENTRAL_DIRECTORY_SEARCH);
+
+	for (let offset = archive.length - 22; offset >= lowest; offset -= 1) {
+		if (hasSignature(offset, 5, 6)) {
+			return true;
+		}
+	}
+
+	return false;
+};
 
 /**
  * Stream the CSV entries of a zip archive row by row: national files can exceed the maximum string

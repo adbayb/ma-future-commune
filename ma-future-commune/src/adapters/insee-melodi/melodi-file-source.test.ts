@@ -88,4 +88,30 @@ describe("melodi bulk files", () => {
 
 		await expect(source(query)).rejects.toThrow("no commune observation in DS_TEST");
 	});
+
+	test("should download an invalid archive again before rejecting it", async () => {
+		const valid = archive(['"44109";"COM";"POP";"_T";2021;300']);
+
+		const getBytes = vi
+			.fn()
+			.mockResolvedValueOnce(valid.subarray(0, 40))
+			.mockResolvedValueOnce(valid);
+
+		const source = createMelodiFileSource({
+			getBytes,
+			getJson: vi.fn().mockResolvedValue(CATALOG),
+		});
+
+		await expect(source(query)).resolves.toHaveLength(1);
+		expect(getBytes).toHaveBeenCalledTimes(2);
+
+		const failing = createMelodiFileSource({
+			getBytes: vi.fn().mockResolvedValue(strToU8("<html>Quota</html>")),
+			getJson: vi.fn().mockResolvedValue(CATALOG),
+		});
+
+		await expect(failing(query)).rejects.toThrow(
+			'invalid archive from https://example.test/new (18 bytes, starting with "<html>Quota</html>")',
+		);
+	});
 });

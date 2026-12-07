@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test } from "vitest";
-import { readZippedCsvRows } from "./zipped-csv";
+import { isZipArchive, readZippedCsvRows } from "./zipped-csv";
 
 describe("zipped CSV rows", () => {
 	test("should stream quoted rows of matching entries only", () => {
@@ -36,5 +36,13 @@ describe("zipped CSV rows", () => {
 				/* Empty */
 			}),
 		).toBe(false);
+	});
+
+	test("should detect truncated and non-zip archives", () => {
+		const archive = zipSync({ "data_data.csv": strToU8("GEO\n44109\n") });
+
+		expect(isZipArchive(archive)).toBe(true);
+		expect(isZipArchive(archive.subarray(0, -10))).toBe(false);
+		expect(isZipArchive(strToU8("<html></html>"))).toBe(false);
 	});
 });

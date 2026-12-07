@@ -22,4 +22,4 @@ export {
 	toText,
 } from "./response-parsing";
 
-export { readZippedCsvRows } from "./zipped-csv";
+export { isZipArchive, readZippedCsvRows } from "./zipped-csv";

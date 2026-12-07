@@ -1,5 +1,5 @@
 import type { GetBytes, GetJson } from "../http";
-import { readZippedCsvRows, toArray, toNumber, toRecord, toText } from "../http";
+import { isZipArchive, readZippedCsvRows, toArray, toNumber, toRecord, toText } from "../http";
 import { countTotals } from "./melodi";
 import type { MelodiObservation, MelodiQuery, MelodiSource } from "./melodi";
 
@@ -13,6 +13,7 @@ export type MelodiFileSourceOptions = {
 };
 
 const DATA_FILE_PATTERN = /_data\.csv$/u;
+const DOWNLOAD_ATTEMPTS = 3;
 
 /**
  * Read whole INSEE Melodi datasets from their published CSV archives: a handful of downloads
@@ -36,7 +37,10 @@ export const createMelodiFileSource = (options: MelodiFileSourceOptions): Melodi
 		}
 
 		const archive = (async () => {
-			return options.getBytes(await findArchiveUrl(options.getJson, dataset));
+			return downloadArchive(
+				options.getBytes,
+				await findArchiveUrl(options.getJson, dataset),
+			);
 		})();
 
 		archives.set(dataset, archive);
@@ -99,6 +103,27 @@ export const createMelodiFileSource = (options: MelodiFileSourceOptions): Melodi
 			return byCity.get(cityCode) ?? [];
 		});
 	};
+};
+
+// A successful response can still be truncated or not be an archive: download it again.
+const downloadArchive = async (getBytes: GetBytes, url: string) => {
+	let bytes: Uint8Array = new Uint8Array();
+
+	for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt += 1) {
+		bytes = await getBytes(url);
+
+		if (isZipArchive(bytes)) {
+			return bytes;
+		}
+
+		console.warn(`INSEE Melodi: invalid archive from ${url} (attempt ${attempt})`);
+	}
+
+	const start = new TextDecoder().decode(bytes.subarray(0, 120)).replaceAll(/\s+/gu, " ");
+
+	throw new Error(
+		`INSEE Melodi: invalid archive from ${url} (${bytes.length} bytes, starting with "${start}")`,
+	);
 };
 
 const findArchiveUrl = async (getJson: GetJson, dataset: string) => {
