@@ -107,9 +107,45 @@ describe("shared HTTP retry boundaries", () => {
 		expect(fetcher.mock.calls[0]?.[1]?.headers).toStrictEqual({
 			"Accept": "application/octet-stream",
 			"Accept-Encoding": "identity",
+			"Range": "bytes=0-8388607",
 		});
 
 		expect(fetcher).toHaveBeenCalledTimes(2);
+	});
+
+	test("should resume large downloads chunk by chunk", async () => {
+		const total = 8 * 1024 * 1024 + 3;
+		const chunkSize = 8 * 1024 * 1024;
+
+		const partial = (bytes: Uint8Array<ArrayBuffer>, start: number) => {
+			return new Response(bytes, {
+				headers: {
+					"Content-Length": String(bytes.length),
+					"Content-Range": `bytes ${start}-${start + bytes.length - 1}/${total}`,
+				},
+				status: 206,
+			});
+		};
+
+		const fetcher = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(partial(new Uint8Array(chunkSize).fill(1), 0))
+			.mockRejectedValueOnce(new TypeError("fetch failed"))
+			.mockResolvedValueOnce(partial(new Uint8Array(3).fill(2), chunkSize));
+
+		const request = createBytesClient({ fetcher })("https://example.test");
+
+		await vi.runAllTimersAsync();
+
+		const bytes = await request;
+
+		expect(bytes).toHaveLength(total);
+		expect(bytes[0]).toBe(1);
+		expect(bytes[total - 1]).toBe(2);
+
+		expect(fetcher.mock.calls[2]?.[1]?.headers).toMatchObject({
+			Range: `bytes=${chunkSize}-${total - 1}`,
+		});
 	});
 
 	test("should retry truncated JSON but keep persistently malformed data fatal", async () => {

@@ -151,7 +151,7 @@ export const createTextClient = (options: HttpClientOptions = {}): GetText => {
  * @returns A function fetching a URL as bytes.
  */
 export const createBytesClient = (options: HttpClientOptions = {}): GetBytes => {
-	return createHttpClient(
+	const request = createHttpClient<BytesChunk>(
 		options,
 		// Binary files are usually compressed already; an on-the-fly encoding hides truncation.
 		{ "Accept": "application/octet-stream", "Accept-Encoding": "identity" },
@@ -170,16 +170,70 @@ export const createBytesClient = (options: HttpClientOptions = {}): GetBytes => 
 				});
 			}
 
-			return bytes;
+			return {
+				bytes,
+				contentRange: response.headers.get("content-range") ?? undefined,
+				partial: response.status === 206,
+			};
 		},
 	);
+
+	/*
+	 * Large archives are fetched in ranges, each retried on its own: a dropped connection loses
+	 * one chunk instead of the whole download. Servers ignoring `Range` answer the full file.
+	 */
+	return async (url) => {
+		const first = await request(url, { Range: `bytes=0-${RANGE_CHUNK_BYTES - 1}` });
+		const total = first.partial ? parseTotalLength(first.contentRange) : undefined;
+
+		if (total === undefined || first.bytes.length >= total) {
+			return first.bytes;
+		}
+
+		const result = new Uint8Array(total);
+
+		result.set(first.bytes, 0);
+
+		let offset = first.bytes.length;
+
+		while (offset < total) {
+			const end = Math.min(offset + RANGE_CHUNK_BYTES, total) - 1;
+			const chunk = await request(url, { Range: `bytes=${offset}-${end}` });
+
+			if (!chunk.partial || chunk.bytes.length !== end - offset + 1) {
+				throw new TypeError("terminated", {
+					cause: new Error(`Unexpected range response on ${url}`),
+				});
+			}
+
+			result.set(chunk.bytes, offset);
+			offset += chunk.bytes.length;
+		}
+
+		return result;
+	};
+};
+
+type BytesChunk = {
+	bytes: Uint8Array;
+	contentRange: string | undefined;
+	partial: boolean;
+};
+
+const RANGE_CHUNK_BYTES = 8 * 1024 * 1024;
+const TOTAL_LENGTH_PATTERN = /\/(\d+)$/u;
+
+const parseTotalLength = (contentRange: string | undefined) => {
+	const total = Number(TOTAL_LENGTH_PATTERN.exec(contentRange ?? "")?.[1]);
+
+	return Number.isSafeInteger(total) ? total : undefined;
 };
 
 const createHttpClient = <Body>(
 	options: HttpClientOptions,
 	headers: Readonly<Record<string, string>>,
 	readBody: (response: Response) => Promise<Body>,
-) => {
+): ((url: string, extraHeaders?: Readonly<Record<string, string>>) => Promise<Body>) => {
 	const {
 		concurrency = 4,
 		fetcher = fetch,
@@ -222,10 +276,14 @@ const createHttpClient = <Body>(
 		next();
 	};
 
-	const fetchBody = async (url: string, attempt: number): Promise<Body> => {
+	const fetchBody = async (
+		url: string,
+		extraHeaders: Readonly<Record<string, string>>,
+		attempt: number,
+	): Promise<Body> => {
 		try {
 			const response = await fetcher(url, {
-				headers,
+				headers: { ...headers, ...extraHeaders },
 				signal: AbortSignal.timeout(timeoutMs),
 			});
 
@@ -255,15 +313,15 @@ const createHttpClient = <Body>(
 
 			await sleep(retryDelay(error, attempt));
 
-			return fetchBody(url, attempt + 1);
+			return fetchBody(url, extraHeaders, attempt + 1);
 		}
 	};
 
-	return async (url: string) => {
+	return async (url, extraHeaders = {}) => {
 		await acquire();
 
 		try {
-			return await fetchBody(url, 0);
+			return await fetchBody(url, extraHeaders, 0);
 		} finally {
 			release();
 		}
