@@ -10,6 +10,8 @@ type LookupInBatchesInput<Data> = {
 	source: string;
 };
 
+// Long national runs would otherwise stay silent until they finish or time out.
+const PROGRESS_LOG_INTERVAL_MS = 5 * 60 * 1000;
 // Tolerates a few malformed or unexpected per-commune answers, never a systematic failure.
 const MIN_UNEXPECTED_FAILURE_BUDGET = 10;
 const MAX_UNEXPECTED_FAILURE_SHARE = 0.01;
@@ -40,7 +42,10 @@ export const lookupInBatches = async <Data>(
 	);
 
 	let nextBatch = 0;
+	let completedBatches = 0;
 	let failure: Error | undefined;
+	const startedAt = Date.now();
+	let lastLoggedAt = startedAt;
 
 	if (!Number.isInteger(batchSize) || batchSize < 1) {
 		throw new Error("Batch size must be a positive integer");
@@ -120,6 +125,18 @@ export const lookupInBatches = async <Data>(
 			try {
 				for (const [cityCode, data] of await getBatch(batch)) {
 					result.set(cityCode, data);
+				}
+
+				completedBatches += 1;
+
+				const now = Date.now();
+
+				if (now - lastLoggedAt >= PROGRESS_LOG_INTERVAL_MS) {
+					lastLoggedAt = now;
+
+					console.info(
+						`[${source}] ${completedBatches}/${batches.length} batches in ${Math.round((now - startedAt) / 60_000)} min`,
+					);
 				}
 			} catch (error) {
 				failure = new Error(`[${source}] Failed ${batch.join(", ")}`, { cause: error });
