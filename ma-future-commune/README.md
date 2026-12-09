@@ -91,7 +91,7 @@ Le code suit une architecture hexagonale : le cœur métier (`hexagon/`) ne dép
 ```mermaid
 flowchart LR
     subgraph startup["startup/ : composition et points d'entrée"]
-        astro["astro/ : routes, vues, compaction"]
+        astro["astro/ : routes, vues"]
         snapshot["snapshot/ : ingestion et instantanés"]
         wiring["create-adapters.ts"]
     end
@@ -134,7 +134,7 @@ src/
 ├── adapters/           # Un dossier par fournisseur, client HTTP partagé (http/), échantillons (fake/)
 └── startup/
     ├── create-adapters.ts  # Composition : adaptateurs réels ou de démonstration
-    ├── astro/              # Routes (pages/), vues React et Astro (views/), compaction des pages
+    ├── astro/              # Routes (pages/), vues React et Astro (views/)
     └── snapshot/           # Format d'instantané et commande d'ingestion (ingest.ts)
 ```
 

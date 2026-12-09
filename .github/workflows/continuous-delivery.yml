@@ -91,12 +91,12 @@ jobs:
             - name: Estimate the national site size from the sample
               run: |
                   communes=$(jq '.profiles | length' ma-future-commune/snapshot/sample/cities.json)
-                  total=$(find ma-future-commune/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
-                  cities=$(find ma-future-commune/dist/ville -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
-                  estimate=$(( total - cities + cities / communes * 36000 ))
-                  echo "Estimated national site size: $estimate bytes"
-                  if [ "$estimate" -gt 1000000000 ]; then
-                    echo "The national site would exceed the GitHub Pages 1 GB limit." >&2
+                  others=$(tar -czf - -C ma-future-commune/dist --exclude=./ville . | wc -c)
+                  cities=$(tar -czf - -C ma-future-commune/dist ville | wc -c)
+                  estimate=$(( others + cities / communes * 36000 ))
+                  echo "Estimated national site size (compressed): $estimate bytes"
+                  if [ "$estimate" -gt 900000000 ]; then
+                    echo "The national site would approach the GitHub Pages 1 GB limit (compressed size, 900 MB budget)." >&2
                     exit 1
                   fi
             # Every source runs in one process: archives shared by several sources are downloaded
@@ -174,9 +174,10 @@ jobs:
                   DATA_SOURCE: snapshot
               run: |
                   pnpm build
-                  size=$(find ma-future-commune/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
-                  if [ "$size" -gt 1000000000 ]; then
-                    echo "The generated site exceeds the GitHub Pages 1 GB limit." >&2
+                  # GitHub Pages publishes a gzipped tarball: measure the compressed size.
+                  size=$(tar -czf - -C ma-future-commune/dist . | wc -c)
+                  if [ "$size" -gt 900000000 ]; then
+                    echo "The generated site exceeds the GitHub Pages budget (900 MB compressed, 1 GB limit)." >&2
                     exit 1
                   fi
             - name: Publish versioned snapshot
@@ -262,9 +263,10 @@ jobs:
               run: pnpm build
             - name: Check GitHub Pages size limit
               run: |
-                  size=$(find ma-future-commune/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
-                  if [ "$size" -gt 1000000000 ]; then
-                    echo "The generated site exceeds the GitHub Pages 1 GB limit." >&2
+                  # GitHub Pages publishes a gzipped tarball: measure the compressed size.
+                  size=$(tar -czf - -C ma-future-commune/dist . | wc -c)
+                  if [ "$size" -gt 900000000 ]; then
+                    echo "The generated site exceeds the GitHub Pages budget (900 MB compressed, 1 GB limit)." >&2
                     exit 1
                   fi
             - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

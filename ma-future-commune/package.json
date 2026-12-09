@@ -14,7 +14,7 @@
 	},
 	"type": "module",
 	"scripts": {
-		"build": "pnpm prepare:public && astro build && tsx src/startup/astro/compact-city-pages.ts",
+		"build": "pnpm prepare:public && astro build",
 		"ingest": "tsx src/startup/snapshot/ingest.ts",
 		"prepare:public": "mkdir -p public && cp -R ./node_modules/@adbayb/design-system/public/. ./public/",
 		"start": "astro preview",
@@ -34,7 +34,6 @@
 		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
 		"astro": "7.4.14",
-		"parse5": "8.1.1",
 		"tsx": "4.23.15",
 		"vitest": "5.1.2"
 	}
