@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createRealAdapters } from "../create-adapters";
+import type { CitySnapshot } from "./city-snapshot";
 import { parseCitySnapshot } from "./city-snapshot";
 import type { SourceName } from "./national-snapshot";
 import {
@@ -23,6 +24,7 @@ import {
 const USAGE = `Usage:
   pnpm ingest sample <snapshot-file>
   pnpm ingest source <source> <sources-directory> [previous-snapshot-file]
+  pnpm ingest sources <sources-directory> [previous-snapshot-file]
   pnpm ingest assemble <snapshot-file> <sources-directory> [previous-sources-directory] [previous-snapshot-file]
 
 Sources: ${SOURCE_NAMES.join(", ")}`;
@@ -63,17 +65,14 @@ const ingestSample = async (output: string) => {
 	console.log(`Sample snapshot exported: ${snapshot.profiles.length} communes`);
 };
 
-/**
- * Query one source nationally; each source runs in its own job.
- *
- * @param source - The source.
- * @param directory - Source snapshots directory.
- * @param previousPath - Last published city snapshot, for coverage checks.
- */
-const ingestSource = async (source: SourceName, directory: string, previousPath?: string) => {
-	const previous = await readPrevious(previousPath);
-	const adapters = createAdapters(directory);
+type Adapters = ReturnType<typeof createAdapters>;
 
+const exportSource = async (
+	source: SourceName,
+	adapters: Adapters,
+	directory: string,
+	previous: CitySnapshot | undefined,
+) => {
 	const snapshot = await createSourceSnapshot(
 		{
 			...adapters,
@@ -86,6 +85,56 @@ const ingestSource = async (source: SourceName, directory: string, previousPath?
 
 	await writeSourceSnapshot(directory, snapshot);
 	console.log(`Source exported: ${source}, ${snapshot.entries.length} communes`);
+};
+
+/**
+ * Query one source nationally.
+ *
+ * @param source - The source.
+ * @param directory - Source snapshots directory.
+ * @param previousPath - Last published city snapshot, for coverage checks.
+ */
+const ingestSource = async (source: SourceName, directory: string, previousPath?: string) => {
+	await exportSource(
+		source,
+		createAdapters(directory),
+		directory,
+		await readPrevious(previousPath),
+	);
+};
+
+/**
+ * Query every source nationally in one process, so archives shared by several sources are
+ * downloaded once. Each source is exported as soon as it completes and a failing source does not
+ * stop the others; it makes the command fail at the end, leaving assembly to reuse its previous
+ * snapshot.
+ *
+ * @param directory - Source snapshots directory.
+ * @param previousPath - Last published city snapshot, for coverage checks.
+ */
+const ingestSources = async (directory: string, previousPath?: string) => {
+	const previous = await readPrevious(previousPath);
+	const adapters = createAdapters(directory);
+
+	const results = await Promise.allSettled(
+		SOURCE_NAMES.map(async (source) => {
+			return exportSource(source, adapters, directory, previous);
+		}),
+	);
+
+	const failed = results.flatMap((result, index) => {
+		if (result.status === "fulfilled") {
+			return [];
+		}
+
+		console.error(`Source failed: ${SOURCE_NAMES[index]}`, result.reason);
+
+		return [SOURCE_NAMES[index]];
+	});
+
+	if (failed.length > 0) {
+		throw new Error(`Sources failed: ${failed.join(", ")}`);
+	}
 };
 
 const readSourceSnapshots = async (directory: string | undefined) => {
@@ -154,6 +203,9 @@ const [first, second, third, fourth] = parameters;
 if (command === "sample" && first !== undefined) {
 	// oxlint-disable-next-line node/no-top-level-await -- This executable is never loaded with require.
 	await ingestSample(first);
+} else if (command === "sources" && first !== undefined) {
+	// oxlint-disable-next-line node/no-top-level-await -- This executable is never loaded with require.
+	await ingestSources(first, second);
 } else if (command === "source" && isSourceName(first) && second !== undefined) {
 	// oxlint-disable-next-line node/no-top-level-await -- This executable is never loaded with require.
 	await ingestSource(first, second, third);

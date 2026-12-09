@@ -27,13 +27,7 @@ jobs:
             pull-requests: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  cache: pnpm
-                  node-version-file: "package.json"
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+            - uses: ./.github/actions/setup
             - name: Create release pull request or Publish stable version(s)
               id: changesets
               uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
@@ -50,36 +44,41 @@ jobs:
                   pnpm release:snapshot
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    sample-snapshot:
+    ingest:
         if: github.event_name != 'push'
-        timeout-minutes: 45
+        # Leaves the GitHub-hosted job limit (360 min) a margin for the final upload.
+        timeout-minutes: 340
         needs: integrate
         runs-on: ubuntu-latest
+        outputs:
+            sampled: ${{ steps.result.outputs.sampled }}
+        env:
+            GH_TOKEN: ${{ github.token }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  cache: pnpm
-                  node-version-file: "package.json"
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+            - uses: ./.github/actions/setup
+            - name: Download previous snapshot
+              run: |
+                  mkdir -p ma-future-commune/snapshot
+                  tag=$(gh release list --limit 1000 --exclude-drafts --json tagName,isPrerelease --jq '[.[] | select(.isPrerelease and (.tagName | startswith("data-snapshot-")))][0].tagName // ""')
+                  if [ -n "$tag" ]; then
+                    gh release download "$tag" --pattern cities.json --dir ma-future-commune/snapshot
+                    mv ma-future-commune/snapshot/cities.json ma-future-commune/snapshot/previous.json
+                  fi
+            # Checkpoints of the sample and of the national run share one cache: a timed-out or
+            # failed run resumes where it stopped.
             - name: Restore successful API responses
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
-                  path: ma-future-commune/snapshot/sample/http-cache-v1
-                  key: snapshot-http-v1-sample-${{ github.run_id }}-${{ github.run_attempt }}
-                  restore-keys: snapshot-http-v1-sample-
+                  path: |
+                      ma-future-commune/snapshot/sample/http-cache-v1
+                      ma-future-commune/snapshot/sources/http-cache-v1
+                  key: snapshot-http-v2-${{ github.run_id }}-${{ github.run_attempt }}
+                  restore-keys: snapshot-http-v2-
             - name: Smoke-test every source on edge-case communes
               id: sample
               timeout-minutes: 25
               run: pnpm --filter ma-future-commune ingest sample snapshot/sample/cities.json
-            - name: Save API checkpoints even when the sample fails
-              if: always() && steps.sample.outcome != '' && steps.sample.outcome != 'skipped'
-              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-              with:
-                  path: ma-future-commune/snapshot/sample/http-cache-v1
-                  key: snapshot-http-v1-sample-${{ github.run_id }}-${{ github.run_attempt }}
             - name: Smoke-test the build on the sample snapshot
               timeout-minutes: 10
               env:
@@ -97,86 +96,42 @@ jobs:
                     echo "The national site would exceed the GitHub Pages 1 GB limit." >&2
                     exit 1
                   fi
-    ingest-source:
-        if: github.event_name != 'push'
-        timeout-minutes: 300
-        needs: sample-snapshot
-        runs-on: ubuntu-latest
-        strategy:
-            # One failing source falls back to its previous snapshot during assembly.
-            fail-fast: false
-            matrix:
-                # Keep in sync with SOURCE_NAMES (checked by the snapshot tests).
-                source:
-                    - broadbandCoverage
-                    - crimeStatistics
-                    - developmentTax
-                    - educationStatistics
-                    - employmentStatistics
-                    - housingStock
-                    - housingZoning
-                    - incomeStatistics
-                    - landSales
-                    - localServices
-                    - localTaxRates
-                    - naturalRisks
-                    - planningDocument
-                    - populationHistory
-                    - realEstatePrices
-                    - schoolOffer
-                    - transport
-        env:
-            GH_TOKEN: ${{ github.token }}
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  cache: pnpm
-                  node-version-file: "package.json"
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-            - name: Download previous snapshot
-              run: |
-                  mkdir -p ma-future-commune/snapshot
-                  tag=$(gh release list --limit 1000 --exclude-drafts --json tagName,isPrerelease --jq '[.[] | select(.isPrerelease and (.tagName | startswith("data-snapshot-")))][0].tagName // ""')
-                  if [ -n "$tag" ]; then
-                    gh release download "$tag" --pattern cities.json --dir ma-future-commune/snapshot
-                    mv ma-future-commune/snapshot/cities.json ma-future-commune/snapshot/previous.json
-                  fi
-            - name: Restore successful API responses
-              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-              with:
-                  path: ma-future-commune/snapshot/sources/http-cache-v1
-                  key: snapshot-http-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
-                  restore-keys: snapshot-http-v1-${{ matrix.source }}-
-            - name: Ingest ${{ matrix.source }}
+            # Every source runs in one process: archives shared by several sources are downloaded
+            # once, and one failing source falls back to its previous snapshot during assembly.
+            - name: Ingest every source
               id: ingest
-              timeout-minutes: 280
+              timeout-minutes: 300
               working-directory: ma-future-commune
               run: |
                   if [ -f snapshot/previous.json ]; then
-                    pnpm ingest source "${{ matrix.source }}" snapshot/sources snapshot/previous.json
+                    pnpm ingest sources snapshot/sources snapshot/previous.json
                   else
-                    pnpm ingest source "${{ matrix.source }}" snapshot/sources
+                    pnpm ingest sources snapshot/sources
                   fi
             - name: Save API checkpoints even when ingestion fails
-              if: always() && steps.ingest.outcome != '' && steps.ingest.outcome != 'skipped'
+              if: always() && steps.sample.outcome != '' && steps.sample.outcome != 'skipped'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
-                  path: ma-future-commune/snapshot/sources/http-cache-v1
-                  key: snapshot-http-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: |
+                      ma-future-commune/snapshot/sample/http-cache-v1
+                      ma-future-commune/snapshot/sources/http-cache-v1
+                  key: snapshot-http-v2-${{ github.run_id }}-${{ github.run_attempt }}
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              if: always()
               with:
-                  name: source-${{ matrix.source }}
-                  path: ma-future-commune/snapshot/sources/${{ matrix.source }}.json.gz
-                  if-no-files-found: error
+                  name: sources
+                  path: ma-future-commune/snapshot/sources/*.json.gz
+                  if-no-files-found: ignore
                   retention-days: 7
-    refresh-snapshot:
+            - name: Record whether the smoke test passed
+              id: result
+              if: always()
+              run: echo "sampled=${{ steps.sample.outcome == 'success' }}" >> "$GITHUB_OUTPUT"
+    publish:
         # Runs after failed sources too: their previous snapshots are reused when recent enough.
-        if: always() && needs.sample-snapshot.result == 'success'
+        if: always() && needs.ingest.outputs.sampled == 'true'
         timeout-minutes: 60
-        needs: [sample-snapshot, ingest-source]
+        needs: ingest
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -186,19 +141,12 @@ jobs:
             GH_TOKEN: ${{ github.token }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  cache: pnpm
-                  node-version-file: "package.json"
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+            - uses: ./.github/actions/setup
             - name: Download this run's source snapshots
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
                   path: ma-future-commune/snapshot/sources
-                  pattern: source-*
-                  merge-multiple: true
+                  name: sources
             - name: Download previous snapshot and its sources
               run: |
                   mkdir -p ma-future-commune/snapshot/previous-sources
@@ -237,9 +185,9 @@ jobs:
                   gh release create "$tag" ma-future-commune/snapshot/cities.json ma-future-commune/snapshot/sources/*.json.gz --target "$GITHUB_SHA" --draft --prerelease --title "Données $tag" --notes-file ma-future-commune/snapshot/report.md
                   gh release edit "$tag" --draft=false
                   echo "tag=$tag" >> "$GITHUB_OUTPUT"
-    report-failure:
+    notify:
         if: failure() && github.event_name != 'push'
-        needs: [sample-snapshot, ingest-source, refresh-snapshot]
+        needs: [ingest, publish]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
@@ -260,9 +208,9 @@ jobs:
                     gh issue create --title "$title" --body "$body"
                   fi
     deploy:
-        if: always() && needs.integrate.result == 'success' && (needs.refresh-snapshot.result == 'success' || needs.refresh-snapshot.result == 'skipped')
+        if: always() && needs.integrate.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
         timeout-minutes: 90
-        needs: [integrate, refresh-snapshot]
+        needs: [integrate, publish]
         runs-on: ubuntu-latest
         concurrency:
             group: github-pages
@@ -279,16 +227,10 @@ jobs:
             GH_TOKEN: ${{ github.token }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  cache: pnpm
-                  node-version-file: "package.json"
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+            - uses: ./.github/actions/setup
             - name: Download validated snapshot
               env:
-                  REFRESHED_TAG: ${{ needs.refresh-snapshot.outputs.tag }}
+                  REFRESHED_TAG: ${{ needs.publish.outputs.tag }}
               run: |
                   tag="$REFRESHED_TAG"
                   if [ -z "$tag" ]; then

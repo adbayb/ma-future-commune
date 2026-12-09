@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -113,21 +113,5 @@ describe("source snapshots", () => {
 		expect(() => {
 			createSnapshotLookups(current, previous, later);
 		}).toThrow("naturalRisks is unavailable and its previous snapshot is 96 days old");
-	});
-});
-
-describe("delivery workflow", () => {
-	test("should ingest every source in its matrix", async () => {
-		const workflow = await readFile(
-			join(import.meta.dirname, "../../../../.github/workflows/continuous-delivery.yml"),
-			"utf8",
-		);
-
-		// Matrix entries are the only list items indented by 20 spaces.
-		const matrix = Array.from(workflow.matchAll(/^ {20}- (?<source>\w+)$/gmu), (match) => {
-			return match[1];
-		});
-
-		expect(matrix).toStrictEqual([...SOURCE_NAMES]);
 	});
 });

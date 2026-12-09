@@ -2,7 +2,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { GeorisquesNaturalRisksAdapter } from "../../adapters/georisques/natural-risks-adapter";
 import { HttpError } from "../../adapters/http";
 import { createFakeAdapters } from "../create-adapters";
-import { guardNationalSources, validateNationalSnapshot } from "./national-snapshot";
+import {
+	guardNationalDirectory,
+	guardNationalSource,
+	validateNationalSnapshot,
+} from "./national-snapshot";
 import { createCitySnapshot } from "./snapshot-ingestion";
 
 describe("national snapshot validation", () => {
@@ -81,9 +85,15 @@ describe("national snapshot validation", () => {
 		};
 
 		await expect(
-			createCitySnapshot(guardNationalSources(dependencies), () => {
-				return new Date();
-			}),
+			createCitySnapshot(
+				{
+					...dependencies,
+					cityDirectory: guardNationalDirectory(dependencies.cityDirectory),
+				},
+				() => {
+					return new Date();
+				},
+			),
 		).rejects.toThrow("duplicate city codes");
 
 		expect(transport).not.toHaveBeenCalled();
@@ -91,7 +101,7 @@ describe("national snapshot validation", () => {
 
 	test("should fail fast on a small national directory", async () => {
 		await expect(
-			guardNationalSources(createFakeAdapters()).cityDirectory.findAll(),
+			guardNationalDirectory(createFakeAdapters().cityDirectory).findAll(),
 		).rejects.toThrow("fewer than 30000 communes");
 	});
 
@@ -113,13 +123,17 @@ describe("national snapshot validation", () => {
 			}),
 		};
 
-		const guarded = guardNationalSources(dependencies, previous);
+		const guarded = guardNationalSource(
+			"incomeStatistics",
+			dependencies.incomeStatistics,
+			previous,
+		);
 
 		const cityCodes = sample.profiles.map(({ code }) => {
 			return code;
 		});
 
-		await expect(guarded.incomeStatistics.findByCityCodes(cityCodes)).rejects.toThrow(
+		await expect(guarded.findByCityCodes(cityCodes)).rejects.toThrow(
 			"insufficient income coverage",
 		);
 	});

@@ -50,14 +50,16 @@ pnpm build
 cd ma-future-commune
 # Vérification rapide (quelques minutes) de chaque source sur des communes limites
 pnpm ingest sample snapshot/sample/cities.json
-# Une source à la fois : chaque appel écrit snapshot/sources/<source>.json.gz
+# Toutes les sources dans un seul processus : chacune écrit snapshot/sources/<source>.json.gz
+pnpm ingest sources snapshot/sources
+# Ou une seule source, pour déboguer
 pnpm ingest source naturalRisks snapshot/sources
 # Assemblage des sources en instantané, avec le rapport snapshot/report.md
 pnpm ingest assemble snapshot/cities.json snapshot/sources
 cd .. && DATA_SOURCE=snapshot pnpm build
 ```
 
-Lancer `pnpm ingest` sans argument liste les sources. Chaque source est interrogée pour toutes les communes et échoue dès que sa couverture est nulle ou inférieure à la moitié de celle de l'instantané précédent, passé en dernier argument (`snapshot/previous.json`). L'assemblage accepte en troisième argument le répertoire des sources de l'instantané précédent : une source absente y est reprise si elle a moins de 95 jours, et le rapport la signale. Les données INSEE sont lues depuis les archives CSV nationales de Melodi plutôt que depuis son API paginée.
+Lancer `pnpm ingest` sans argument liste les sources. Chaque source est interrogée pour toutes les communes et échoue dès que sa couverture est nulle ou inférieure à la moitié de celle de l'instantané précédent, passé en dernier argument (`snapshot/previous.json`). L'assemblage accepte en troisième argument le répertoire des sources de l'instantané précédent : une source absente y est reprise si elle a moins de 95 jours, et le rapport la signale. Les données INSEE sont lues depuis les archives CSV nationales de Melodi, téléchargées par tranches reprenables.
 
 Les réponses JSON réussies sont enregistrées dans `http-cache-v1/`, à côté des fichiers de sortie, sous forme compressée et avec écriture atomique. Relancer la même commande réutilise ces réponses pendant 7 jours ; les requêtes échouées sont retentées. Les réponses expirées sont actualisées, les fichiers corrompus sont signalés puis retéléchargés, et une erreur de stockage interrompt explicitement l'ingestion. Les exports texte et binaires sont retéléchargés.
 
@@ -74,30 +76,107 @@ pnpm start
 
 ### Publication sur GitHub Pages
 
-Le workflow `.github/workflows/continuous-delivery.yml` actualise l'instantané chaque mois ou à la demande. Le job `sample-snapshot` vérifie d'abord chaque source sur un échantillon, construit le site et estime sa taille nationale. Les jobs `ingest-source` interrogent ensuite chaque source en parallèle, puis `refresh-snapshot` assemble, valide et publie l'instantané comme préversion GitHub, avec les fichiers de chaque source et le rapport de couverture en notes. Une source en échec reprend son fichier de l'instantané précédent s'il a moins de 95 jours ; sinon, aucun instantané n'est publié. Tout échec ouvre ou complète une issue « Échec de l'actualisation des données ». Le job `deploy` construit ensuite le site sans interroger les API publiques ; les pushs sur `main` utilisent le dernier instantané publié. Avant le premier déploiement, lancez le workflow manuellement pour créer cet instantané. Le pied de page indique la date d'export, distincte des dates propres aux sources. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
+Le workflow `.github/workflows/continuous-delivery.yml` actualise l'instantané chaque mois ou à la demande. Le job `ingest` vérifie d'abord chaque source sur un échantillon, construit le site et estime sa taille nationale, puis interroge toutes les sources en parallèle dans un seul processus (les archives partagées ne sont téléchargées qu'une fois). Le job `publish` assemble, valide et publie l'instantané comme préversion GitHub, avec les fichiers de chaque source et le rapport de couverture en notes. Une source en échec reprend son fichier de l'instantané précédent s'il a moins de 95 jours ; sinon, aucun instantané n'est publié. Tout échec ouvre ou complète une issue « Échec de l'actualisation des données ». Le job `deploy` construit ensuite le site sans interroger les API publiques ; les pushs sur `main` utilisent le dernier instantané publié. Avant le premier déploiement, lancez le workflow manuellement pour créer cet instantané. Le pied de page indique la date d'export, distincte des dates propres aux sources. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
 
-Chaque job restaure les points de reprise de ses API et les sauvegarde même après un échec. Une nouvelle tentative, y compris après une correction du code, réutilise les réponses encore valides. Une suppression du cache GitHub ou un arrêt brutal du runner peut empêcher cette reprise ; ce cache ne remplace pas l'instantané validé publié.
+Le job `ingest` restaure les points de reprise des API et les sauvegarde même après un échec ou un dépassement de délai. Une nouvelle tentative, y compris après une correction du code, réutilise les réponses encore valides. Une suppression du cache GitHub ou un arrêt brutal du runner peut empêcher cette reprise ; ce cache ne remplace pas l'instantané validé publié.
 
 <br>
 
 ## 🏗️ Architecture
 
-Le code suit une architecture hexagonale :
+### Architecture hexagonale
+
+Le code suit une architecture hexagonale : le cœur métier (`hexagon/`) ne dépend de rien, les adaptateurs et le démarrage dépendent de lui.
+
+```mermaid
+flowchart LR
+    subgraph startup["startup/ : composition et points d'entrée"]
+        astro["astro/ : routes, vues, compaction"]
+        snapshot["snapshot/ : ingestion et instantanés"]
+        wiring["create-adapters.ts"]
+    end
+
+    subgraph adapters["adapters/ : adaptateurs pilotés (driven)"]
+        providers["API publiques, groupées par fournisseur"]
+        http["http/ : client, reprise, lots, CSV"]
+        fake["fake/ : échantillons hors ligne"]
+    end
+
+    subgraph hexagon["hexagon/ : cœur métier, sans entrée/sortie"]
+        driver["ports/driver : cas d'usage exposés"]
+        usecases["use-cases/ : ListCities, GetCityProfiles"]
+        driven["ports/driven : contrats des sources"]
+        domain["domain/ : types et règles"]
+    end
+
+    astro --> driver
+    snapshot --> driver
+    wiring --> providers
+    wiring --> fake
+    providers --> http
+    providers -. implémente .-> driven
+    fake -. implémente .-> driven
+    usecases -. implémente .-> driver
+    usecases --> driven
+    usecases --> domain
+    driven --> domain
+```
+
+Les flèches pleines sont des dépendances de code, les flèches pointillées des implémentations de ports. Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`, qui n'expose que les types d'entités, les types de ports et les cas d'usage.
 
 ```
 src/
-├── hexagon/            # Cœur métier, sans entrée/sortie
+├── hexagon/
 │   ├── domain/         # Types et règles (taxe foncière, taxe d'aménagement, médianes des terrains…)
 │   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
 │   ├── ports/driven/   # Contrats des sources de données
 │   └── use-cases/      # ListCities, GetCityProfiles
-├── adapters/           # API publiques, client HTTP partagé et échantillons
-└── startup/            # Routes, vues, compaction Astro et ingestion des instantanés
+├── adapters/           # Un dossier par fournisseur, client HTTP partagé (http/), échantillons (fake/)
+└── startup/
+    ├── create-adapters.ts  # Composition : adaptateurs réels ou de démonstration
+    ├── astro/              # Routes (pages/), vues React et Astro (views/), compaction des pages
+    └── snapshot/           # Format d'instantané et commande d'ingestion (ingest.ts)
 ```
 
-Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
+Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
+
+### Ingestion des données et livraison
+
+Le site ne lit jamais les API publiques à la construction : il est généré à partir d'un instantané national (`cities.json`) publié comme préversion GitHub.
+
+```mermaid
+flowchart TD
+    push(["push sur main"]) --> integrate["integrate : lint, tests, build"]
+    cron(["chaque mois ou manuel"]) --> integrate
+
+    integrate -->|push| release["release : changesets"]
+    integrate -->|push| deploy
+    integrate -->|mensuel ou manuel| ingest
+
+    subgraph ingest["ingest : un seul job"]
+        direction TB
+        sample["1. échantillon : chaque source sur des communes limites"] --> smoke["2. build de contrôle et estimation de taille"]
+        smoke --> sources["3. toutes les sources en parallèle : une archive .json.gz par source"]
+    end
+
+    ingest --> publish["publish : assemblage, validation, build, préversion GitHub"]
+    publish --> deploy["deploy : build depuis le dernier instantané, GitHub Pages"]
+    ingest -->|échec| notify["notify : issue de suivi"]
+    publish -->|échec| notify
+    cache[("cache de reprise des réponses API")] <--> ingest
+    previous[("instantané précédent")] --> ingest
+    previous --> publish
+```
+
+- **`integrate`** : vérifications du dépôt, sur chaque push et avant toute ingestion.
+- **`ingest`** : l'échantillon échoue vite si une source est cassée ; ensuite `pnpm ingest sources` interroge toutes les sources dans un seul processus (les archives INSEE partagées ne sont téléchargées qu'une fois, chaque hôte garde sa propre limite de débit). Chaque source écrit son fichier dès qu'elle termine ; une source en échec n'arrête pas les autres. Les réponses réussies sont mises en cache (7 jours) et sauvegardées même après un échec ou un dépassement de délai : une nouvelle exécution reprend là où la précédente s'est arrêtée.
+- **`publish`** : assemble les sources en instantané (une source absente reprend son fichier de l'instantané précédent s'il a moins de 95 jours), valide la couverture par rapport à l'instantané précédent, vérifie que le site tient dans la limite de 1 Go de GitHub Pages, puis publie la préversion avec le rapport de couverture.
+- **`deploy`** : construit le site depuis le dernier instantané publié, sans appel aux API publiques. Les pushs sur `main` redéploient avec le dernier instantané existant.
+- **`notify`** : ouvre ou complète l'issue « Échec de l'actualisation des données ».
 
 Le client HTTP retente les erreurs de connexion et de lecture du corps, ainsi que les statuts HTTP temporaires (408, 425, 429, 500, 502, 503, 504). Les attentes entre tentatives sont plafonnées à 30 secondes. Le traitement partagé des requêtes par commune isole les réponses HTTP 404 et omet les lots dont les tentatives réseau sont épuisées, en journalisant les communes concernées, sans inventer de valeurs nulles. Il ne relance pas un arbre de tentatives pour un lot temporairement indisponible. Après 16 échecs temporaires consécutifs de lots, il interrompt l'export pour ne pas parcourir toutes les communes pendant une panne de source. Les exports partagés Arcep, SNCF et Île-de-France Mobilités restent obligatoires : leur indisponibilité interrompt l'ingestion. Une commune en erreur inattendue (authentification, données mal formées) est journalisée et omise, dans la limite de 1 % des communes (au moins 10) ; au-delà, la source échoue. La validation nationale refuse une section entièrement absente ou une perte de plus de la moitié de sa couverture par rapport à l'instantané précédent.
+
+<br>
 
 <br>
 

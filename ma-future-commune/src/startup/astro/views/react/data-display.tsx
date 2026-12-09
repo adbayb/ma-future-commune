@@ -157,11 +157,7 @@ export const DataSection = ({
 	);
 };
 
-export const SourceLinks = ({
-	sources,
-}: {
-	sources: readonly { label: string; href: string }[];
-}) => {
+const SourceLinks = ({ sources }: { sources: readonly { label: string; href: string }[] }) => {
 	return (
 		<Box
 			alignItems="flex-start"

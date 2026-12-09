@@ -5,7 +5,7 @@ import type { MelodiObservation, MelodiQuery, MelodiSource } from "./melodi";
 
 const CATALOG_URL = "https://api.insee.fr/melodi/catalog/";
 
-export type MelodiFileSourceOptions = {
+type MelodiFileSourceOptions = {
 	/** Downloads dataset archives. */
 	getBytes: GetBytes;
 	/** Reads the Melodi catalog. */

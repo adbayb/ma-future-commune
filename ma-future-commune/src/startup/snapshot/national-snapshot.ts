@@ -146,28 +146,6 @@ export const guardNationalDirectory = (
 };
 
 /**
- * Guard the directory and every source of a single-process national ingestion.
- *
- * @param dependencies - Data sources.
- * @param previous - Last successful export, when available.
- * @returns The same sources, guarded.
- */
-export const guardNationalSources = (
-	dependencies: GetCityProfilesDependencies,
-	previous?: CitySnapshot,
-): GetCityProfilesDependencies => {
-	const guarded: Record<string, unknown> = {
-		cityDirectory: guardNationalDirectory(dependencies.cityDirectory, previous),
-	};
-
-	for (const name of SOURCE_NAMES) {
-		guarded[name] = guardNationalSource(name, dependencies[name], previous);
-	}
-
-	return guarded as GetCityProfilesDependencies;
-};
-
-/**
  * Reject incomplete national exports, including large source regressions.
  *
  * @param snapshot - New export.

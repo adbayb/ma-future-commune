@@ -7,14 +7,6 @@ import type { GetCityProfiles } from "../../hexagon";
 import type { SourceName } from "./national-snapshot";
 import { SOURCE_NAMES } from "./national-snapshot";
 
-/** How each source of an assembled snapshot was obtained. */
-export type SourceOrigin = {
-	communes: number;
-	exportedAt: string;
-	source: SourceName;
-	stale: boolean;
-};
-
 /** Raw lookup result of one source, published next to the city snapshot. */
 export type SourceSnapshot = {
 	entries: readonly (readonly [string, unknown])[];
@@ -26,6 +18,14 @@ export type SourceSnapshot = {
 type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];
 
 type Lookups = Omit<GetCityProfilesDependencies, "cityDirectory">;
+
+/** How each source of an assembled snapshot was obtained. */
+type SourceOrigin = {
+	communes: number;
+	exportedAt: string;
+	source: SourceName;
+	stale: boolean;
+};
 
 const compress = promisify(gzip);
 const decompress = promisify(gunzip);
@@ -40,7 +40,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * @param source - The source.
  * @returns Its path.
  */
-export const getSourceSnapshotPath = (directory: string, source: SourceName) => {
+const getSourceSnapshotPath = (directory: string, source: SourceName) => {
 	return join(directory, `${source}.json.gz`);
 };
 

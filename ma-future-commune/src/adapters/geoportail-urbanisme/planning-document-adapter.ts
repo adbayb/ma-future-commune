@@ -10,7 +10,7 @@ const KINDS: ReadonlySet<string> = new Set<PlanningDocumentKind>(["CC", "PLU", "
 // Uploaded file names end with the approval date, e.g. `78490_PLU_20250213`.
 const APPROVAL_DATE_PATTERN = /_(?<year>\d{4})(?<month>\d{2})(?<day>\d{2})(?:_|$)/u;
 
-export type GeoportailUrbanismePlanningDocumentOptions = {
+type GeoportailUrbanismePlanningDocumentOptions = {
 	/** API Découpage administratif HTTP client, to find the intercommunality of a commune. */
 	getGeoJson: GetJson;
 	/** Géoportail de l'urbanisme HTTP client. */

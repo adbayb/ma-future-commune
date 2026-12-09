@@ -10,7 +10,7 @@ const BUILDING_LAND_CULTURE = "AB";
 const BUILDING_LAND_SALE = "Vente terrain à bâtir";
 const SALE = "Vente";
 
-export type GeoDvfLandSalesOptions = {
+type GeoDvfLandSalesOptions = {
 	getBytes: GetBytes;
 	getText: GetText;
 	/** Years of transfers to aggregate; years not published yet are skipped. */
