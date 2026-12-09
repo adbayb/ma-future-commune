@@ -13,8 +13,10 @@ concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 jobs:
     integrate:
+        name: Integrate (lint, tests, build)
         uses: ./.github/workflows/workflow.yml
     release:
+        name: Release packages
         if: github.event_name == 'push'
         timeout-minutes: 5
         needs: integrate
@@ -45,6 +47,7 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     ingest:
+        name: Ingest sources
         if: github.event_name != 'push'
         # Leaves the GitHub-hosted job limit (360 min) a margin for the final upload.
         timeout-minutes: 340
@@ -128,6 +131,7 @@ jobs:
               if: always()
               run: echo "sampled=${{ steps.sample.outcome == 'success' }}" >> "$GITHUB_OUTPUT"
     publish:
+        name: Validate and publish snapshot
         # Runs after failed sources too: their previous snapshots are reused when recent enough.
         if: always() && needs.ingest.outputs.sampled == 'true'
         timeout-minutes: 60
@@ -186,6 +190,7 @@ jobs:
                   gh release edit "$tag" --draft=false
                   echo "tag=$tag" >> "$GITHUB_OUTPUT"
     notify:
+        name: Notify on failure or recovery
         # A source that fails during ingestion makes `ingest` fail even when `publish` then reuses its
         # previous snapshot, so a failure here also covers reused sources.
         if: ${{ !cancelled() && github.event_name != 'push' }}
@@ -218,6 +223,7 @@ jobs:
                     gh issue close "$number" --comment "Actualisation réussie, toutes les sources sont à jour : $RUN_URL"
                   fi
     deploy:
+        name: Deploy to GitHub Pages
         if: always() && needs.integrate.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
         timeout-minutes: 90
         needs: [integrate, publish]
