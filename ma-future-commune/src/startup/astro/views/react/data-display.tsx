@@ -125,12 +125,12 @@ export const DataSection = ({
 			id={id}
 			display="flex"
 			flexDirection="column"
-			gap={4}
+			gap={5}
 		>
 			<Box
 				display="flex"
 				flexDirection="column"
-				gap={2}
+				gap={3}
 			>
 				<Box
 					alignItems="center"
@@ -145,7 +145,10 @@ export const DataSection = ({
 					</Box>
 					<Typography variant="subTitle">{title}</Typography>
 				</Box>
-				<Typography variant="body">{description}</Typography>
+				{/* A readable line length: the description would otherwise span the whole page. */}
+				<Box maxWidth="44rem">
+					<Typography variant="body">{description}</Typography>
+				</Box>
 			</Box>
 			{children === undefined || children === null || children === false ? (
 				<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>

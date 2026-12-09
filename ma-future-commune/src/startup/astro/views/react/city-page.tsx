@@ -60,11 +60,11 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 		>
 			<Stack
 				alignItems="stretch"
-				gap={12}
+				gap={16}
 			>
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={8}
 				>
 					<Breadcrumb
 						items={[
@@ -79,29 +79,39 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 							{ label: profile.name },
 						]}
 					/>
-					<Typography variant="title">{profile.name}</Typography>
-					<Typography variant="body">{describeCity(profile)}</Typography>
-					<Box
-						display="flex"
-						flexWrap="wrap"
-						gap={2}
+					<Stack
+						alignItems="stretch"
+						gap={4}
 					>
-						{profile.postalCodes.map((postalCode) => {
-							return (
-								<Badge
-									key={postalCode}
-									icon="box"
-								>
-									{postalCode}
-								</Badge>
-							);
-						})}
-					</Box>
+						<Stack
+							alignItems="stretch"
+							gap={2}
+						>
+							<Typography variant="title">{profile.name}</Typography>
+							<Typography variant="body">{describeCity(profile)}</Typography>
+						</Stack>
+						<Box
+							display="flex"
+							flexWrap="wrap"
+							gap={2}
+						>
+							{profile.postalCodes.map((postalCode) => {
+								return (
+									<Badge
+										key={postalCode}
+										icon="box"
+									>
+										{postalCode}
+									</Badge>
+								);
+							})}
+						</Box>
+					</Stack>
 				</Stack>
 
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={5}
 				>
 					<KeyFigures
 						baseUrl={baseUrl}

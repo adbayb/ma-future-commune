@@ -1,19 +1,64 @@
 import { Box, Combobox } from "@adbayb/design-system";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toHref } from "./format";
 import { SEARCH_ID } from "./home-page";
+import { toSearchOptions } from "./search-index";
+import type { SearchIndex } from "./search-index";
 
 const MAX_SUGGESTIONS = 30;
+const IDLE_LOAD_DELAY_MS = 1000;
 
 type CitySearchProps = {
 	baseUrl: string;
 	options: { label: string; value: string }[];
 };
 
-export const CitySearch = ({ baseUrl: _baseUrl, options }: CitySearchProps) => {
+export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps) => {
+	const [options, setOptions] = useState(initialOptions);
 	const [selectedCity, setSelectedCity] = useState("");
+	const hasRequestedIndex = useRef(false);
+
+	/*
+	 * Only the largest communes are rendered with the page: the rest is fetched once, as soon as the
+	 * browser is idle or the field gets focus, whichever comes first.
+	 */
+	const loadIndex = useCallback(async () => {
+		if (hasRequestedIndex.current) {
+			return;
+		}
+
+		hasRequestedIndex.current = true;
+
+		try {
+			const response = await fetch(toHref(baseUrl, "search-index.json"));
+			const index = (await response.json()) as unknown;
+
+			if (response.ok && Array.isArray(index)) {
+				setOptions(toSearchOptions(index as SearchIndex, baseUrl));
+			}
+		} catch {
+			// Keep the largest communes: the search still works for them, and the browse page lists all.
+			hasRequestedIndex.current = false;
+		}
+	}, [baseUrl]);
+
+	useEffect(() => {
+		const timeout = setTimeout(() => {
+			void loadIndex();
+		}, IDLE_LOAD_DELAY_MS);
+
+		return () => {
+			clearTimeout(timeout);
+		};
+	}, [loadIndex]);
 
 	return (
-		<Box id={SEARCH_ID}>
+		<Box
+			id={SEARCH_ID}
+			onFocus={() => {
+				void loadIndex();
+			}}
+		>
 			<label htmlFor="commune-select">Commune</label>
 			<Combobox
 				id="commune-select"

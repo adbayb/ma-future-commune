@@ -170,7 +170,6 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 		if (input instanceof HTMLInputElement && container) {
 			let frame = 0;
 
-			setVisible(container, true, "flex");
 
 			// Build the index when the field gets focus, before the first keystroke needs it.
 			input.addEventListener(
@@ -196,4 +195,7 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 		globalThis.addEventListener("hashchange", openFromHash);
 		openFromHash();
 	</script>
+	<noscript slot="scripts">
+		<style>#filtre-communes-conteneur { display: none; }</style>
+	</noscript>
 </Layout>

@@ -2,8 +2,8 @@
 import Layout from "../layout.astro";
 import type { ListCitiesPort } from "../../../../../hexagon";
 import { CitySearch } from "../../react/city-search";
-import { getCityHref } from "../../react/format";
-import { getCityOptionLabel, HomePage, SEARCH_ID } from "../../react/home-page";
+import { HomePage } from "../../react/home-page";
+import { toSearchIndex, toSearchOptions } from "../../react/search-index";
 
 type Props = {
 	cities: Awaited<ReturnType<ListCitiesPort["listCities"]>>;
@@ -12,14 +12,13 @@ type Props = {
 };
 
 const { cities, isDemoData, snapshotExportedAt } = Astro.props;
+// The full list is fetched after rendering (search-index.json): only the largest communes are inlined.
+const INLINE_OPTIONS_COUNT = 8;
 
-// Largest communes first: the combobox keeps this order when filtering (ties stay sorted by name).
-const searchOptions = cities
-	.toSorted((left, right) => {return right.population - left.population})
-	.map((city) => {return {
-		label: getCityOptionLabel(city),
-		value: getCityHref(import.meta.env.BASE_URL, city.slug),
-	}});
+const searchOptions = toSearchOptions(
+	toSearchIndex(cities).slice(0, INLINE_OPTIONS_COUNT),
+	import.meta.env.BASE_URL,
+);
 ---
 
 <Layout

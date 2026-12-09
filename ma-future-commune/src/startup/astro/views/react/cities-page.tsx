@@ -44,15 +44,12 @@ export const CitiesPage = ({
 						{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
 					</Typography>
 				</Stack>
-				{/* Shown by the inline script: the filter does nothing without JavaScript. */}
+				{/* Rendered up front so it never shifts the page; hidden without JavaScript, where it does nothing. */}
 				<Box
 					id="filtre-communes-conteneur"
-					backgroundColor="backgroundCanvas"
+					display="flex"
 					flexDirection="column"
 					gap={2}
-					paddingVertical={2}
-					position="sticky"
-					unsafe_style={{ display: "none", top: 0, zIndex: 1 }}
 				>
 					<TextInput
 						id={CITIES_FILTER_ID}
@@ -67,6 +64,8 @@ export const CitiesPage = ({
 						aria-live="polite"
 						color="foregroundSecondary"
 						fontSize="sm"
+						// Reserves the line so the result count does not push the content down.
+						minHeight={24}
 					/>
 				</Box>
 				<Box
