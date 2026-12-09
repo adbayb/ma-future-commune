@@ -36,3 +36,8 @@ td {
 a {
 	color: #075d8d;
 }
+
+/* Set before the first paint when the full page is being restored: avoids flashing this fallback. */
+.is-restoring body {
+	visibility: hidden;
+}

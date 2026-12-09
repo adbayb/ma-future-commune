@@ -9,6 +9,19 @@ const VIEW_BOX = /viewBox="([\d. -]+)"/u;
 const INNER_ID = /\bid=/u;
 const SCRIPT = /<script\b/iu;
 
+/*
+ * Hides the compact fallback while the full page is being restored, so the browser never paints
+ * both: the inline script runs before the first paint, and `city-view.js` removes the class when
+ * restoration fails. Without JavaScript or `DecompressionStream`, the class is never added and the
+ * readable fallback stays visible. The preload starts the download before the deferred script runs
+ * (`crossorigin` matches the script's `fetch`, so the response is reused).
+ */
+const RESTORATION_HEAD =
+	'<script>"DecompressionStream"in globalThis&&document.documentElement.classList.add("is-restoring")</script>' +
+	'<link rel="preload" href="page.html.gz" as="fetch" crossorigin>' +
+	'<link rel="stylesheet" href="../../compact-city.css">' +
+	'<script defer src="../../city-view.js"></script></head>';
+
 /**
  * Keep a complete, readable HTML fallback and compress the original presentation.
  *
@@ -26,10 +39,7 @@ export const compactCityPage = (html: string) => {
 
 	compactChildren(document);
 
-	const fallback = serialize(document).replace(
-		"</head>",
-		'<link rel="stylesheet" href="../../compact-city.css"><script defer src="../../city-view.js"></script></head>',
-	);
+	const fallback = serialize(document).replace("</head>", RESTORATION_HEAD);
 
 	const enhanced = html
 		.replaceAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gu, (_match, css: string) => {

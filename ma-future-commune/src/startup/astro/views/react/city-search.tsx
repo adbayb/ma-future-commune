@@ -1,6 +1,5 @@
 import { Box, Combobox } from "@adbayb/design-system";
 import { useState } from "react";
-import { getCitySearchOptions } from "./city-search-options";
 import { toHref } from "./format";
 import { SEARCH_FORM_ID, SEARCH_INPUT_NAME } from "./home-page";
 import { SubmitButton } from "./submit-button";
@@ -12,8 +11,6 @@ type CitySearchProps = {
 
 export const CitySearch = ({ baseUrl, options }: CitySearchProps) => {
 	const [selectedCity, setSelectedCity] = useState("");
-	const [query, setQuery] = useState("");
-	const visibleOptions = getCitySearchOptions(options, query, selectedCity);
 
 	return (
 		<Box
@@ -31,7 +28,6 @@ export const CitySearch = ({ baseUrl, options }: CitySearchProps) => {
 					event.target.id === "commune-select"
 				) {
 					setSelectedCity("");
-					setQuery(event.target.value);
 				}
 			}}
 		>
@@ -43,8 +39,12 @@ export const CitySearch = ({ baseUrl, options }: CitySearchProps) => {
 				<Combobox
 					id="commune-select"
 					name={SEARCH_INPUT_NAME}
-					onChange={setSelectedCity}
-					options={visibleOptions}
+					onChange={(href) => {
+						setSelectedCity(href);
+						// Picking a commune is an explicit choice: go straight to its page.
+						globalThis.location.assign(href);
+					}}
+					options={options}
 					placeholder="Rechercher une commune"
 					value={selectedCity}
 				/>

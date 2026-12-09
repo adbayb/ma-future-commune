@@ -1,10 +1,14 @@
 const restoreCityPage = async () => {
 	if (!("DecompressionStream" in globalThis)) {
+		document.documentElement.classList.remove("is-restoring");
+
 		return;
 	}
 
 	try {
-		const response = await fetch(new URL("page.html.gz", document.baseURI));
+		const response = await fetch(new URL("page.html.gz", document.baseURI), {
+			signal: AbortSignal.timeout(15_000),
+		});
 
 		if (!response.ok) {
 			throw new Error(`City page download failed: ${response.status}`);
@@ -22,6 +26,8 @@ const restoreCityPage = async () => {
 
 		document.documentElement.replaceWith(document.importNode(restored.documentElement, true));
 	} catch (error) {
+		// Keep the readable fallback instead of a blank page.
+		document.documentElement.classList.remove("is-restoring");
 		console.error("Impossible de charger la présentation complète de la commune.", error);
 	}
 };
