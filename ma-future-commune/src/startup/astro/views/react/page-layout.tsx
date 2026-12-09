@@ -2,6 +2,8 @@ import { Box, Link, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import { toHref } from "./format";
 
+const REPOSITORY_URL = "https://github.com/adbayb/ma-future-commune";
+
 type PageLayoutProps = {
 	children: ReactNode;
 	baseUrl: string;
@@ -118,6 +120,19 @@ export const PageLayout = ({
 								)}. Les années de référence varient selon les sources.`}
 							</Typography>
 						)}
+						<Box
+							as="p"
+							color="foregroundSecondary"
+							fontSize="sm"
+						>
+							Ce projet est ouvert aux contributions :{" "}
+							<Link
+								href={REPOSITORY_URL}
+								isExternal
+							>
+								proposez une amélioration sur GitHub
+							</Link>
+						</Box>
 					</Stack>
 				</Box>
 			</Stack>

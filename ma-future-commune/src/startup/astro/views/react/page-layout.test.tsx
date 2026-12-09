@@ -17,4 +17,19 @@ describe("page footer", () => {
 		expect(html).toContain("Données exportées le 2 janvier 2026");
 		expect(html).toContain("Les années de référence varient selon les sources.");
 	});
+
+	test("should invite visitors to contribute on GitHub", () => {
+		const html = renderToStaticMarkup(
+			<PageLayout
+				baseUrl="/"
+				isDemoData={false}
+			>
+				<p>Contenu</p>
+			</PageLayout>,
+		);
+
+		expect(html).toContain("Ce projet est ouvert aux contributions");
+		expect(html).toContain('href="https://github.com/adbayb/ma-future-commune"');
+		expect(html).toContain('rel="noopener noreferrer"');
+	});
 });
