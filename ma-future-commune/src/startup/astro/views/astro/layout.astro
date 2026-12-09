@@ -1,5 +1,6 @@
 ---
 import { getCriticalStyleSheets, resetStyles } from "@adbayb/design-system";
+import { BUILD_VERSION } from "../../build-version";
 
 type Props = {
 	title: string;
@@ -28,6 +29,7 @@ const styleSheets = getCriticalStyleSheets(html).map((styleSheet) => {
 			content="width=device-width, initial-scale=1"
 		/>
 		<title>{title}</title>
+		<meta name="version" content={BUILD_VERSION} />
 		<meta
 			name="description"
 			content={description}
