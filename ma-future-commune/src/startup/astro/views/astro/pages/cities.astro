@@ -2,7 +2,6 @@
 import Layout from "../layout.astro";
 import type { ListCitiesPort } from "../../../../../hexagon";
 import { CITIES_FILTER_ID, CITIES_STATUS_ID, CitiesPage } from "../../react/cities-page";
-import { SEARCH_INPUT_NAME } from "../../react/home-page";
 
 type Props = {
 	cities: Awaited<ReturnType<ListCitiesPort["listCities"]>>;
@@ -26,12 +25,14 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 	<script
 		slot="scripts"
 		is:inline
-		define:vars={{ filterId: CITIES_FILTER_ID, inputName: SEARCH_INPUT_NAME, statusId: CITIES_STATUS_ID }}
+		define:vars={{ filterId: CITIES_FILTER_ID, statusId: CITIES_STATUS_ID }}
 	>
 		// Progressive enhancement: filter communes by name, and open the department targeted by the URL hash.
 		const DIACRITICS = /\p{Diacritic}/gu;
 		const DEPARTMENT_SUFFIX = /\s*\(.*\)$/u;
 		const MIN_QUERY_LENGTH = 2;
+		// Rendering thousands of matches is slow and unreadable: show the best ones and ask to refine.
+		const MAX_RESULTS = 60;
 
 		const normalize = (value) => {
 			return value
@@ -42,19 +43,40 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 				.trim();
 		};
 
+		// `hidden` loses to the `display` set by the design system, so toggle the inline display.
+		const setVisible = (element, isVisible, display = "") => {
+			element.style.display = isVisible ? display : "none";
+		};
+
 		const input = document.querySelector(`#${filterId}`);
 		const status = document.querySelector(`#${statusId}`);
 		const container = document.querySelector("#filtre-communes-conteneur");
 		const nav = document.querySelector("#departements");
+		const list = document.querySelector("#liste-communes");
+		let index;
+		let results;
+		let itemTemplate;
 
-		const departments = Array.from(document.querySelectorAll("[data-department]"), (element) => {
-			return {
-				element,
-				entries: Array.from(element.querySelectorAll("li"), (item) => {
-					return { item, text: normalize(item.textContent ?? "") };
-				}),
-			};
-		});
+		// Built on the first keystroke: the page stays idle until the filter is used.
+		const buildIndex = () => {
+			const items = list.querySelectorAll("[data-department] li");
+
+			itemTemplate = items[0].cloneNode(true);
+
+			const resultList = list.querySelector("[data-department] ul").cloneNode(false);
+
+			resultList.id = "resultats-communes";
+			resultList.style.display = "none";
+			list.before(resultList);
+			results = resultList;
+
+			index = Array.from(items, (item) => {
+				const link = item.querySelector("a");
+				const department = item.closest("[data-department]").id.replace("departement-", "");
+
+				return { name: link.textContent, department, href: link.getAttribute("href"), text: normalize(link.textContent) };
+			});
+		};
 
 		const openFromHash = () => {
 			const id = decodeURIComponent(globalThis.location.hash.slice(1));
@@ -66,55 +88,102 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 			}
 		};
 
+		const render = (matches) => {
+			const fragment = document.createDocumentFragment();
+
+			for (const { name, department, href } of matches) {
+				const item = itemTemplate.cloneNode(true);
+				const link = item.querySelector("a");
+
+				link.setAttribute("href", href);
+				link.textContent = name;
+				item.append(` (${department.toUpperCase()})`);
+				fragment.append(item);
+			}
+
+			results.replaceChildren(fragment);
+		};
+
 		const filter = (rawQuery) => {
 			const query = normalize(rawQuery);
 			const isFiltering = query.length >= MIN_QUERY_LENGTH;
-			let total = 0;
 
-			for (const { element, entries } of departments) {
-				let matches = 0;
-
-				for (const { item, text } of entries) {
-					const isMatch = !isFiltering || text.includes(query);
-
-					if (item.hidden === isMatch) {
-						item.hidden = !isMatch;
-					}
-
-					if (isMatch) {
-						matches += 1;
-					}
-				}
-
-				element.hidden = matches === 0;
-				element.open = isFiltering && matches > 0;
-				total += matches;
-			}
-
-			nav.hidden = isFiltering;
-
-			if (status) {
-				let message = "";
-
-				if (isFiltering && total === 0) {
-					message = `Aucune commune ne correspond à « ${rawQuery.trim()} ».`;
-				} else if (isFiltering) {
-					message = `${total.toLocaleString("fr-FR")} commune${total > 1 ? "s" : ""} trouvée${total > 1 ? "s" : ""}.`;
-				}
-
-				status.textContent = message;
-			}
+			/*
+			 * Filtering swaps the whole department list for a short result list: the page never lays out
+			 * or restyles thousands of hidden nodes while typing.
+			 */
+			setVisible(list, !isFiltering, "flex");
+			setVisible(nav, !isFiltering, "flex");
 
 			if (!isFiltering) {
+				if (results) {
+					setVisible(results, false);
+				}
+
+				status.textContent = "";
 				openFromHash();
+
+				return;
+			}
+
+			if (index === undefined) {
+				buildIndex();
+			}
+
+			const prefixMatches = [];
+			const otherMatches = [];
+			let total = 0;
+
+			for (const entry of index) {
+				const position = entry.text.indexOf(query);
+
+				if (position === -1) {
+					continue;
+				}
+
+				total += 1;
+
+				// Only the rendered matches need to be kept: prefix matches first, then partial ones.
+				if (position === 0) {
+					if (prefixMatches.length < MAX_RESULTS) {
+						prefixMatches.push(entry);
+					}
+				} else if (otherMatches.length < MAX_RESULTS) {
+					otherMatches.push(entry);
+				}
+			}
+
+			const shown = [...prefixMatches, ...otherMatches].slice(0, MAX_RESULTS);
+
+			render(shown);
+			setVisible(results, true);
+
+			if (total === 0) {
+				status.textContent = `Aucune commune ne correspond à « ${rawQuery.trim()} ».`;
+			} else if (total > shown.length) {
+				status.textContent = `${total.toLocaleString("fr-FR")} communes trouvées : les ${shown.length} premières sont affichées, précisez votre recherche.`;
+			} else {
+				status.textContent = `${total.toLocaleString("fr-FR")} commune${total > 1 ? "s" : ""} trouvée${total > 1 ? "s" : ""}.`;
 			}
 		};
 
 		if (input instanceof HTMLInputElement && container) {
 			let frame = 0;
 
-			container.hidden = false;
+			setVisible(container, true, "flex");
 
+			// Build the index when the field gets focus, before the first keystroke needs it.
+			input.addEventListener(
+				"focus",
+				() => {
+					if (index === undefined) {
+						buildIndex();
+					}
+				},
+				{ once: true },
+			);
+
+			// One filter run per frame at most: a burst of keystrokes only renders the latest query.
 			input.addEventListener("input", () => {
 				cancelAnimationFrame(frame);
 
@@ -122,14 +191,6 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 					filter(input.value);
 				});
 			});
-
-			// Fallback of the home search: `?commune=` prefills the filter.
-			const initialQuery = new URLSearchParams(globalThis.location.search).get(inputName) ?? "";
-
-			if (initialQuery !== "") {
-				input.value = initialQuery.replace(DEPARTMENT_SUFFIX, "").trim();
-				filter(input.value);
-			}
 		}
 
 		globalThis.addEventListener("hashchange", openFromHash);

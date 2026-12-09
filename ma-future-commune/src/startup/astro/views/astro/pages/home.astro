@@ -3,7 +3,7 @@ import Layout from "../layout.astro";
 import type { ListCitiesPort } from "../../../../../hexagon";
 import { CitySearch } from "../../react/city-search";
 import { getCityHref } from "../../react/format";
-import { getCityOptionLabel, HomePage, SEARCH_FORM_ID, SEARCH_INPUT_NAME } from "../../react/home-page";
+import { getCityOptionLabel, HomePage, SEARCH_ID } from "../../react/home-page";
 
 type Props = {
 	cities: Awaited<ReturnType<ListCitiesPort["listCities"]>>;
@@ -41,29 +41,4 @@ const searchOptions = cities
 	<noscript slot="scripts">
 		<style>#recherche-commune { display: none; }</style>
 	</noscript>
-	<script
-		slot="scripts"
-		is:inline
-		define:vars={{
-			formId: SEARCH_FORM_ID,
-			inputName: SEARCH_INPUT_NAME,
-		}}
-	>
-		// Navigate directly to the selected commune.
-		const form = document.querySelector(`#${formId}`);
-		const input = form?.elements.namedItem(inputName);
-
-		if (input instanceof HTMLInputElement) {
-			form.addEventListener("submit", (event) => {
-				if (input.value) {
-					event.preventDefault();
-					globalThis.location.assign(input.value);
-				} else {
-					const query = form.querySelector("#commune-select");
-
-					if (query instanceof HTMLInputElement) {input.value = query.value.trim();}
-				}
-			});
-		}
-	</script>
 </Layout>
