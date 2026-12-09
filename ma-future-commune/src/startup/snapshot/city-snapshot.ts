@@ -6,7 +6,7 @@ type CityProfileOutput = GetCityProfilesOutput[number];
 type GetCityProfilesOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>;
 
 const optional = <Schema extends z.ZodType>(schema: Schema) => {
-	return schema.nullable().transform((value) => {
+	return schema.nullish().transform((value) => {
 		return value ?? undefined;
 	});
 };

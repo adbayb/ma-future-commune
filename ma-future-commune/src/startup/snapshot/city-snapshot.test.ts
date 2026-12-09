@@ -13,11 +13,24 @@ const createSnapshot = async (): Promise<CitySnapshot> => {
 	};
 };
 
+const omitNulls = (_key: string, value: unknown) => {
+	return value === null ? undefined : value;
+};
+
 describe("city snapshot", () => {
 	test("should round-trip full and incomplete profiles", async () => {
 		const snapshot = await createSnapshot();
 
 		expect(parseCitySnapshot(serializeCitySnapshot(snapshot))).toStrictEqual(snapshot);
+	});
+
+	test("should accept absent optional keys as well as null ones", async () => {
+		const snapshot = await createSnapshot();
+		const withoutNulls = JSON.stringify(JSON.parse(serializeCitySnapshot(snapshot)), omitNulls);
+
+		expect(() => {
+			return parseCitySnapshot(withoutNulls);
+		}).not.toThrow();
 	});
 
 	test("should reject incompatible, truncated, and duplicate snapshots", async () => {
