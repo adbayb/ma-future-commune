@@ -1,7 +1,7 @@
 ---
 import Layout from "../layout.astro";
 import type { ListCitiesPort } from "../../../../../hexagon";
-import { CitiesPage } from "../../react/cities-page";
+import { CITIES_FILTER_ID, CITIES_STATUS_ID, CitiesPage } from "../../react/cities-page";
 import { SEARCH_INPUT_NAME } from "../../react/home-page";
 
 type Props = {
@@ -26,11 +26,12 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 	<script
 		slot="scripts"
 		is:inline
-		define:vars={{ inputName: SEARCH_INPUT_NAME }}
+		define:vars={{ filterId: CITIES_FILTER_ID, inputName: SEARCH_INPUT_NAME, statusId: CITIES_STATUS_ID }}
 	>
-		// Progressive enhancement of the search fallback: keep only the communes matching the query.
+		// Progressive enhancement: filter communes by name, and open the department targeted by the URL hash.
 		const DIACRITICS = /\p{Diacritic}/gu;
 		const DEPARTMENT_SUFFIX = /\s*\(.*\)$/u;
+		const MIN_QUERY_LENGTH = 2;
 
 		const normalize = (value) => {
 			return value
@@ -41,21 +42,97 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 				.trim();
 		};
 
-		const query = normalize(new URLSearchParams(globalThis.location.search).get(inputName) ?? "");
+		const input = document.querySelector(`#${filterId}`);
+		const status = document.querySelector(`#${statusId}`);
+		const container = document.querySelector("#filtre-communes-conteneur");
+		const nav = document.querySelector("#departements");
 
-		if (query !== "") {
-			for (const section of document.querySelectorAll("main section")) {
-				let hasMatch = false;
+		const departments = Array.from(document.querySelectorAll("[data-department]"), (element) => {
+			return {
+				element,
+				entries: Array.from(element.querySelectorAll("li"), (item) => {
+					return { item, text: normalize(item.textContent ?? "") };
+				}),
+			};
+		});
 
-				for (const link of section.querySelectorAll("a")) {
-					const isMatch = link.getAttribute("href") === query || normalize(link.textContent ?? "").includes(query);
+		const openFromHash = () => {
+			const id = decodeURIComponent(globalThis.location.hash.slice(1));
+			const target = document.querySelector(`[id="${CSS.escape(id)}"]`);
 
-					link.hidden = !isMatch;
-					hasMatch ||= isMatch;
+			if (target instanceof HTMLDetailsElement) {
+				target.open = true;
+				target.scrollIntoView();
+			}
+		};
+
+		const filter = (rawQuery) => {
+			const query = normalize(rawQuery);
+			const isFiltering = query.length >= MIN_QUERY_LENGTH;
+			let total = 0;
+
+			for (const { element, entries } of departments) {
+				let matches = 0;
+
+				for (const { item, text } of entries) {
+					const isMatch = !isFiltering || text.includes(query);
+
+					if (item.hidden === isMatch) {
+						item.hidden = !isMatch;
+					}
+
+					if (isMatch) {
+						matches += 1;
+					}
 				}
 
-				section.hidden = !hasMatch;
+				element.hidden = matches === 0;
+				element.open = isFiltering && matches > 0;
+				total += matches;
+			}
+
+			nav.hidden = isFiltering;
+
+			if (status) {
+				let message = "";
+
+				if (isFiltering && total === 0) {
+					message = `Aucune commune ne correspond à « ${rawQuery.trim()} ».`;
+				} else if (isFiltering) {
+					message = `${total.toLocaleString("fr-FR")} commune${total > 1 ? "s" : ""} trouvée${total > 1 ? "s" : ""}.`;
+				}
+
+				status.textContent = message;
+			}
+
+			if (!isFiltering) {
+				openFromHash();
+			}
+		};
+
+		if (input instanceof HTMLInputElement && container) {
+			let frame = 0;
+
+			container.hidden = false;
+
+			input.addEventListener("input", () => {
+				cancelAnimationFrame(frame);
+
+				frame = requestAnimationFrame(() => {
+					filter(input.value);
+				});
+			});
+
+			// Fallback of the home search: `?commune=` prefills the filter.
+			const initialQuery = new URLSearchParams(globalThis.location.search).get(inputName) ?? "";
+
+			if (initialQuery !== "") {
+				input.value = initialQuery.replace(DEPARTMENT_SUFFIX, "").trim();
+				filter(input.value);
 			}
 		}
+
+		globalThis.addEventListener("hashchange", openFromHash);
+		openFromHash();
 	</script>
 </Layout>

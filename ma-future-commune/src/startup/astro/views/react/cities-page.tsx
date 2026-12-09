@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Link, Stack, TextInput, Typography } from "@adbayb/design-system";
 import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, getDepartmentAnchor } from "./format";
 import { PageLayout } from "./page-layout";
@@ -13,6 +13,9 @@ type CitiesPageProps = {
 type CitySummaryOutput = Awaited<ReturnType<ListCitiesPort["listCities"]>>[number];
 
 type TerritoryOutput = CitySummaryOutput["department"];
+
+export const CITIES_FILTER_ID = "filtre-communes";
+export const CITIES_STATUS_ID = "statut-communes";
 
 export const CitiesPage = ({
 	baseUrl,
@@ -30,7 +33,7 @@ export const CitiesPage = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={10}
+				gap={8}
 			>
 				<Stack
 					alignItems="stretch"
@@ -38,41 +41,117 @@ export const CitiesPage = ({
 				>
 					<Typography variant="title">Toutes les communes</Typography>
 					<Typography variant="body">
-						{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements, classées par ordre alphabétique.`}
+						{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
 					</Typography>
 				</Stack>
-				{departments.map(({ department, departmentCities }) => {
-					return (
-						<Box
-							as="section"
-							id={getDepartmentAnchor(department.code)}
-							key={department.code}
-							display="flex"
-							flexDirection="column"
-							gap={3}
-						>
-							<Typography variant="subTitle">
-								{`${department.name} (${department.code})`}
-							</Typography>
-							<Box
-								display="flex"
-								flexWrap="wrap"
-								gap={4}
+				{/* Revealed by the inline script: the filter does nothing without JavaScript. */}
+				<Box
+					id="filtre-communes-conteneur"
+					display="flex"
+					flexDirection="column"
+					gap={2}
+					hidden
+					position="sticky"
+					unsafe_style={{ top: "0.5rem", zIndex: 1 }}
+				>
+					<TextInput
+						id={CITIES_FILTER_ID}
+						accessibilityLabel="Filtrer les communes"
+						autoComplete="off"
+						icon="search"
+						placeholder="Filtrer les communes par nom"
+						type="search"
+					/>
+					<Box
+						id={CITIES_STATUS_ID}
+						aria-live="polite"
+						color="foregroundSecondary"
+						fontSize="sm"
+					/>
+				</Box>
+				<Box
+					as="nav"
+					id="departements"
+					aria-label="Départements"
+					display="flex"
+					flexWrap="wrap"
+					gap={2}
+				>
+					{departments.map(({ department }) => {
+						return (
+							<Link
+								key={department.code}
+								href={`#${getDepartmentAnchor(department.code)}`}
 							>
-								{departmentCities.map((city) => {
-									return (
-										<Link
-											key={city.code}
-											href={getCityHref(baseUrl, city.slug)}
-										>
-											{city.name}
-										</Link>
-									);
-								})}
+								{`${department.code} ${department.name}`}
+							</Link>
+						);
+					})}
+				</Box>
+				<Box
+					id="liste-communes"
+					display="flex"
+					flexDirection="column"
+					gap={3}
+				>
+					{departments.map(({ department, departmentCities }) => {
+						return (
+							<Box
+								as="details"
+								id={getDepartmentAnchor(department.code)}
+								key={department.code}
+								data-department
+							>
+								<Box
+									as="summary"
+									cursor="pointer"
+									paddingVertical={2}
+									unsafe_style={{ listStyle: "revert" }}
+								>
+									<Box
+										as="span"
+										fontFamily="display"
+										fontSize="lg"
+										fontWeight="bold"
+									>
+										{`${department.name} (${department.code})`}
+									</Box>
+									<Box
+										as="span"
+										color="foregroundSecondary"
+										fontSize="sm"
+									>
+										{` · ${formatInteger(departmentCities.length)} ${departmentCities.length > 1 ? "communes" : "commune"}`}
+									</Box>
+								</Box>
+								<Box
+									as="ul"
+									paddingVertical={3}
+									unsafe_style={{
+										columnWidth: "14rem",
+										listStyle: "none",
+										margin: 0,
+										padding: 0,
+									}}
+								>
+									{departmentCities.map((city) => {
+										return (
+											<Box
+												as="li"
+												key={city.code}
+												paddingVertical={1}
+											>
+												<Link href={getCityHref(baseUrl, city.slug)}>
+													{city.name}
+												</Link>
+											</Box>
+										);
+									})}
+								</Box>
 							</Box>
-						</Box>
-					);
-				})}
+						);
+					})}
+				</Box>
 			</Stack>
 		</PageLayout>
 	);
