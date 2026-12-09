@@ -24,10 +24,24 @@ export const resolveBuildVersion = (
 	}
 };
 
+const SHORT_HASH_LENGTH = 7;
+
 /**
- * Commit hash of this build, exposed in a `<meta name="version">` tag to identify the deployed
- * version.
+ * Shorten a commit hash the way `git` does by default.
+ *
+ * @param commit - Full commit hash, or `unknown`.
+ * @returns The first characters of the hash (`unknown` is kept as is).
  */
-export const BUILD_VERSION = resolveBuildVersion(process.env, () => {
-	return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: "pipe" });
-});
+export const toShortHash = (commit: string) => {
+	return commit === "unknown" ? commit : commit.slice(0, SHORT_HASH_LENGTH);
+};
+
+/**
+ * Short commit hash of this build, exposed in a `<meta name="version">` tag to identify the
+ * deployed version.
+ */
+export const BUILD_VERSION = toShortHash(
+	resolveBuildVersion(process.env, () => {
+		return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: "pipe" });
+	}),
+);

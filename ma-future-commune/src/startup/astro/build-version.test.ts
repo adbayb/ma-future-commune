@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { resolveBuildVersion } from "./build-version";
+import { resolveBuildVersion, toShortHash } from "./build-version";
 
 describe("build version", () => {
 	test("should prefer the CI commit", () => {
@@ -24,5 +24,13 @@ describe("build version", () => {
 				throw new Error("not a git repository");
 			}),
 		).toBe("unknown");
+	});
+
+	test("should shorten a commit hash to 7 characters", () => {
+		expect(toShortHash("0a7b30daa4d08ae86acc22849819588de45fa8df")).toBe("0a7b30d");
+	});
+
+	test("should keep an unknown version as is", () => {
+		expect(toShortHash("unknown")).toBe("unknown");
 	});
 });
