@@ -134,7 +134,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		}),
 		localServices: new InseeMelodiLocalServicesAdapter(inseeMelodi),
 		localTaxRates: new DataEconomieGouvLocalTaxRatesAdapter(dataEconomie),
-		naturalRisks: new GeorisquesNaturalRisksAdapter(jsonClient({ concurrency: 4, retries: 5 })),
+		naturalRisks: new GeorisquesNaturalRisksAdapter(jsonClient({ concurrency: 8, retries: 5 })),
 		planningDocument: new GeoportailUrbanismePlanningDocumentAdapter({
 			getGeoJson: geoApi,
 			getGpuJson: jsonClient({ concurrency: 4 }),
