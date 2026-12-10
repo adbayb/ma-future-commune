@@ -105,9 +105,11 @@ export const HomePage = ({
 						<Typography variant="subTitle">
 							Comparez les communes pour trouver celle qui vous correspond.
 						</Typography>
-						<Typography variant="body">
-							{`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
-						</Typography>
+						<Box maxWidth="70ch">
+							<Typography variant="body">
+								{`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
+							</Typography>
+						</Box>
 					</Stack>
 					<Card
 						label="Trouver une commune"

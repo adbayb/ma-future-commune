@@ -1,5 +1,5 @@
 ---
-import { Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Link, Stack, Typography } from "@adbayb/design-system";
 import Layout from "../layout.astro";
 import { PageLayout as SiteLayout } from "../../react/page-layout";
 
@@ -13,6 +13,7 @@ const { isDemoData, snapshotExportedAt } = Astro.props;
 
 <Layout title="Calcul du score | Ma future commune" description="Méthode et limites du score comparatif des communes.">
 	<SiteLayout baseUrl={import.meta.env.BASE_URL} isDemoData={isDemoData} snapshotExportedAt={snapshotExportedAt}>
+		<Box maxWidth="70ch">
 		<Stack alignItems="stretch" gap={5}>
 			<Typography variant="title">Comment est calculé le score ?</Typography>
 			<Typography variant="body">
@@ -64,5 +65,6 @@ const { isDemoData, snapshotExportedAt } = Astro.props;
 				Parcourir les communes
 			</Link>
 		</Stack>
+		</Box>
 	</SiteLayout>
 </Layout>

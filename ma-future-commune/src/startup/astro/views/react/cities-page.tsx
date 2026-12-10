@@ -40,9 +40,11 @@ export const CitiesPage = ({
 					gap={5}
 				>
 					<Typography variant="title">Toutes les communes</Typography>
-					<Typography variant="body">
-						{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
-					</Typography>
+					<Box maxWidth="70ch">
+						<Typography variant="body">
+							{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
+						</Typography>
+					</Box>
 				</Stack>
 				{/* Rendered up front so it never shifts the page; hidden without JavaScript, where it does nothing. */}
 				<Box
