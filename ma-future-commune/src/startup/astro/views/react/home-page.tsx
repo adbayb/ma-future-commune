@@ -97,13 +97,11 @@ export const HomePage = ({
 					alignItems="stretch"
 					gap={6}
 				>
-					<Box maxWidth="70ch">
-						<PageHeader
-							title="Ma future commune"
-							description={`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
-							subtitle="Comparez les communes pour trouver celle qui vous correspond."
-						/>
-					</Box>
+					<PageHeader
+						title="Ma future commune"
+						description={`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
+						subtitle="Comparez les communes pour trouver celle qui vous correspond."
+					/>
 					<Card
 						label="Trouver une commune"
 						icon="search"

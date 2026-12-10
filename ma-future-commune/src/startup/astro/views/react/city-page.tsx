@@ -84,12 +84,10 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 						alignItems="stretch"
 						gap={4}
 					>
-						<Box maxWidth="70ch">
-							<PageHeader
-								title={profile.name}
-								description={describeCity(profile)}
-							/>
-						</Box>
+						<PageHeader
+							title={profile.name}
+							description={describeCity(profile)}
+						/>
 						<Box
 							display="flex"
 							flexWrap="wrap"

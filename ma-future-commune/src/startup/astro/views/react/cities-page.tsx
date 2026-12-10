@@ -35,12 +35,10 @@ export const CitiesPage = ({
 				alignItems="stretch"
 				gap={8}
 			>
-				<Box maxWidth="70ch">
-					<PageHeader
-						title="Toutes les communes"
-						description={`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
-					/>
-				</Box>
+				<PageHeader
+					title="Toutes les communes"
+					description={`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
+				/>
 				{/* Rendered up front so it never shifts the page; hidden without JavaScript, where it does nothing. */}
 				<Box
 					id="filtre-communes-conteneur"
