@@ -1,4 +1,4 @@
-import { Box, Combobox } from "@adbayb/design-system";
+import { Box, Combobox, DesignSystemProvider } from "@adbayb/design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toHref } from "./format";
 import { SEARCH_ID } from "./home-page";
@@ -53,25 +53,27 @@ export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps
 	}, [loadIndex]);
 
 	return (
-		<Box
-			id={SEARCH_ID}
-			onFocus={() => {
-				void loadIndex();
-			}}
-		>
-			<label htmlFor="commune-select">Commune</label>
-			<Combobox
-				id="commune-select"
-				maxVisibleOptions={MAX_SUGGESTIONS}
-				onChange={(href) => {
-					setSelectedCity(href);
-					// Picking a commune is an explicit choice: go straight to its page.
-					globalThis.location.assign(href);
+		<DesignSystemProvider language="fr">
+			<Box
+				id={SEARCH_ID}
+				onFocus={() => {
+					void loadIndex();
 				}}
-				options={options}
-				placeholder="Rechercher une commune"
-				value={selectedCity}
-			/>
-		</Box>
+			>
+				<label htmlFor="commune-select">Commune</label>
+				<Combobox
+					id="commune-select"
+					maxVisibleOptions={MAX_SUGGESTIONS}
+					onChange={(href) => {
+						setSelectedCity(href);
+						// Picking a commune is an explicit choice: go straight to its page.
+						globalThis.location.assign(href);
+					}}
+					options={options}
+					placeholder="Rechercher une commune"
+					value={selectedCity}
+				/>
+			</Box>
+		</DesignSystemProvider>
 	);
 };
