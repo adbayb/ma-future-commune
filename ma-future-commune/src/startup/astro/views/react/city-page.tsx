@@ -6,6 +6,7 @@ import {
 	Card,
 	Grid,
 	Link,
+	PageHeader,
 	Progress,
 	Stack,
 	Table,
@@ -60,7 +61,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 		>
 			<Stack
 				alignItems="stretch"
-				gap={16}
+				gap={8}
 			>
 				<Stack
 					alignItems="stretch"
@@ -83,13 +84,12 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 						alignItems="stretch"
 						gap={4}
 					>
-						<Stack
-							alignItems="stretch"
-							gap={3}
-						>
-							<Typography variant="title">{profile.name}</Typography>
-							<Typography variant="body">{describeCity(profile)}</Typography>
-						</Stack>
+						<Box maxWidth="70ch">
+							<PageHeader
+								title={profile.name}
+								description={describeCity(profile)}
+							/>
+						</Box>
 						<Box
 							display="flex"
 							flexWrap="wrap"

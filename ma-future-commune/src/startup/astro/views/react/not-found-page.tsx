@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Link, PageHeader, Stack } from "@adbayb/design-system";
 import { toHref } from "./format";
 import { PageLayout } from "./page-layout";
 
@@ -19,11 +19,11 @@ export const NotFoundPage = ({ baseUrl, isDemoData, snapshotExportedAt }: NotFou
 				alignItems="stretch"
 				gap={5}
 			>
-				<Typography variant="title">Page introuvable</Typography>
 				<Box maxWidth="70ch">
-					<Typography variant="body">
-						Cette page n’existe pas ou la commune recherchée n’est pas disponible.
-					</Typography>
+					<PageHeader
+						title="Page introuvable"
+						description="Cette page n’existe pas ou la commune recherchée n’est pas disponible."
+					/>
 				</Box>
 				<Link
 					hasTrailingIcon

@@ -1,4 +1,4 @@
-import { Box, Link, Stack, TextInput, Typography } from "@adbayb/design-system";
+import { Box, Link, PageHeader, Stack, TextInput } from "@adbayb/design-system";
 import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, getDepartmentAnchor } from "./format";
 import { PageLayout } from "./page-layout";
@@ -35,17 +35,12 @@ export const CitiesPage = ({
 				alignItems="stretch"
 				gap={8}
 			>
-				<Stack
-					alignItems="stretch"
-					gap={5}
-				>
-					<Typography variant="title">Toutes les communes</Typography>
-					<Box maxWidth="70ch">
-						<Typography variant="body">
-							{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
-						</Typography>
-					</Box>
-				</Stack>
+				<Box maxWidth="70ch">
+					<PageHeader
+						title="Toutes les communes"
+						description={`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
+					/>
+				</Box>
 				{/* Rendered up front so it never shifts the page; hidden without JavaScript, where it does nothing. */}
 				<Box
 					id="filtre-communes-conteneur"

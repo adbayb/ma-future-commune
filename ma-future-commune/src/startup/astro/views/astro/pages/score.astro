@@ -1,5 +1,5 @@
 ---
-import { Box, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Link, PageHeader, Stack, Typography } from "@adbayb/design-system";
 import Layout from "../layout.astro";
 import { PageLayout as SiteLayout } from "../../react/page-layout";
 
@@ -15,12 +15,10 @@ const { isDemoData, snapshotExportedAt } = Astro.props;
 	<SiteLayout baseUrl={import.meta.env.BASE_URL} isDemoData={isDemoData} snapshotExportedAt={snapshotExportedAt}>
 		<Box maxWidth="70ch">
 			<Stack alignItems="stretch" gap={5}>
-				<Typography variant="title">Comment est calculé le score ?</Typography>
-				<Typography variant="body">
-					Le score est un indice relatif sur 100, calculé à la génération du site. Il compare
-					uniquement les communes couvertes. Ce n’est ni une moyenne nationale ni une
-					évaluation officielle de la qualité de vie.
-				</Typography>
+				<PageHeader
+					title="Comment est calculé le score ?"
+					description="Le score est un indice relatif sur 100, calculé à la génération du site. Il compare uniquement les communes couvertes. Ce n’est ni une moyenne nationale ni une évaluation officielle de la qualité de vie."
+				/>
 				<Typography variant="body">
 					Chaque indicateur est classé parmi les communes disposant de la même année de données.
 					Le rang, de 0 à 100, est ensuite pondéré : taxe foncière bâtie 22 %, cambriolages

@@ -1,4 +1,4 @@
-import { Box, Icon, Link, Typography } from "@adbayb/design-system";
+import { Box, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 
@@ -120,43 +120,24 @@ export const DataSection = ({
 	sources,
 }: DataSectionProps) => {
 	return (
-		<Box
-			as="section"
+		<Section
 			id={id}
-			display="flex"
-			flexDirection="column"
-			gap={5}
+			title={title}
+			description={description}
+			icon={icon}
 		>
-			<Box
-				display="flex"
-				flexDirection="column"
-				gap={3}
+			<Stack
+				alignItems="stretch"
+				gap={5}
 			>
-				<Box
-					alignItems="center"
-					display="flex"
-					gap={2}
-				>
-					<Box color="foregroundAccent">
-						<Icon
-							name={icon}
-							size={20}
-						/>
-					</Box>
-					<Typography variant="subTitle">{title}</Typography>
-				</Box>
-				{/* A readable line length: the description would otherwise span the whole page. */}
-				<Box maxWidth="44rem">
-					<Typography variant="body">{description}</Typography>
-				</Box>
-			</Box>
-			{children === undefined || children === null || children === false ? (
-				<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
-			) : (
-				children
-			)}
-			{sources !== undefined && <SourceLinks sources={sources} />}
-		</Box>
+				{children === undefined || children === null || children === false ? (
+					<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
+				) : (
+					children
+				)}
+				{sources !== undefined && <SourceLinks sources={sources} />}
+			</Stack>
+		</Section>
 	);
 };
 

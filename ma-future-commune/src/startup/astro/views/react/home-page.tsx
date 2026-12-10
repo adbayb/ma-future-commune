@@ -1,4 +1,4 @@
-import { Box, Card, Grid, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Card, Grid, Link, PageHeader, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, toHref } from "./format";
@@ -97,20 +97,13 @@ export const HomePage = ({
 					alignItems="stretch"
 					gap={6}
 				>
-					<Stack
-						alignItems="stretch"
-						gap={5}
-					>
-						<Typography variant="title">Ma future commune</Typography>
-						<Typography variant="subTitle">
-							Comparez les communes pour trouver celle qui vous correspond.
-						</Typography>
-						<Box maxWidth="70ch">
-							<Typography variant="body">
-								{`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
-							</Typography>
-						</Box>
-					</Stack>
+					<Box maxWidth="70ch">
+						<PageHeader
+							title="Ma future commune"
+							description={`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
+							subtitle="Comparez les communes pour trouver celle qui vous correspond."
+						/>
+					</Box>
 					<Card
 						label="Trouver une commune"
 						icon="search"
