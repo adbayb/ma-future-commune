@@ -150,5 +150,5 @@ test-results
 # Astro
 .astro
 # Design system fonts, copied at build time
-ma-future-commune/public/SchibstedGrotesk*.woff2
+ma-future-commune/public/*Variable.woff2
 ma-future-commune/snapshot/

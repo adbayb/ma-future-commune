@@ -1,4 +1,15 @@
-import { Box, Card, Grid, Link, PageHeader, Stack, Typography } from "@adbayb/design-system";
+import {
+	Box,
+	Card,
+	Feature,
+	Grid,
+	Link,
+	PageHeader,
+	Separator,
+	Stack,
+	Steps,
+	Typography,
+} from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, toHref } from "./format";
@@ -91,7 +102,7 @@ export const HomePage = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={12}
+				gap={10}
 			>
 				<Stack
 					alignItems="stretch"
@@ -149,43 +160,43 @@ export const HomePage = ({
 						</Stack>
 					</Card>
 				</Stack>
+				<Separator />
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={6}
 				>
 					<Typography variant="subTitle">Ce que vous y trouverez</Typography>
-					<Grid minColumnWidth="12rem">
+					<Grid
+						gap={8}
+						minColumnWidth="12rem"
+					>
 						{TOPICS.map((topic) => {
 							return (
-								<Card
+								<Feature
 									key={topic.label}
-									label={topic.label}
+									title={topic.label}
 									icon={topic.icon}
 								>
-									<Typography variant="body">{topic.text}</Typography>
-								</Card>
+									{topic.text}
+								</Feature>
 							);
 						})}
 					</Grid>
 				</Stack>
+				<Separator />
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={6}
 				>
 					<Typography variant="subTitle">Comment ça marche</Typography>
-					<Grid minColumnWidth="14rem">
-						{STEPS.map((step) => {
-							return (
-								<Card
-									key={step.label}
-									label={step.label}
-									title={step.title}
-								>
-									<Typography variant="body">{step.text}</Typography>
-								</Card>
-							);
+					<Steps
+						items={STEPS.map((step) => {
+							return {
+								title: `${step.label} · ${step.title}`,
+								description: step.text,
+							};
 						})}
-					</Grid>
+					/>
 					<Link
 						href={toHref(baseUrl, "score/")}
 						icon="arrowRight"

@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Callout, Link, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import { toHref } from "./format";
 
@@ -22,11 +22,11 @@ export const PageLayout = ({
 			marginHorizontal="auto"
 			maxWidth={1080}
 			paddingHorizontal={5}
-			paddingVertical={8}
+			paddingVertical={10}
 		>
 			<Stack
 				alignItems="stretch"
-				gap={10}
+				gap={12}
 			>
 				<Box
 					as="header"
@@ -64,30 +64,20 @@ export const PageLayout = ({
 					</Link>
 				</Box>
 				{isDemoData && (
-					<Box
-						as="p"
-						backgroundColor="backgroundWarningSoft"
-						borderColor="borderWarningSoft"
-						borderRadius="2xl"
-						borderStyle="solid"
-						borderWidth={2}
-						color="foregroundWarning"
-						fontSize="sm"
-						fontWeight="bold"
-						paddingHorizontal={4}
-						paddingVertical={3}
+					<Callout
+						title="Données de démonstration"
+						variant="warning"
 					>
-						Données de démonstration : ce site a été généré hors ligne et n’affiche pas
-						les chiffres officiels.
-					</Box>
+						Ce site a été généré hors ligne et n’affiche pas les chiffres officiels.
+					</Callout>
 				)}
 				<Box as="main">{children}</Box>
 				<Box
 					as="footer"
-					borderColor="borderSecondary"
+					borderColor="borderPrimary"
 					borderTopStyle="solid"
 					borderTopWidth={1}
-					paddingTop={6}
+					paddingTop={8}
 				>
 					<Stack
 						alignItems="stretch"

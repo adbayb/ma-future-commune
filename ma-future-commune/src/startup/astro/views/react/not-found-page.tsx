@@ -17,7 +17,7 @@ export const NotFoundPage = ({ baseUrl, isDemoData, snapshotExportedAt }: NotFou
 		>
 			<Stack
 				alignItems="stretch"
-				gap={5}
+				gap={6}
 			>
 				<PageHeader
 					title="Page introuvable"

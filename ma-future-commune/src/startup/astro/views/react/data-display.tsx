@@ -1,4 +1,4 @@
-import { Box, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
+import { Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 
@@ -18,27 +18,19 @@ export const KeyFigure = ({ children, label, hint, icon, value }: KeyFigureProps
 	}
 
 	return (
-		<FigureCard
+		<Card
 			label={label}
 			icon={icon}
 		>
-			<Box
-				as="p"
-				color="foregroundPrimary"
-				fontFamily="display"
-				fontSize="2xl"
-				fontWeight="bold"
-				lineHeight="tight"
-			>
-				{value}
-			</Box>
+			<Typography variant="subTitle">{value}</Typography>
 			{hint !== undefined && <Typography variant="caption">{hint}</Typography>}
 			{children}
-		</FigureCard>
+		</Card>
 	);
 };
 
-export const FigureCard = ({
+// A label (with an optional icon) above its content, laid out on the page without any pane.
+export const LabeledBlock = ({
 	children,
 	label,
 	icon,
@@ -48,21 +40,14 @@ export const FigureCard = ({
 	icon?: IconName;
 }) => {
 	return (
-		<Box
-			backgroundColor="backgroundSurface"
-			borderColor="borderSecondary"
-			borderRadius="2xl"
-			borderStyle="solid"
-			borderWidth={2}
+		<Stack
+			alignItems="stretch"
 			gap={3}
-			paddingHorizontal={4}
-			paddingVertical={3.5}
-			unsafe_style={{ display: "grid", gridRow: "span 2", gridTemplateRows: "subgrid" }}
 		>
-			<Box
+			<Stack
 				alignItems="center"
-				display="flex"
 				gap={2}
+				orientation="horizontal"
 			>
 				{icon !== undefined && (
 					<Box
@@ -76,27 +61,15 @@ export const FigureCard = ({
 						/>
 					</Box>
 				)}
-				<Box
-					as="p"
+				<Typography
 					color="foregroundSecondary"
-					fontFamily="mono"
-					fontSize="xs"
-					fontWeight="bold"
-					letterSpacing="0.06em"
-					lineHeight="tight"
-					textTransform="uppercase"
+					variant="caption"
 				>
 					{label}
-				</Box>
-			</Box>
-			<Box
-				display="flex"
-				flexDirection="column"
-				gap={3}
-			>
-				{children}
-			</Box>
-		</Box>
+				</Typography>
+			</Stack>
+			{children}
+		</Stack>
 	);
 };
 
@@ -128,7 +101,7 @@ export const DataSection = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={5}
+				gap={8}
 			>
 				{children === undefined || children === null || children === false ? (
 					<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
@@ -143,11 +116,10 @@ export const DataSection = ({
 
 const SourceLinks = ({ sources }: { sources: readonly { label: string; href: string }[] }) => {
 	return (
-		<Box
-			alignItems="flex-start"
-			display="flex"
+		<Stack
 			flexWrap="wrap"
 			gap={2}
+			orientation="horizontal"
 		>
 			<Typography variant="caption">Sources :</Typography>
 			{sources.map((source) => {
@@ -161,6 +133,6 @@ const SourceLinks = ({ sources }: { sources: readonly { label: string; href: str
 					</Link>
 				);
 			})}
-		</Box>
+		</Stack>
 	);
 };

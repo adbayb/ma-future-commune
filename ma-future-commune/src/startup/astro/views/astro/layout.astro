@@ -13,7 +13,7 @@ const { title, description } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/u, "/");
 const html = await Astro.slots.render("default");
 // The design system fonts are referenced relative to the site root: prefix them with the base path.
-const FONT_URL_PATTERN = /url\((["']?)(SchibstedGrotesk[^"')]+)\1\)/gu;
+const FONT_URL_PATTERN = /url\((["']?)((?:InterTight|Geist)[^"')]+)\1\)/gu;
 
 const styleSheets = getCriticalStyleSheets(html).map((styleSheet) => {
 	return Object.assign(styleSheet, { content: styleSheet.content.replaceAll(FONT_URL_PATTERN, `url("${baseUrl}$2")`) });
@@ -39,7 +39,7 @@ const styleSheets = getCriticalStyleSheets(html).map((styleSheet) => {
 		<link rel="apple-touch-icon" href={`${baseUrl}apple-touch-icon.png`} sizes="180x180" />
 		<link
 			rel="preload"
-			href={`${baseUrl}SchibstedGroteskVariable.woff2`}
+			href={`${baseUrl}InterTightVariable.woff2`}
 			as="font"
 			type="font/woff2"
 			crossorigin

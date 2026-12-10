@@ -50,7 +50,7 @@ const TransportData = ({ transport }: { transport: Transport }) => {
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={3}
+			gap={8}
 		>
 			{transport.lines.length === 0 ? (
 				<Typography variant="body">

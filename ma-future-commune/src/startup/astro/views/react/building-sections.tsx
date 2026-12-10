@@ -1,6 +1,6 @@
-import { Callout, Card, Grid, Stack, Table, Typography } from "@adbayb/design-system";
+import { Callout, Grid, Stack, Table, Typography } from "@adbayb/design-system";
 import type { GetCityProfilesPort, HousingZone } from "../../../../hexagon";
-import { KeyFigure, UNAVAILABLE_LABEL } from "./data-display";
+import { KeyFigure, UNAVAILABLE_LABEL, LabeledBlock } from "./data-display";
 import {
 	formatArea,
 	formatDate,
@@ -57,7 +57,7 @@ export const Building = ({
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={4}
+			gap={8}
 		>
 			{(landPrices !== undefined ||
 				developmentTax?.baseRate !== undefined ||
@@ -110,7 +110,7 @@ export const Building = ({
 				</Grid>
 			)}
 			{planningDocument !== undefined && (
-				<Card label="Document d'urbanisme">
+				<LabeledBlock label="Document d'urbanisme">
 					<Stack gap={2}>
 						<Typography variant="body">
 							{PLANNING_DOCUMENT_LABELS[planningDocument.kind]}
@@ -121,7 +121,7 @@ export const Building = ({
 								: `En vigueur, approuvé le ${formatDate(planningDocument.approvalDate)}.`}
 						</Typography>
 					</Stack>
-				</Card>
+				</LabeledBlock>
 			)}
 			{developmentTax?.estimate !== undefined && (
 				<Callout title="Estimation de la taxe d'aménagement">
@@ -162,7 +162,7 @@ export const Services = ({ broadband, localServices }: ServicesProps) => {
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={4}
+			gap={8}
 		>
 			<KeyFigure
 				label="Locaux raccordables à la fibre"
@@ -297,7 +297,7 @@ export const Safety = ({ crime }: { crime: CrimeOutput }) => {
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={4}
+			gap={8}
 		>
 			<Table
 				columns={[

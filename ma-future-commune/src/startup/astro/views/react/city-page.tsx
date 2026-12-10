@@ -3,7 +3,6 @@ import {
 	Box,
 	Breadcrumb,
 	Callout,
-	Card,
 	Grid,
 	Link,
 	PageHeader,
@@ -15,7 +14,7 @@ import {
 import type { BadgeProps } from "@adbayb/design-system";
 import type { GetCityProfilesPort } from "../../../../hexagon";
 import { Building, PopulationAndHousing, Safety, Services } from "./building-sections";
-import { DataSection, FigureCard, KeyFigure, UNAVAILABLE_LABEL } from "./data-display";
+import { DataSection, KeyFigure, UNAVAILABLE_LABEL, LabeledBlock } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import {
 	formatEuros,
@@ -59,13 +58,15 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 			isDemoData={isDemoData}
 			snapshotExportedAt={snapshotExportedAt}
 		>
+			{/* Cancels the last section's bottom padding so the footer gap matches the other pages. */}
 			<Stack
 				alignItems="stretch"
-				gap={8}
+				marginBottom="-14"
 			>
 				<Stack
 					alignItems="stretch"
 					gap={8}
+					paddingBottom={8}
 				>
 					<Breadcrumb
 						items={[
@@ -88,10 +89,10 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 							title={profile.name}
 							description={describeCity(profile)}
 						/>
-						<Box
-							display="flex"
+						<Stack
 							flexWrap="wrap"
 							gap={2}
+							orientation="horizontal"
 						>
 							{profile.postalCodes.map((postalCode) => {
 								return (
@@ -103,19 +104,20 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 									</Badge>
 								);
 							})}
-						</Box>
+						</Stack>
 					</Stack>
 				</Stack>
 
 				<Stack
 					alignItems="stretch"
-					gap={5}
+					gap={8}
+					paddingBottom={14}
 				>
 					<KeyFigures
 						baseUrl={baseUrl}
 						profile={profile}
 					/>
-					<Card
+					<LabeledBlock
 						label="Avis des habitants"
 						icon="heart"
 					>
@@ -132,7 +134,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 								sont pas nécessairement représentatifs.
 							</Typography>
 						</Box>
-					</Card>
+					</LabeledBlock>
 				</Stack>
 
 				<DataSection
@@ -206,7 +208,10 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					sources={[{ label: "INSEE : revenus et emploi", href: DATA_SOURCES.insee }]}
 				>
 					{available.incomeAndEmployment && (
-						<Grid minColumnWidth="14rem">
+						<Grid
+							gap={4}
+							minColumnWidth="14rem"
+						>
 							<KeyFigure
 								label="Niveau de vie médian"
 								hint={`Revenu disponible par unité de consommation. Plus élevé indique un niveau de vie médian supérieur. ${yearHint(profile.income?.year) ?? ""}`}
@@ -256,7 +261,10 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					sources={[{ label: "Annuaire de l'éducation", href: DATA_SOURCES.schools }]}
 				>
 					{profile.schools && (
-						<Grid minColumnWidth="14rem">
+						<Grid
+							gap={4}
+							minColumnWidth="14rem"
+						>
 							<KeyFigure
 								label="Écoles"
 								icon="book"
@@ -356,7 +364,10 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 	});
 
 	return (
-		<Grid minColumnWidth="14rem">
+		<Grid
+			gap={4}
+			minColumnWidth="14rem"
+		>
 			<KeyFigure
 				label="Score de la commune"
 				hint={getScoreHint(profile)}
@@ -478,7 +489,7 @@ const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={4}
+			gap={8}
 		>
 			<Table
 				columns={[
@@ -521,7 +532,10 @@ const RealEstate = ({ realEstate }: { realEstate: RealEstateOutput }) => {
 	];
 
 	return (
-		<Grid minColumnWidth="14rem">
+		<Grid
+			gap={4}
+			minColumnWidth="14rem"
+		>
 			{markets.map(({ label, market }) => {
 				return (
 					<KeyFigure
@@ -553,10 +567,10 @@ const Education = ({ education }: { education: EducationOutput }) => {
 	];
 
 	return (
-		<Card label={`Recensement ${education.year}`}>
+		<LabeledBlock label={`Recensement ${education.year}`}>
 			<Stack
 				alignItems="stretch"
-				gap={5}
+				gap={4}
 			>
 				{levels.map(({ label, share }) => {
 					return (
@@ -568,7 +582,7 @@ const Education = ({ education }: { education: EducationOutput }) => {
 					);
 				})}
 			</Stack>
-		</Card>
+		</LabeledBlock>
 	);
 };
 
@@ -621,27 +635,30 @@ const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) =>
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={4}
+			gap={8}
 		>
-			<Grid minColumnWidth="14rem">
+			<Grid
+				gap={4}
+				minColumnWidth="14rem"
+			>
 				{seismic !== undefined && (
-					<FigureCard label="Sismicité">
+					<LabeledBlock label="Sismicité">
 						<Badge variant={seismic.variant}>
 							{`Zone ${naturalRisks.seismicZone} : ${seismic.label}`}
 						</Badge>
-					</FigureCard>
+					</LabeledBlock>
 				)}
 				{radon !== undefined && (
-					<FigureCard label="Potentiel radon">
+					<LabeledBlock label="Potentiel radon">
 						<Badge variant={radon.variant}>
 							{`Catégorie ${naturalRisks.radonPotential} : ${radon.label}`}
 						</Badge>
-					</FigureCard>
+					</LabeledBlock>
 				)}
 				{clay !== undefined && (
-					<FigureCard label="Retrait-gonflement des argiles">
+					<LabeledBlock label="Retrait-gonflement des argiles">
 						<Badge variant={clay.variant}>{`Aléa ${clay.label}`}</Badge>
-					</FigureCard>
+					</LabeledBlock>
 				)}
 			</Grid>
 			<KeyFigure
@@ -674,14 +691,14 @@ const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) =>
 						})}
 					/>
 				)}
-			<Card label="Risques recensés">
+			<LabeledBlock label="Risques recensés">
 				{naturalRisks.hazards.length === 0 ? (
 					<Typography variant="caption">Aucun risque majeur recensé.</Typography>
 				) : (
-					<Box
-						display="flex"
+					<Stack
 						flexWrap="wrap"
 						gap={2}
+						orientation="horizontal"
 					>
 						{naturalRisks.hazards.map((hazard) => {
 							return (
@@ -694,9 +711,9 @@ const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) =>
 								</Badge>
 							);
 						})}
-					</Box>
+					</Stack>
 				)}
-			</Card>
+			</LabeledBlock>
 			<Callout
 				title="Avant de construire"
 				variant="warning"

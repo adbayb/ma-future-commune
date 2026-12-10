@@ -199,7 +199,7 @@ describe(CityPage, () => {
 
 		const overview = html.slice(0, html.indexOf('id="fiscalite"'));
 
-		expect(overview).toContain(">6,3 / 1 000</p>");
+		expect(overview).toContain(">6,3 / 1 000<");
 		expect(overview).toContain("Pour 1 000 logements");
 
 		expect(overview).toContain(
@@ -209,8 +209,7 @@ describe(CityPage, () => {
 
 	test.each([
 		{
-			expected:
-				/Cambriolages de logement[\s\S]*?>0 \/ 1 000<\/p>[\s\S]*?0 faits enregistrés/u,
+			expected: /Cambriolages de logement[\s\S]*?>0 \/ 1 000<[\s\S]*?0 faits enregistrés/u,
 			rate: 0,
 		},
 		{ expected: /^(?![\s\S]*Cambriolages de logement)/u, rate: undefined },
@@ -399,7 +398,7 @@ describe(CityPage, () => {
 		expect(section).not.toContain("Retrait-gonflement des argiles");
 		expect(section).not.toContain("Sismicité");
 		expect(section).toContain("Catastrophes naturelles");
-		expect(section).toContain(">0</p>");
+		expect(section).toContain(">0<");
 		expect(section).toContain("Aucun risque majeur recensé.");
 	});
 });
