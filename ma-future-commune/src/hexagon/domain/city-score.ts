@@ -53,6 +53,13 @@ const MIN_COVERAGE = 60;
  * Other indicators are ranked nationally.
  */
 const SIZE_BANDS = [500, 2000, 10_000, 50_000] as const;
+/**
+ * Averaging many ranks squeezes composites toward the middle, so the published score is the
+ * standing of the composite among all scored communes (0 to 1), raised to a power below 1. The
+ * order is kept, the best commune scores 100, and a typical commune lands around 75 (the average is
+ * about 74) instead of 50, so a good score is common rather than rare.
+ */
+const SCORE_CURVE = 0.35;
 
 /**
  * Weights follow seven dimensions of everyday life rather than a per-indicator guess: the three
@@ -99,71 +106,90 @@ export const benchmarkCities = (
 ): ReadonlyMap<string, CityBenchmark> => {
 	const groups = getPeerGroups(inputs);
 
-	return new Map(
-		inputs.map((input) => {
-			let total = 0;
-			let availableWeight = 0;
-			let burglaryComparison: CityBenchmark["burglaryComparison"];
-			let taxComparison: CityBenchmark["taxComparison"];
+	const evaluations = inputs.map((input) => {
+		let total = 0;
+		let availableWeight = 0;
+		let burglaryComparison: CityBenchmark["burglaryComparison"];
+		let taxComparison: CityBenchmark["taxComparison"];
 
-			for (const { key, lowerIsBetter, rankedBySize, weight } of METRICS) {
-				const measurement = input[key];
+		for (const { key, lowerIsBetter, rankedBySize, weight } of METRICS) {
+			const measurement = input[key];
 
-				const peers =
-					measurement === undefined || Number.isNaN(measurement.year)
-						? undefined
-						: groups.get(key)?.get(getGroupKey(input, measurement, rankedBySize));
+			const peers =
+				measurement === undefined || Number.isNaN(measurement.year)
+					? undefined
+					: groups.get(key)?.get(getGroupKey(input, measurement, rankedBySize));
 
-				if (
-					measurement === undefined ||
-					!Number.isFinite(measurement.value) ||
-					peers === undefined ||
-					peers.length < MIN_PEERS
-				) {
-					continue;
-				}
-
-				if (key === "burglary" || key === "tax") {
-					const middle = Math.floor(peers.length / 2);
-					const upper = peers[middle];
-					const lower = peers[peers.length % 2 === 0 ? middle - 1 : middle];
-
-					if (lower !== undefined && upper !== undefined) {
-						const comparison = {
-							median: (lower + upper) / 2,
-							peerCount: peers.length,
-						};
-
-						if (key === "burglary") {
-							burglaryComparison = comparison;
-						} else {
-							taxComparison = comparison;
-						}
-					}
-				}
-
-				const below = getInsertionIndex(peers, measurement.value, false);
-				const equal = getInsertionIndex(peers, measurement.value, true) - below;
-				const rank = (below + equal / 2) / peers.length;
-
-				total += weight * (lowerIsBetter ? 1 - rank : rank);
-				availableWeight += weight;
+			if (
+				measurement === undefined ||
+				!Number.isFinite(measurement.value) ||
+				peers === undefined ||
+				peers.length < MIN_PEERS
+			) {
+				continue;
 			}
 
-			const scoreCoverage = Math.round((availableWeight * 100) / TOTAL_WEIGHT);
+			if (key === "burglary" || key === "tax") {
+				const middle = Math.floor(peers.length / 2);
+				const upper = peers[middle];
+				const lower = peers[peers.length % 2 === 0 ? middle - 1 : middle];
 
-			return [
-				input.code,
-				{
-					burglaryComparison,
-					score:
-						scoreCoverage < MIN_COVERAGE
-							? undefined
-							: Math.round((total * 100) / availableWeight),
-					scoreCoverage: availableWeight === 0 ? undefined : scoreCoverage,
-					taxComparison,
-				},
-			];
+				if (lower !== undefined && upper !== undefined) {
+					const comparison = {
+						median: (lower + upper) / 2,
+						peerCount: peers.length,
+					};
+
+					if (key === "burglary") {
+						burglaryComparison = comparison;
+					} else {
+						taxComparison = comparison;
+					}
+				}
+			}
+
+			const below = getInsertionIndex(peers, measurement.value, false);
+			const equal = getInsertionIndex(peers, measurement.value, true) - below;
+			const rank = (below + equal / 2) / peers.length;
+
+			total += weight * (lowerIsBetter ? 1 - rank : rank);
+			availableWeight += weight;
+		}
+
+		const scoreCoverage = Math.round((availableWeight * 100) / TOTAL_WEIGHT);
+
+		return {
+			burglaryComparison,
+			code: input.code,
+			composite: scoreCoverage < MIN_COVERAGE ? undefined : total / availableWeight,
+			scoreCoverage: availableWeight === 0 ? undefined : scoreCoverage,
+			taxComparison,
+		};
+	});
+
+	const composites = evaluations
+		.map(({ composite }) => {
+			return composite;
+		})
+		.filter((composite) => {
+			return composite !== undefined;
+		})
+		.toSorted((left, right) => {
+			return left - right;
+		});
+
+	return new Map(
+		evaluations.map(({ code, composite, ...rest }) => {
+			let score: number | undefined;
+
+			if (composite !== undefined) {
+				const below = getInsertionIndex(composites, composite, false);
+				const equal = getInsertionIndex(composites, composite, true) - below;
+
+				score = Math.round(100 * ((below + equal / 2) / composites.length) ** SCORE_CURVE);
+			}
+
+			return [code, { ...rest, score }];
 		}),
 	);
 };
