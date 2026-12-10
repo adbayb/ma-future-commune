@@ -54,25 +54,31 @@ const MIN_COVERAGE = 60;
  */
 const SIZE_BANDS = [500, 2000, 10_000, 50_000] as const;
 
+/**
+ * Weights follow seven dimensions of everyday life rather than a per-indicator guess: the three
+ * concerns residents rank first (cost, safety, health) weigh 20 each, then work, family and
+ * education, daily life and mobility, and environmental risks weigh 10 each. A dimension split
+ * between several indicators shares its weight between them.
+ */
 const METRICS: readonly {
 	key: MetricKey;
 	lowerIsBetter: boolean;
 	rankedBySize: boolean;
 	weight: number;
 }[] = [
-	{ key: "tax", lowerIsBetter: true, rankedBySize: false, weight: 22 },
-	{ key: "burglary", lowerIsBetter: true, rankedBySize: false, weight: 18 },
-	{ key: "unemployment", lowerIsBetter: true, rankedBySize: false, weight: 8 },
-	{ key: "fibre", lowerIsBetter: false, rankedBySize: false, weight: 8 },
+	{ key: "tax", lowerIsBetter: true, rankedBySize: false, weight: 20 },
+	{ key: "burglary", lowerIsBetter: true, rankedBySize: false, weight: 20 },
+	{ key: "unemployment", lowerIsBetter: true, rankedBySize: false, weight: 10 },
+	{ key: "fibre", lowerIsBetter: false, rankedBySize: false, weight: 3 },
 	{ key: "hazards", lowerIsBetter: true, rankedBySize: false, weight: 6 },
 	{ key: "disasters", lowerIsBetter: true, rankedBySize: false, weight: 4 },
-	{ key: "doctors", lowerIsBetter: false, rankedBySize: true, weight: 5 },
-	{ key: "pharmacies", lowerIsBetter: false, rankedBySize: true, weight: 5 },
-	{ key: "dentists", lowerIsBetter: false, rankedBySize: true, weight: 4 },
+	{ key: "doctors", lowerIsBetter: false, rankedBySize: true, weight: 8 },
+	{ key: "pharmacies", lowerIsBetter: false, rankedBySize: true, weight: 6 },
+	{ key: "dentists", lowerIsBetter: false, rankedBySize: true, weight: 6 },
 	{ key: "childcare", lowerIsBetter: false, rankedBySize: true, weight: 5 },
 	{ key: "schools", lowerIsBetter: false, rankedBySize: true, weight: 5 },
-	{ key: "stations", lowerIsBetter: false, rankedBySize: true, weight: 5 },
-	{ key: "supermarkets", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+	{ key: "stations", lowerIsBetter: false, rankedBySize: true, weight: 4 },
+	{ key: "supermarkets", lowerIsBetter: false, rankedBySize: true, weight: 3 },
 ];
 
 const TOTAL_WEIGHT = METRICS.reduce((total, { weight }) => {

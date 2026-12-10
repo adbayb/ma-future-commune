@@ -34,19 +34,19 @@ describe(benchmarkCities, () => {
 
 		expect(results.get("0")).toStrictEqual({
 			burglaryComparison: { median: 4.5, peerCount: 10 },
-			score: 64,
+			score: 62,
 			scoreCoverage: 100,
 			taxComparison: { median: 4.5, peerCount: 10 },
 		});
 
-		// Costs and risks weigh 60 points, fibre 10 and facilities 30: city 9 is the mirror image.
-		expect(results.get("9")?.score).toBe(36);
+		// City 9 is the mirror image of city 0 (cost, safety, work, fibre and risks weigh 63 points).
+		expect(results.get("9")?.score).toBe(38);
 	});
 
 	test("should rescale the weights when an indicator is missing", () => {
 		const results = benchmarkCities([...cities(), { ...city(10), burglary: undefined }]);
 
-		expect(results.get("10")).toMatchObject({ scoreCoverage: 82 });
+		expect(results.get("10")).toMatchObject({ scoreCoverage: 80 });
 		expect(results.get("10")?.burglaryComparison).toBeUndefined();
 		expect(results.get("10")?.score).toBeDefined();
 	});
@@ -75,8 +75,8 @@ describe(benchmarkCities, () => {
 		]);
 
 		expect(results.get("10")?.score).toBeUndefined();
-		expect(results.get("10")?.scoreCoverage).toBe(26);
-		expect(results.get("11")?.scoreCoverage).toBe(52);
+		expect(results.get("10")?.scoreCoverage).toBe(23);
+		expect(results.get("11")?.scoreCoverage).toBe(50);
 		expect(results.get("11")?.score).toBeUndefined();
 	});
 

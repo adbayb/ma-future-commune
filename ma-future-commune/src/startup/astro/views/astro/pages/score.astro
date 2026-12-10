@@ -20,12 +20,15 @@ const { isDemoData, snapshotExportedAt } = Astro.props;
 			/>
 			<Typography variant="body">
 				Chaque indicateur est classé parmi les communes disposant de la même année de données.
-				Le rang, de 0 à 100, est ensuite pondéré : taxe foncière bâtie 22 %, cambriolages
-				de logement 18 %, taux de chômage 8 %, couverture en fibre 8 %, exposition aux
-				aléas physiques (zone sismique et retrait-gonflement des argiles) 6 %, arrêtés de
-				catastrophe naturelle 4 %, puis médecins généralistes, pharmacies, crèches,
-				établissements scolaires, gares et supermarchés 5 % chacun et dentistes 4 %. Les ex
-				aequo reçoivent leur rang moyen.
+				Le rang, de 0 à 100, est ensuite pondéré selon sept dimensions du quotidien. Les trois
+				préoccupations principales des habitants pèsent 20 % chacune : le coût (taxe foncière
+				bâtie), la sécurité (cambriolages de logement) et la santé (médecins généralistes 8 %,
+				pharmacies 6 %, dentistes 6 %). Viennent ensuite, à 10 % chacune, l’emploi (taux de
+				chômage), la famille et l’éducation (crèches 5 %, établissements scolaires 5 %), la vie
+				quotidienne et la mobilité (gares 4 %, supermarchés 3 %, couverture en fibre 3 %) et les
+				risques environnementaux (aléas physiques, zone sismique et retrait-gonflement des
+				argiles 6 %, arrêtés de catastrophe naturelle 4 %). Les ex aequo reçoivent leur rang
+				moyen.
 			</Typography>
 			<Typography variant="body">
 				Un taux fiscal, de cambriolage ou de chômage plus faible améliore le score, comme
