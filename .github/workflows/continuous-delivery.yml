@@ -277,5 +277,5 @@ jobs:
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
               with:
-                  # Pages needs about 10 minutes to process the full site (default timeout: 10 minutes).
-                  timeout: 1800000
+                  # Pages needs about 5 to 15 minutes to process the full site; the action caps this timeout at 10 minutes (600000).
+                  timeout: 600000

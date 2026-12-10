@@ -20,7 +20,7 @@ export const PageLayout = ({
 	return (
 		<Box
 			marginHorizontal="auto"
-			maxWidth={1280}
+			maxWidth={1080}
 			paddingHorizontal={5}
 			paddingVertical={8}
 		>
