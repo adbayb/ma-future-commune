@@ -99,7 +99,7 @@ export const HomePage = ({
 				>
 					<Stack
 						alignItems="stretch"
-						gap={3}
+						gap={5}
 					>
 						<Typography variant="title">Ma future commune</Typography>
 						<Typography variant="subTitle">

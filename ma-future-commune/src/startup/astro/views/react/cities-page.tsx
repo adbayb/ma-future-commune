@@ -37,7 +37,7 @@ export const CitiesPage = ({
 			>
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={5}
 				>
 					<Typography variant="title">Toutes les communes</Typography>
 					<Typography variant="body">

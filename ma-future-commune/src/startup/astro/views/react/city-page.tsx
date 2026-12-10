@@ -85,7 +85,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					>
 						<Stack
 							alignItems="stretch"
-							gap={2}
+							gap={3}
 						>
 							<Typography variant="title">{profile.name}</Typography>
 							<Typography variant="body">{describeCity(profile)}</Typography>
@@ -361,7 +361,7 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 		<Grid minColumnWidth="14rem">
 			<KeyFigure
 				label="Score de la commune"
-				hint="Indice comparatif indicatif sur 100 ; plus élevé est favorable."
+				hint={getScoreHint(profile)}
 				icon="star"
 
 				value={formatOptional(profile.benchmark.score, (score) => {
@@ -405,6 +405,15 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 			/>
 		</Grid>
 	);
+};
+
+const getScoreHint = (profile: CityProfileOutput) => {
+	const { score, scoreCoverage } = profile.benchmark;
+	const base = "Indice comparatif indicatif sur 100 ; plus élevé est favorable.";
+
+	return score === undefined || scoreCoverage === undefined || scoreCoverage >= 100
+		? base
+		: `${base} Calculé sur les indicateurs disponibles (${scoreCoverage} % de la pondération).`;
 };
 
 const getBurglaryHint = (profile: CityProfileOutput) => {

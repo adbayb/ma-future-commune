@@ -21,6 +21,7 @@ const comparison = z.object({ median: number, peerCount: number });
 const benchmark = z.object({
 	burglaryComparison: optional(comparison),
 	score: optionalNumber,
+	scoreCoverage: optionalNumber,
 	taxComparison: optional(comparison),
 });
 

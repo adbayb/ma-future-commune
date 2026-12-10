@@ -77,6 +77,8 @@ type HousingOutput = NonNullable<CityProfileOutput["housing"]>;
 
 type LocalTaxesOutput = NonNullable<CityProfileOutput["localTaxes"]>;
 
+type NaturalRisksOutput = NonNullable<CityProfileOutput["naturalRisks"]>;
+
 export class GetCityProfiles implements GetCityProfilesPort {
 	private readonly dependencies: GetCityProfilesDependencies;
 
@@ -177,6 +179,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				benchmark: benchmarks.get(profile.code) ?? {
 					burglaryComparison: undefined,
 					score: undefined,
+					scoreCoverage: undefined,
 					taxComparison: undefined,
 				},
 			});
@@ -184,15 +187,46 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	}
 }
 
-const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput => {
-	const burglary = profile.crime?.offences.find((offence) => {
-		return offence.label === "Cambriolages de logement";
-	});
+const toFibreMeasurement = (broadband: BroadbandOutput | undefined) => {
+	return broadband?.fibreCoverageShare === undefined
+		? undefined
+		: {
+				value: broadband.fibreCoverageShare,
+				year: Math.trunc(Number(broadband.date.slice(0, 4))),
+			};
+};
 
-	const perTenThousand = (value: number | undefined, year: number | undefined) => {
-		return value === undefined || year === undefined || profile.population <= 0
+const toUnemploymentMeasurement = (employment: EmploymentOutput | undefined) => {
+	return employment === undefined
+		? undefined
+		: { value: employment.unemploymentRate, year: employment.year };
+};
+
+const CLAY_EXPOSURE_LEVEL = { high: 3, low: 1, medium: 2, none: 0 } as const;
+
+/**
+ * @param risks - Natural risks of the commune.
+ * @returns Seismic zone (1 to 5) and clay exposure (none to high), each scaled from 0 to 1 then
+ *   summed.
+ */
+const toHazardMeasurement = (risks: NaturalRisksOutput | undefined) => {
+	if (risks?.seismicZone === undefined || risks.clayShrinkSwellExposure === undefined) {
+		return undefined;
+	}
+
+	return {
+		value: (risks.seismicZone - 1) / 4 + CLAY_EXPOSURE_LEVEL[risks.clayShrinkSwellExposure] / 3,
+		year: 0,
+	};
+};
+
+const toFacilityMeasurements = (profile: Omit<CityProfileOutput, "benchmark">) => {
+	const { facilityCounts, year } = profile.localServices ?? {};
+
+	const perTenThousand = (value: number | undefined, valueYear: number | undefined) => {
+		return value === undefined || valueYear === undefined || profile.population <= 0
 			? undefined
-			: { value: (value * 10_000) / profile.population, year };
+			: { value: (value * 10_000) / profile.population, year: valueYear };
 	};
 
 	const schoolCount =
@@ -203,28 +237,41 @@ const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput
 				profile.schools.highSchools;
 
 	return {
+		childcare: perTenThousand(facilityCounts?.childcare, year),
+		dentists: perTenThousand(facilityCounts?.dentist, year),
+		doctors: perTenThousand(facilityCounts?.generalPractitioner, year),
+		pharmacies: perTenThousand(facilityCounts?.pharmacy, year),
+		// The school directory has no reference year: all communes share the same group.
+		schools: perTenThousand(schoolCount, 0),
+		stations: perTenThousand(facilityCounts?.trainStation, year),
+		supermarkets: perTenThousand(facilityCounts?.supermarket, year),
+	};
+};
+
+const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput => {
+	const burglary = profile.crime?.offences.find((offence) => {
+		return offence.label === "Cambriolages de logement";
+	});
+
+	return {
+		...toFacilityMeasurements(profile),
 		burglary:
 			burglary?.ratePerThousand === undefined || profile.crime === undefined
 				? undefined
 				: { value: burglary.ratePerThousand, year: profile.crime.year },
 		code: profile.code,
-		doctors: perTenThousand(
-			profile.localServices?.facilityCounts.generalPractitioner,
-			profile.localServices?.year,
-		),
-		schools: perTenThousand(schoolCount, 0),
-		stations: perTenThousand(
-			profile.localServices?.facilityCounts.trainStation,
-			profile.localServices?.year,
-		),
-		supermarkets: perTenThousand(
-			profile.localServices?.facilityCounts.supermarket,
-			profile.localServices?.year,
-		),
+		disasters:
+			profile.naturalRisks?.naturalDisasterCount === undefined
+				? undefined
+				: { value: profile.naturalRisks.naturalDisasterCount, year: 0 },
+		fibre: toFibreMeasurement(profile.broadband),
+		hazards: toHazardMeasurement(profile.naturalRisks),
+		population: profile.population,
 		tax:
 			profile.localTaxes?.developedLandRate === undefined
 				? undefined
 				: { value: profile.localTaxes.developedLandRate, year: profile.localTaxes.year },
+		unemployment: toUnemploymentMeasurement(profile.employment),
 	};
 };
 

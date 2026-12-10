@@ -6,6 +6,8 @@ export type CityBenchmark = {
 				peerCount: number;
 		  };
 	score: number | undefined;
+	/** Share of the total weight backed by available indicators, from 0 to 100. */
+	scoreCoverage: number | undefined;
 	taxComparison:
 		| undefined
 		| {
@@ -16,12 +18,23 @@ export type CityBenchmark = {
 
 export type ScoreInput = {
 	burglary: Measurement | undefined;
+	childcare: Measurement | undefined;
 	code: string;
+	dentists: Measurement | undefined;
+	/** Natural disaster orders recorded for the commune. */
+	disasters: Measurement | undefined;
 	doctors: Measurement | undefined;
+	/** Share of premises eligible to fibre. */
+	fibre: Measurement | undefined;
+	/** Physical hazard exposure (seismic zone and clay shrink-swell), from 0 (none) to 2. */
+	hazards: Measurement | undefined;
+	pharmacies: Measurement | undefined;
+	population: number;
 	schools: Measurement | undefined;
 	stations: Measurement | undefined;
 	supermarkets: Measurement | undefined;
 	tax: Measurement | undefined;
+	unemployment: Measurement | undefined;
 };
 
 type Measurement = {
@@ -29,23 +42,51 @@ type Measurement = {
 	year: number;
 };
 
-const MIN_PEERS = 10;
+type MetricKey = Exclude<keyof ScoreInput, "code" | "population">;
 
-const METRICS = [
-	{ key: "tax", lowerIsBetter: true, weight: 30 },
-	{ key: "burglary", lowerIsBetter: true, weight: 30 },
-	{ key: "doctors", lowerIsBetter: false, weight: 10 },
-	{ key: "schools", lowerIsBetter: false, weight: 10 },
-	{ key: "stations", lowerIsBetter: false, weight: 10 },
-	{ key: "supermarkets", lowerIsBetter: false, weight: 10 },
-] as const;
+const MIN_PEERS = 10;
+/** Minimum share of the total weight that must be backed by data for a score to be published. */
+const MIN_COVERAGE = 60;
+/**
+ * Facilities per resident depend structurally on the size of the commune (a village rarely has a
+ * station, a city always has doctors), so they are ranked among communes of the same size only.
+ * Other indicators are ranked nationally.
+ */
+const SIZE_BANDS = [500, 2000, 10_000, 50_000] as const;
+
+const METRICS: readonly {
+	key: MetricKey;
+	lowerIsBetter: boolean;
+	rankedBySize: boolean;
+	weight: number;
+}[] = [
+	{ key: "tax", lowerIsBetter: true, rankedBySize: false, weight: 22 },
+	{ key: "burglary", lowerIsBetter: true, rankedBySize: false, weight: 18 },
+	{ key: "unemployment", lowerIsBetter: true, rankedBySize: false, weight: 8 },
+	{ key: "fibre", lowerIsBetter: false, rankedBySize: false, weight: 8 },
+	{ key: "hazards", lowerIsBetter: true, rankedBySize: false, weight: 6 },
+	{ key: "disasters", lowerIsBetter: true, rankedBySize: false, weight: 4 },
+	{ key: "doctors", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+	{ key: "pharmacies", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+	{ key: "dentists", lowerIsBetter: false, rankedBySize: true, weight: 4 },
+	{ key: "childcare", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+	{ key: "schools", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+	{ key: "stations", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+	{ key: "supermarkets", lowerIsBetter: false, rankedBySize: true, weight: 5 },
+];
+
+const TOTAL_WEIGHT = METRICS.reduce((total, { weight }) => {
+	return total + weight;
+}, 0);
 
 /**
- * Compare only available observations from the same year, within the site's covered communes. A
- * score is withheld unless all six dimensions have a sufficiently large comparison group.
+ * Rank each indicator among comparable observations (same year, same size band for facilities)
+ * within the site's covered communes. Missing indicators are left out and the remaining weights are
+ * rescaled, so a commune is not penalized for data that does not exist; the score is withheld when
+ * the available indicators carry less than the minimum share of the total weight.
  *
  * @param inputs - Per-city rates, already normalized per resident where appropriate.
- * @returns Scores and burglary medians indexed by commune.
+ * @returns Scores and comparisons indexed by commune.
  */
 export const benchmarkCities = (
 	inputs: readonly ScoreInput[],
@@ -55,17 +96,17 @@ export const benchmarkCities = (
 	return new Map(
 		inputs.map((input) => {
 			let total = 0;
-			let complete = true;
+			let availableWeight = 0;
 			let burglaryComparison: CityBenchmark["burglaryComparison"];
 			let taxComparison: CityBenchmark["taxComparison"];
 
-			for (const { key, lowerIsBetter, weight } of METRICS) {
+			for (const { key, lowerIsBetter, rankedBySize, weight } of METRICS) {
 				const measurement = input[key];
 
 				const peers =
 					measurement === undefined || Number.isNaN(measurement.year)
 						? undefined
-						: groups.get(key)?.get(measurement.year);
+						: groups.get(key)?.get(getGroupKey(input, measurement, rankedBySize));
 
 				if (
 					measurement === undefined ||
@@ -73,8 +114,6 @@ export const benchmarkCities = (
 					peers === undefined ||
 					peers.length < MIN_PEERS
 				) {
-					complete = false;
-
 					continue;
 				}
 
@@ -102,13 +141,20 @@ export const benchmarkCities = (
 				const rank = (below + equal / 2) / peers.length;
 
 				total += weight * (lowerIsBetter ? 1 - rank : rank);
+				availableWeight += weight;
 			}
+
+			const scoreCoverage = Math.round((availableWeight * 100) / TOTAL_WEIGHT);
 
 			return [
 				input.code,
 				{
 					burglaryComparison,
-					score: complete ? Math.round(total) : undefined,
+					score:
+						scoreCoverage < MIN_COVERAGE
+							? undefined
+							: Math.round((total * 100) / availableWeight),
+					scoreCoverage: availableWeight === 0 ? undefined : scoreCoverage,
 					taxComparison,
 				},
 			];
@@ -116,11 +162,25 @@ export const benchmarkCities = (
 	);
 };
 
-const getPeerGroups = (inputs: readonly ScoreInput[]) => {
-	const groups = new Map<(typeof METRICS)[number]["key"], Map<number, number[]>>();
+const getSizeBand = (population: number) => {
+	const band = SIZE_BANDS.findIndex((limit) => {
+		return population < limit;
+	});
 
-	for (const { key } of METRICS) {
-		const byYear = new Map<number, number[]>();
+	return band === -1 ? SIZE_BANDS.length : band;
+};
+
+const getGroupKey = (input: ScoreInput, measurement: Measurement, rankedBySize: boolean) => {
+	return rankedBySize
+		? `${getSizeBand(input.population)}:${measurement.year}`
+		: String(measurement.year);
+};
+
+const getPeerGroups = (inputs: readonly ScoreInput[]) => {
+	const groups = new Map<MetricKey, Map<string, number[]>>();
+
+	for (const { key, rankedBySize } of METRICS) {
+		const byGroup = new Map<string, number[]>();
 
 		for (const input of inputs) {
 			const measurement = input[key];
@@ -130,20 +190,21 @@ const getPeerGroups = (inputs: readonly ScoreInput[]) => {
 				Number.isFinite(measurement.value) &&
 				!Number.isNaN(measurement.year)
 			) {
-				const peers = byYear.get(measurement.year) ?? [];
+				const groupKey = getGroupKey(input, measurement, rankedBySize);
+				const peers = byGroup.get(groupKey) ?? [];
 
 				peers.push(measurement.value);
-				byYear.set(measurement.year, peers);
+				byGroup.set(groupKey, peers);
 			}
 		}
 
-		for (const peers of byYear.values()) {
+		for (const peers of byGroup.values()) {
 			peers.sort((left, right) => {
 				return left - right;
 			});
 		}
 
-		groups.set(key, byYear);
+		groups.set(key, byGroup);
 	}
 
 	return groups;

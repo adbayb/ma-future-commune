@@ -238,6 +238,20 @@ export const SAMPLE_EDUCATION_STATISTICS: Readonly<Record<string, EducationStati
 };
 
 export const SAMPLE_EMPLOYMENT_STATISTICS: Readonly<Record<string, EmploymentStatistics>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					activePopulation: Math.round(city.population / 2),
+					unemployedPopulation: Math.round(
+						(city.population / 2) * (0.06 + index * 0.012),
+					),
+					year: 2021,
+				} satisfies EmploymentStatistics,
+			];
+		}),
+	),
 	"44109": { activePopulation: 165_000, unemployedPopulation: 20_000, year: 2021 },
 	"56260": { activePopulation: 25_000, unemployedPopulation: 2900, year: 2021 },
 	"74010": { activePopulation: 68_000, unemployedPopulation: 5600, year: 2021 },
@@ -268,6 +282,21 @@ export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices
 };
 
 export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					clayShrinkSwellExposure: "low",
+					hazards: ["Inondation"],
+					naturalDisasterCount: 3 + index,
+					naturalDisasterEvents: undefined,
+					radonPotential: 1,
+					seismicZone: 1,
+				} satisfies NaturalRisks,
+			];
+		}),
+	),
 	"44109": {
 		clayShrinkSwellExposure: "medium",
 		hazards: ["Inondation", "Mouvement de terrain", "Phénomène lié à l'atmosphère"],
@@ -374,6 +403,18 @@ export const SAMPLE_HOUSING_ZONES: Readonly<Record<string, HousingZone>> = {
 };
 
 export const SAMPLE_BROADBAND_COVERAGE: Readonly<Record<string, BroadbandCoverage>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					date: "2026-06-30",
+					fibreEligiblePremises: Math.round(city.population * (0.8 + index * 0.025)),
+					premises: city.population,
+				} satisfies BroadbandCoverage,
+			];
+		}),
+	),
 	"44109": { date: "2026-06-30", fibreEligiblePremises: 225_000, premises: 231_000 },
 	"56260": { date: "2026-06-30", fibreEligiblePremises: 37_000, premises: 38_500 },
 	"74010": { date: "2026-06-30", fibreEligiblePremises: 86_000, premises: 92_000 },
