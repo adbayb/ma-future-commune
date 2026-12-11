@@ -271,14 +271,28 @@ jobs:
                   fi
             - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
             - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+              id: pages-artifact
               with:
-                  # Unique per attempt: re-runs keep earlier artifacts, and deploy-pages rejects duplicate names.
-                  name: github-pages-${{ github.run_attempt }}
                   path: ma-future-commune/dist
+            # actions/deploy-pages gives up and cancels after 10 minutes, but Pages needs longer to sync
+            # about 35,000 pages, so the deployment is created and polled directly.
             - name: Deploy to GitHub Pages
               id: deployment
-              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-              with:
-                  artifact_name: github-pages-${{ github.run_attempt }}
-                  # Pages needs about 5 to 15 minutes to process the full site; the action caps this timeout at 10 minutes (600000).
-                  timeout: 600000
+              env:
+                  ARTIFACT_ID: ${{ steps.pages-artifact.outputs.artifact_id }}
+              run: |
+                  oidc_token=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://github.com/$GITHUB_REPOSITORY_OWNER" | jq -r .value)
+                  deployment=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments" -F artifact_id="$ARTIFACT_ID" -f pages_build_version="$GITHUB_SHA" -f oidc_token="$oidc_token")
+                  id=$(jq -r .id <<< "$deployment")
+                  echo "page_url=$(jq -r .page_url <<< "$deployment")" >> "$GITHUB_OUTPUT"
+                  for _ in $(seq 1 160); do
+                    status=$(gh api "repos/$GITHUB_REPOSITORY/pages/deployments/$id" --jq .status)
+                    echo "Current status: $status"
+                    case "$status" in
+                      succeed*) exit 0 ;;
+                      *fail*|*cancel*|*error*) exit 1 ;;
+                    esac
+                    sleep 30
+                  done
+                  echo "Pages deployment did not finish within 80 minutes." >&2
+                  exit 1
