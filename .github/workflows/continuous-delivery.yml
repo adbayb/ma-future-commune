@@ -274,36 +274,37 @@ jobs:
               id: pages-artifact
               with:
                   path: ma-future-commune/dist
-            # actions/deploy-pages gives up and cancels after 10 minutes, but Pages needs longer to sync
-            # about 35,000 pages, so the deployment is created and polled directly.
+            # actions/deploy-pages gives up after 10 minutes, and Pages itself drops a deployment that takes
+            # longer than about 10 minutes to sync the ~35,000 pages (the status then comes back empty).
+            # Syncing lasts close to that limit, so the deployment is created through the API and retried.
             - name: Deploy to GitHub Pages
               id: deployment
               env:
                   ARTIFACT_ID: ${{ steps.pages-artifact.outputs.artifact_id }}
               run: |
-                  oidc_token=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://github.com/$GITHUB_REPOSITORY_OWNER" | jq -r .value)
-                  deployment=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments" -F artifact_id="$ARTIFACT_ID" -f pages_build_version="$GITHUB_SHA" -f oidc_token="$oidc_token")
-                  echo "Created deployment: $deployment"
-                  id=$(jq -r .id <<< "$deployment")
-                  empty=0
-                  echo "page_url=$(jq -r .page_url <<< "$deployment")" >> "$GITHUB_OUTPUT"
-                  for _ in $(seq 1 160); do
-                    status=$(gh api "repos/$GITHUB_REPOSITORY/pages/deployments/$id" --jq .status)
-                    echo "$(date -u +%T) Current status: ${status:-<empty>}"
-                    if [ -z "$status" ]; then
-                      empty=$((empty + 1))
-                      if [ "$empty" -ge 20 ]; then
-                        echo "Pages reported no status for 10 minutes." >&2
-                        exit 1
-                      fi
-                    else
-                      empty=0
-                    fi
-                    case "$status" in
-                      succeed*) exit 0 ;;
-                      *fail*|*cancel*|*error*) exit 1 ;;
-                    esac
+                  for attempt in 1 2 3 4; do
+                    oidc_token=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://github.com/$GITHUB_REPOSITORY_OWNER" | jq -r .value)
+                    deployment=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments" -F artifact_id="$ARTIFACT_ID" -f pages_build_version="$GITHUB_SHA" -f oidc_token="$oidc_token")
+                    echo "Attempt $attempt, created deployment: $deployment"
+                    id=$(jq -r .id <<< "$deployment")
+                    echo "page_url=$(jq -r .page_url <<< "$deployment")" >> "$GITHUB_OUTPUT"
+                    # Poll until Pages reports a final status or stops reporting one (about 12 minutes).
+                    seen=""
+                    for _ in $(seq 1 24); do
+                      sleep 30
+                      status=$(gh api "repos/$GITHUB_REPOSITORY/pages/deployments/$id" --jq .status)
+                      echo "$(date -u +%T) Current status: ${status:-<empty>}"
+                      # Pages forgets a deployment it dropped: stop waiting as soon as the status vanishes.
+                      if [ -z "$status" ] && [ -n "$seen" ]; then break; fi
+                      seen="$status"
+                      case "$status" in
+                        succeed*) exit 0 ;;
+                        *fail*|*cancel*|*error*) break ;;
+                      esac
+                    done
+                    echo "Attempt $attempt did not complete, retrying." >&2
+                    gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments/$id/cancel" > /dev/null 2>&1 || true
                     sleep 30
                   done
-                  echo "Pages deployment did not finish within 80 minutes." >&2
+                  echo "Pages deployment failed after 4 attempts." >&2
                   exit 1
