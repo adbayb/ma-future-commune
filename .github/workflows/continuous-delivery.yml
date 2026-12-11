@@ -283,11 +283,22 @@ jobs:
               run: |
                   oidc_token=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://github.com/$GITHUB_REPOSITORY_OWNER" | jq -r .value)
                   deployment=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments" -F artifact_id="$ARTIFACT_ID" -f pages_build_version="$GITHUB_SHA" -f oidc_token="$oidc_token")
+                  echo "Created deployment: $deployment"
                   id=$(jq -r .id <<< "$deployment")
+                  empty=0
                   echo "page_url=$(jq -r .page_url <<< "$deployment")" >> "$GITHUB_OUTPUT"
                   for _ in $(seq 1 160); do
                     status=$(gh api "repos/$GITHUB_REPOSITORY/pages/deployments/$id" --jq .status)
-                    echo "Current status: $status"
+                    echo "$(date -u +%T) Current status: ${status:-<empty>}"
+                    if [ -z "$status" ]; then
+                      empty=$((empty + 1))
+                      if [ "$empty" -ge 20 ]; then
+                        echo "Pages reported no status for 10 minutes." >&2
+                        exit 1
+                      fi
+                    else
+                      empty=0
+                    fi
                     case "$status" in
                       succeed*) exit 0 ;;
                       *fail*|*cancel*|*error*) exit 1 ;;
