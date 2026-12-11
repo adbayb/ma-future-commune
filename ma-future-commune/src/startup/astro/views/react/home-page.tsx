@@ -69,7 +69,7 @@ const STEPS = [
 	{
 		label: "Étape 3",
 		title: "Comparez",
-		text: "Lisez le score de la commune et la façon dont il est calculé.",
+		text: "Lisez les scores acheteur, locataire et investisseur de la commune et la façon dont ils sont calculés.",
 	},
 ] as const;
 
@@ -201,7 +201,7 @@ export const HomePage = ({
 						href={toHref(baseUrl, "score/")}
 						icon="arrowRight"
 					>
-						Comprendre le calcul du score
+						Comprendre le calcul des scores
 					</Link>
 				</Stack>
 			</Stack>

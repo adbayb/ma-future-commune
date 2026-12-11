@@ -363,66 +363,111 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 		return offence.label === "Cambriolages de logement";
 	});
 
+	const hasScore = PERSONA_SCORES.some(({ persona }) => {
+		return profile.benchmark.scores[persona].score !== undefined;
+	});
+
 	return (
-		<Grid
-			gap={4}
-			minColumnWidth="14rem"
+		<Stack
+			alignItems="stretch"
+			gap={3}
 		>
-			<KeyFigure
-				label="Score de la commune"
-				hint={getScoreHint(profile)}
-				icon="star"
-
-				value={formatOptional(profile.benchmark.score, (score) => {
-					return `${score} / 100`;
-				})}
+			<Grid
+				gap={4}
+				minColumnWidth="14rem"
 			>
-				<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul du score</Link>
-			</KeyFigure>
-			<KeyFigure
-				label="Cambriolages de logement"
-				hint={getBurglaryHint(profile)}
-				icon="alertTriangle"
-
-				value={formatOptional(burglary?.ratePerThousand, (rate) => {
-					return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
+				{PERSONA_SCORES.map(({ label, focus, icon, persona }) => {
+					return (
+						<KeyFigure
+							key={persona}
+							label={label}
+							hint={getScoreHint(profile, persona, focus)}
+							icon={icon}
+							value={formatOptional(
+								profile.benchmark.scores[persona].score,
+								(score) => {
+									return `${score} / 100`;
+								},
+							)}
+						/>
+					);
 				})}
-			/>
-			<KeyFigure
-				label="Prix médian d'un terrain"
-				hint={
-					profile.landPrices === undefined
-						? undefined
-						: `Terrains à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}`
-				}
-				icon="grid"
+				<KeyFigure
+					label="Cambriolages de logement"
+					hint={getBurglaryHint(profile)}
+					icon="alertTriangle"
 
-				value={formatOptional(profile.landPrices?.medianPricePerSquareMeter, (value) => {
-					return `${formatEuros(value)} / m²`;
-				})}
-			/>
-			<KeyFigure
-				label="Taxe foncière (bâti)"
-				hint={
-					profile.localTaxes === undefined
-						? undefined
-						: `Taux global voté en ${profile.localTaxes.year}${profile.benchmark.taxComparison === undefined ? "" : ` ; médiane des ${formatInteger(profile.benchmark.taxComparison.peerCount)} communes couvertes : ${formatPercent(profile.benchmark.taxComparison.median)}`}. Un taux inférieur réduit la taxe à valeur locative égale.`
-				}
-				icon="calendar"
+					value={formatOptional(burglary?.ratePerThousand, (rate) => {
+						return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
+					})}
+				/>
+				<KeyFigure
+					label="Prix médian d'un terrain"
+					hint={
+						profile.landPrices === undefined
+							? undefined
+							: `Terrains à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}`
+					}
+					icon="grid"
 
-				value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
-			/>
-		</Grid>
+					value={formatOptional(
+						profile.landPrices?.medianPricePerSquareMeter,
+						(value) => {
+							return `${formatEuros(value)} / m²`;
+						},
+					)}
+				/>
+				<KeyFigure
+					label="Taxe foncière (bâti)"
+					hint={
+						profile.localTaxes === undefined
+							? undefined
+							: `Taux global voté en ${profile.localTaxes.year}${profile.benchmark.taxComparison === undefined ? "" : ` ; médiane des ${formatInteger(profile.benchmark.taxComparison.peerCount)} communes couvertes : ${formatPercent(profile.benchmark.taxComparison.median)}`}. Un taux inférieur réduit la taxe à valeur locative égale.`
+					}
+					icon="calendar"
+
+					value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
+				/>
+			</Grid>
+			{hasScore ? (
+				<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul des scores</Link>
+			) : undefined}
+		</Stack>
 	);
 };
 
-const getScoreHint = (profile: CityProfileOutput) => {
-	const { score, scoreCoverage } = profile.benchmark;
-	const base = "Indice comparatif indicatif sur 100 ; plus élevé est favorable.";
+const PERSONA_SCORES = [
+	{
+		label: "Score acheteur",
+		focus: "coût de la propriété (taxe foncière, prix), sécurité, santé, famille et risques",
+		icon: "box",
+		persona: "buyer",
+	},
+	{
+		label: "Score locataire",
+		focus: "emploi, prix, sécurité, transports, commerces et logement social",
+		icon: "heart",
+		persona: "tenant",
+	},
+	{
+		label: "Score investisseur",
+		focus: "demande (tension, population, vacance), solvabilité des habitants et prix d'entrée",
+		icon: "sparkle",
+		persona: "investor",
+	},
+] as const;
 
-	return score === undefined || scoreCoverage === undefined || scoreCoverage >= 100
+const getScoreHint = (
+	profile: CityProfileOutput,
+	persona: (typeof PERSONA_SCORES)[number]["persona"],
+	focus: string,
+) => {
+	const { coverage, score } = profile.benchmark.scores[persona];
+	const base = `Indice comparatif indicatif sur 100 (${focus}) ; plus élevé est favorable.`;
+
+	return score === undefined || coverage === undefined || coverage >= 100
 		? base
-		: `${base} Calculé sur les indicateurs disponibles (${scoreCoverage} % de la pondération).`;
+		: `${base} Calculé sur les indicateurs disponibles (${coverage} % de la pondération).`;
 };
 
 const getBurglaryHint = (profile: CityProfileOutput) => {

@@ -12,13 +12,47 @@ const city = (index: number): ScoreInput => {
 		doctors: { value: index, year: 2025 },
 		fibre: { value: 100 - index, year: 2025 },
 		hazards: { value: index, year: 0 },
+		income: { value: 100 - index, year: 2021 },
 		pharmacies: { value: index, year: 2025 },
 		population: 1000,
+		populationTrend: { value: 100 - index, year: 0 },
+		poverty: { value: index, year: 2021 },
+		price: { value: index, year: 2025 },
 		schools: { value: index, year: 0 },
+		socialHousing: { value: index, year: 2021 },
 		stations: { value: index, year: 2025 },
 		supermarkets: { value: index, year: 2025 },
 		tax: { value: index, year: 2025 },
+		tension: { value: 9 - index, year: 0 },
 		unemployment: { value: index, year: 2021 },
+		vacancy: { value: index, year: 2021 },
+	};
+};
+
+const empty = (code: string, population = 1000): ScoreInput => {
+	return {
+		burglary: undefined,
+		childcare: undefined,
+		code,
+		dentists: undefined,
+		disasters: undefined,
+		doctors: undefined,
+		fibre: undefined,
+		hazards: undefined,
+		income: undefined,
+		pharmacies: undefined,
+		population,
+		populationTrend: undefined,
+		poverty: undefined,
+		price: undefined,
+		schools: undefined,
+		socialHousing: undefined,
+		stations: undefined,
+		supermarkets: undefined,
+		tax: undefined,
+		tension: undefined,
+		unemployment: undefined,
+		vacancy: undefined,
 	};
 };
 
@@ -29,55 +63,69 @@ const cities = (count = 10) => {
 };
 
 describe(benchmarkCities, () => {
-	test("should weight costs and risks above facilities", () => {
+	test("should score each persona from its own weighting", () => {
 		const results = benchmarkCities(cities());
 
 		expect(results.get("0")).toStrictEqual({
 			burglaryComparison: { median: 4.5, peerCount: 10 },
-			score: 99,
-			scoreCoverage: 100,
+			scores: {
+				buyer: { coverage: 100, score: 99 },
+				investor: { coverage: 100, score: 99 },
+				tenant: { coverage: 100, score: 99 },
+			},
 			taxComparison: { median: 4.5, peerCount: 10 },
 		});
 
 		// City 9 is the mirror image of city 0: the worst of ten communes still keeps a visible score.
-		expect(results.get("9")?.score).toBe(52);
+		expect(results.get("9")?.scores.buyer.score).toBe(52);
+	});
+
+	test("should weigh a persona only by the indicators it cares about", () => {
+		// Only the tax differs: it matters to the buyer and the investor but not to the tenant.
+		const results = benchmarkCities(
+			cities().map((input) => {
+				return Object.assign(city(0), {
+					code: input.code,
+					tax: input.tax,
+				});
+			}),
+		);
+
+		expect(results.get("0")?.scores.buyer.score).toBeGreaterThan(
+			Number(results.get("9")?.scores.buyer.score),
+		);
+
+		expect(results.get("0")?.scores.tenant.score).toBe(results.get("9")?.scores.tenant.score);
 	});
 
 	test("should rescale the weights when an indicator is missing", () => {
 		const results = benchmarkCities([...cities(), { ...city(10), burglary: undefined }]);
 
-		expect(results.get("10")).toMatchObject({ scoreCoverage: 80 });
+		expect(results.get("10")?.scores.buyer.coverage).toBe(85);
 		expect(results.get("10")?.burglaryComparison).toBeUndefined();
-		expect(results.get("10")?.score).toBeDefined();
+		expect(results.get("10")?.scores.buyer.score).toBeDefined();
 	});
 
 	test("should not produce a score when too little weight is available", () => {
 		const results = benchmarkCities([
 			...cities(),
 			{
-				...city(10),
-				burglary: undefined,
-				childcare: undefined,
-				dentists: undefined,
-				doctors: undefined,
-				pharmacies: undefined,
-				schools: undefined,
-				stations: undefined,
-				supermarkets: undefined,
-				tax: undefined,
+				...empty("10"),
+				disasters: { value: 1, year: 0 },
+				fibre: { value: 90, year: 2025 },
+				hazards: { value: 1, year: 0 },
+				price: { value: 5, year: 2025 },
 			},
 			{
-				...city(11),
-				burglary: { value: 1, year: 2024 },
-				tax: { value: 1, year: 2024 },
-				unemployment: undefined,
+				...empty("11"),
+				burglary: { value: 1, year: 2025 },
+				tax: { value: 1, year: 2025 },
 			},
 		]);
 
-		expect(results.get("10")?.score).toBeUndefined();
-		expect(results.get("10")?.scoreCoverage).toBe(23);
-		expect(results.get("11")?.scoreCoverage).toBe(50);
-		expect(results.get("11")?.score).toBeUndefined();
+		expect(results.get("10")?.scores.buyer).toStrictEqual({ coverage: 35, score: undefined });
+		expect(results.get("11")?.scores.buyer).toStrictEqual({ coverage: 40, score: undefined });
+		expect(results.get("11")?.scores.tenant).toStrictEqual({ coverage: 15, score: undefined });
 	});
 
 	test("should rank facilities among communes of the same size", () => {
@@ -86,25 +134,12 @@ describe(benchmarkCities, () => {
 		});
 
 		const town: ScoreInput = {
-			burglary: undefined,
-			childcare: undefined,
-			code: "town",
-			dentists: undefined,
-			disasters: undefined,
+			...empty("town", 20_000),
 			doctors: { value: 1000, year: 2025 },
-			fibre: undefined,
-			hazards: undefined,
-			pharmacies: undefined,
-			population: 20_000,
-			schools: undefined,
-			stations: undefined,
-			supermarkets: undefined,
-			tax: undefined,
-			unemployment: undefined,
 		};
 
-		const withoutTown = benchmarkCities(villages).get("0")?.score;
-		const withTown = benchmarkCities([...villages, town]).get("0")?.score;
+		const withoutTown = benchmarkCities(villages).get("0")?.scores.buyer.score;
+		const withTown = benchmarkCities([...villages, town]).get("0")?.scores.buyer.score;
 
 		expect(withTown).toBe(withoutTown);
 	});

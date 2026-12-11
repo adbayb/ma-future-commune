@@ -50,11 +50,11 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		expect(profile.benchmark.score).toBeTypeOf("number");
+		expect(profile.benchmark.scores.buyer.coverage).toBeTypeOf("number");
 		expect(profile.benchmark.burglaryComparison?.peerCount).toBe(10);
 		expect(profile.benchmark.taxComparison?.peerCount).toBe(10);
-		expect(html).toContain("Score de la commune");
-		expect(html).toContain("Comprendre le calcul du score");
+		// The demo communes lack enough peers to publish a persona score: the figures stay hidden.
+		expect(html).not.toContain("Score acheteur");
 		expect(html).toContain("Projets de stations");
 		expect(html).toContain("Phénomène reconnu");
 		expect(html).not.toContain("Voir les événements reconnus");
@@ -118,7 +118,7 @@ describe(CityPage, () => {
 		}
 	});
 
-	test("should keep four priority figures in the overview and retain population details", async () => {
+	test("should keep the persona scores and three priority figures in the overview and retain population details", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
 		const { getCityProfiles } = await import("../../index");
@@ -130,7 +130,15 @@ describe(CityPage, () => {
 				isDemoData
 				profile={{
 					...profile,
-					benchmark: { ...profile.benchmark, score: 70 },
+					benchmark: {
+						...profile.benchmark,
+						scores: {
+							...profile.benchmark.scores,
+							buyer: { coverage: 100, score: 70 },
+							investor: { coverage: 100, score: 64 },
+							tenant: { coverage: 100, score: 82 },
+						},
+					},
 					housing: undefined,
 					populationTrend: undefined,
 				}}
@@ -144,15 +152,10 @@ describe(CityPage, () => {
 			html.indexOf('id="revenus"'),
 		);
 
-		expect(overview).toContain("Score de la commune");
-
-		expect(
-			overview.slice(
-				overview.indexOf("Score de la commune"),
-				overview.indexOf("Cambriolages de logement"),
-			),
-		).toContain('href="/score/"');
-
+		expect(overview).toContain("Score acheteur");
+		expect(overview).toContain("Score locataire");
+		expect(overview).toContain("Score investisseur");
+		expect(overview).toContain('href="/score/"');
 		expect(overview).toContain("Cambriolages de logement");
 		expect(overview).toContain("Prix médian d&#x27;un terrain");
 		expect(overview).toContain("Taxe foncière (bâti)");
@@ -165,7 +168,7 @@ describe(CityPage, () => {
 		expect(population).toContain("Superficie");
 	});
 
-	test("should hide the score link when the score is unavailable", async () => {
+	test("should hide the score link when no score is available", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
 		const { getCityProfiles } = await import("../../index");
@@ -175,11 +178,21 @@ describe(CityPage, () => {
 			<CityPage
 				baseUrl="/"
 				isDemoData
-				profile={{ ...profile, benchmark: { ...profile.benchmark, score: undefined } }}
+				profile={{
+					...profile,
+					benchmark: {
+						...profile.benchmark,
+						scores: {
+							buyer: { coverage: undefined, score: undefined },
+							investor: { coverage: undefined, score: undefined },
+							tenant: { coverage: undefined, score: undefined },
+						},
+					},
+				}}
 			/>,
 		);
 
-		expect(html).not.toContain("Comprendre le calcul du score");
+		expect(html).not.toContain("Comprendre le calcul des scores");
 		expect(html).toContain("Consulter les avis sur Ville Idéale");
 	});
 

@@ -79,6 +79,8 @@ type LocalTaxesOutput = NonNullable<CityProfileOutput["localTaxes"]>;
 
 type NaturalRisksOutput = NonNullable<CityProfileOutput["naturalRisks"]>;
 
+type RealEstateOutput = NonNullable<CityProfileOutput["realEstate"]>;
+
 export class GetCityProfiles implements GetCityProfilesPort {
 	private readonly dependencies: GetCityProfilesDependencies;
 
@@ -178,8 +180,11 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			return Object.assign(profile, {
 				benchmark: benchmarks.get(profile.code) ?? {
 					burglaryComparison: undefined,
-					score: undefined,
-					scoreCoverage: undefined,
+					scores: {
+						buyer: { coverage: undefined, score: undefined },
+						investor: { coverage: undefined, score: undefined },
+						tenant: { coverage: undefined, score: undefined },
+					},
 					taxComparison: undefined,
 				},
 			});
@@ -200,6 +205,36 @@ const toUnemploymentMeasurement = (employment: EmploymentOutput | undefined) => 
 	return employment === undefined
 		? undefined
 		: { value: employment.unemploymentRate, year: employment.year };
+};
+
+const HOUSING_ZONE_TENSION = { A: 3, Abis: 4, B1: 2, B2: 1, C: 0 } as const;
+
+/**
+ * @param prices - Real estate prices of the commune.
+ * @returns The median price per square meter of its markets, weighted by their number of sales.
+ */
+const toPriceMeasurement = (prices: RealEstateOutput | undefined) => {
+	const markets = [prices?.apartments, prices?.houses].filter((market) => {
+		return market !== undefined;
+	});
+
+	if (prices === undefined || markets.length === 0) {
+		return undefined;
+	}
+
+	const weights = markets.map(({ salesCount }) => {
+		return Math.max(salesCount ?? 1, 1);
+	});
+
+	const totalWeight = weights.reduce((total, weight) => {
+		return total + weight;
+	}, 0);
+
+	const value = markets.reduce((total, { medianPricePerSquareMeter }, index) => {
+		return total + (medianPricePerSquareMeter * (weights[index] ?? 1)) / totalWeight;
+	}, 0);
+
+	return { value, year: prices.year };
 };
 
 const CLAY_EXPOSURE_LEVEL = { high: 3, low: 1, medium: 2, none: 0 } as const;
@@ -266,12 +301,37 @@ const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput
 				: { value: profile.naturalRisks.naturalDisasterCount, year: 0 },
 		fibre: toFibreMeasurement(profile.broadband),
 		hazards: toHazardMeasurement(profile.naturalRisks),
+		income:
+			profile.income?.medianLivingStandard === undefined
+				? undefined
+				: { value: profile.income.medianLivingStandard, year: profile.income.year },
 		population: profile.population,
+		populationTrend:
+			profile.populationTrend === undefined
+				? undefined
+				: { value: profile.populationTrend.annualChangeRate, year: 0 },
+		poverty:
+			profile.income?.povertyRate === undefined
+				? undefined
+				: { value: profile.income.povertyRate, year: profile.income.year },
+		price: toPriceMeasurement(profile.realEstate),
+		socialHousing:
+			profile.housing?.socialRentalShare === undefined
+				? undefined
+				: { value: profile.housing.socialRentalShare, year: profile.housing.year },
 		tax:
 			profile.localTaxes?.developedLandRate === undefined
 				? undefined
 				: { value: profile.localTaxes.developedLandRate, year: profile.localTaxes.year },
+		tension:
+			profile.housingZone === undefined
+				? undefined
+				: { value: HOUSING_ZONE_TENSION[profile.housingZone], year: 0 },
 		unemployment: toUnemploymentMeasurement(profile.employment),
+		vacancy:
+			profile.housing?.vacancyShare === undefined
+				? undefined
+				: { value: profile.housing.vacancyShare, year: profile.housing.year },
 	};
 };
 

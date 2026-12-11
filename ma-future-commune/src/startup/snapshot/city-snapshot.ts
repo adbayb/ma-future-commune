@@ -17,11 +17,15 @@ const optionalNumber = optional(number);
 const optionalText = optional(text);
 const territory = z.object({ name: text, code: text });
 const comparison = z.object({ median: number, peerCount: number });
+const personaScore = z.object({ coverage: optionalNumber, score: optionalNumber });
+const noScore = { coverage: undefined, score: undefined };
 
 const benchmark = z.object({
 	burglaryComparison: optional(comparison),
-	score: optionalNumber,
-	scoreCoverage: optionalNumber,
+	// Snapshots published before the persona scores carry none: they render without scores until refreshed.
+	scores: z
+		.object({ buyer: personaScore, investor: personaScore, tenant: personaScore })
+		.default({ buyer: noScore, investor: noScore, tenant: noScore }),
 	taxComparison: optional(comparison),
 });
 
