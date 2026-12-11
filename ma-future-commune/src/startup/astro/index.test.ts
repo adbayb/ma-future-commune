@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createFakeAdapters } from "../create-adapters";
-import { createCitySnapshot, serializeCitySnapshot } from "../snapshot";
+import { serializeCitySnapshot } from "../snapshot/city-snapshot";
+import { createCitySnapshot } from "../snapshot/snapshot-ingestion";
 
 describe("astro startup", () => {
 	afterEach(() => {
@@ -21,7 +22,7 @@ describe("astro startup", () => {
 
 			vi.stubGlobal("fetch", fetch);
 
-			const { isDemoData, listCities } = await import("./astro");
+			const { isDemoData, listCities } = await import("./index");
 			const cities = await listCities();
 
 			expect(isDemoData).toBe(true);
@@ -38,7 +39,7 @@ describe("astro startup", () => {
 
 	test("should reject an invalid data source", async () => {
 		vi.stubEnv("DATA_SOURCE", "reel");
-		await expect(import("./astro")).rejects.toThrow("DATA_SOURCE must be 'fake' or 'snapshot'");
+		await expect(import("./index")).rejects.toThrow("DATA_SOURCE must be 'fake' or 'snapshot'");
 	});
 
 	test("should use a validated snapshot without accessing public APIs", async () => {
@@ -59,7 +60,7 @@ describe("astro startup", () => {
 
 			vi.stubGlobal("fetch", fetch);
 
-			const startup = await import("./astro");
+			const startup = await import("./index");
 
 			expect(startup.isDemoData).toBe(false);
 			expect(startup.snapshotExportedAt).toBe(snapshot.exportedAt);

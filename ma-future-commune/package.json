@@ -15,7 +15,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "pnpm prepare:public && astro build",
-		"ingest": "tsx src/startup/snapshot/ingest.ts",
+		"ingest": "tsx src/startup/snapshot/index.ts",
 		"prepare:public": "mkdir -p public && cp -R ./node_modules/@adbayb/design-system/public/. ./public/",
 		"start": "astro preview",
 		"test": "vitest --run --passWithNoTests --typecheck --reporter=verbose",

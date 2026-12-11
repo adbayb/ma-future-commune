@@ -135,7 +135,7 @@ src/
 └── startup/
     ├── create-adapters.ts  # Composition : adaptateurs réels ou de démonstration
     ├── astro/              # Routes (pages/), vues React et Astro (views/)
-    └── snapshot/           # Format d'instantané et commande d'ingestion (ingest.ts)
+    └── snapshot/           # Format d'instantané et commande d'ingestion (index.ts)
 ```
 
 Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
