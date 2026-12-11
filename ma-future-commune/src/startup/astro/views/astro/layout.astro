@@ -1,6 +1,12 @@
 ---
-import { getCriticalStyleSheets, resetStyles } from "@adbayb/design-system";
+import { getCriticalStyleSheets, getStyleSheets, resetStyles } from "@adbayb/design-system";
 import { BUILD_VERSION } from "../../build-version";
+import { shareIcons } from "../../shared-icon-sprite";
+import {
+	prefixFontUrls,
+	registerStyleSheets,
+	SHARED_STYLE_SHEET_FILE,
+} from "../../shared-style-sheet";
 
 type Props = {
 	title: string;
@@ -11,13 +17,21 @@ resetStyles();
 
 const { title, description } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/u, "/");
-const html = await Astro.slots.render("default");
-// The design system fonts are referenced relative to the site root: prefix them with the base path.
-const FONT_URL_PATTERN = /url\((["']?)((?:InterTight|Geist)[^"')]+)\1\)/gu;
+const renderedHtml = await Astro.slots.render("default");
+// The dev server has no build step to write the shared icon sprite.
+const html = import.meta.env.DEV ? renderedHtml : shareIcons(renderedHtml, baseUrl);
 
-const styleSheets = getCriticalStyleSheets(html).map((styleSheet) => {
-	return Object.assign(styleSheet, { content: styleSheet.content.replaceAll(FONT_URL_PATTERN, `url("${baseUrl}$2")`) });
-});
+registerStyleSheets(getStyleSheets);
+
+/*
+ * The build links to one shared style sheet written once all pages are rendered; the dev server inlines
+ * the styles of the page instead.
+ */
+const inlineStyleSheets = import.meta.env.DEV
+	? getCriticalStyleSheets(html).map((styleSheet) => {
+			return Object.assign(styleSheet, { content: prefixFontUrls(styleSheet.content, baseUrl) });
+		})
+	: [];
 ---
 
 <!doctype html>
@@ -45,7 +59,12 @@ const styleSheets = getCriticalStyleSheets(html).map((styleSheet) => {
 			crossorigin
 		/>
 		{
-			styleSheets.map((styleSheet) => (
+			import.meta.env.DEV ? null : (
+				<link rel="stylesheet" href={`${baseUrl}${SHARED_STYLE_SHEET_FILE}?v=${BUILD_VERSION}`} />
+			)
+		}
+		{
+			inlineStyleSheets.map((styleSheet) => (
 				<style
 					{...styleSheet.attributes}
 					set:html={styleSheet.content}
