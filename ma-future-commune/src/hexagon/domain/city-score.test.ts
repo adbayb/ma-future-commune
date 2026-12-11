@@ -34,13 +34,13 @@ describe(benchmarkCities, () => {
 
 		expect(results.get("0")).toStrictEqual({
 			burglaryComparison: { median: 4.5, peerCount: 10 },
-			score: 98,
+			score: 99,
 			scoreCoverage: 100,
 			taxComparison: { median: 4.5, peerCount: 10 },
 		});
 
 		// City 9 is the mirror image of city 0: the worst of ten communes still keeps a visible score.
-		expect(results.get("9")?.score).toBe(35);
+		expect(results.get("9")?.score).toBe(52);
 	});
 
 	test("should rescale the weights when an indicator is missing", () => {

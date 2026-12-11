@@ -56,10 +56,10 @@ const SIZE_BANDS = [500, 2000, 10_000, 50_000] as const;
 /**
  * Averaging many ranks squeezes composites toward the middle, so the published score is the
  * standing of the composite among all scored communes (0 to 1), raised to a power below 1. The
- * order is kept, the best commune scores 100, and a typical commune lands around 75 (the average is
- * about 74) instead of 50, so a good score is common rather than rare.
+ * order is kept, the best commune scores 100, and a typical commune lands around 86 (the average is
+ * about 82) instead of 50, so a score under 50 is rare (about 4% of communes).
  */
-const SCORE_CURVE = 0.35;
+const SCORE_CURVE = 0.22;
 
 /**
  * Weights follow seven dimensions of everyday life rather than a per-indicator guess: the three
