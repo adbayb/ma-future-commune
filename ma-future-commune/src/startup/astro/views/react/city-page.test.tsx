@@ -53,8 +53,10 @@ describe(CityPage, () => {
 		expect(profile.benchmark.scores.buyer.coverage).toBeTypeOf("number");
 		expect(profile.benchmark.burglaryComparison?.peerCount).toBe(10);
 		expect(profile.benchmark.taxComparison?.peerCount).toBe(10);
-		// The demo communes lack enough peers to publish a persona score: the figures stay hidden.
-		expect(html).not.toContain("Score acheteur");
+		// The demo communes are numerous enough to publish a score for each persona.
+		expect(html).toContain("Score acheteur");
+		expect(html).toContain("Score locataire");
+		expect(html).toContain("Score investisseur");
 		expect(html).toContain("Projets de stations");
 		expect(html).toContain("Phénomène reconnu");
 		expect(html).not.toContain("Voir les événements reconnus");
@@ -152,6 +154,10 @@ describe(CityPage, () => {
 			html.indexOf('id="revenus"'),
 		);
 
+		// 70, 64 and 82 fall in the "average", "weak" and "favorable" bands.
+		expect(overview).toContain("Moyen");
+		expect(overview).toContain("Peu favorable");
+		expect(overview).toContain("Favorable");
 		expect(overview).toContain("Score acheteur");
 		expect(overview).toContain("Score locataire");
 		expect(overview).toContain("Score investisseur");

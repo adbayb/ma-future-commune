@@ -14,7 +14,13 @@ import {
 import type { BadgeProps } from "@adbayb/design-system";
 import type { GetCityProfilesPort } from "../../../../hexagon";
 import { Building, PopulationAndHousing, Safety, Services } from "./building-sections";
-import { DataSection, KeyFigure, UNAVAILABLE_LABEL, LabeledBlock } from "./data-display";
+import {
+	DataSection,
+	KeyFigure,
+	LabeledBlock,
+	ScoreFigure,
+	UNAVAILABLE_LABEL,
+} from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import {
 	formatEuros,
@@ -403,17 +409,12 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 			>
 				{PERSONA_SCORES.map(({ label, focus, icon, persona }) => {
 					return (
-						<KeyFigure
+						<ScoreFigure
 							key={persona}
 							label={label}
 							hint={getScoreHint(profile, persona, focus)}
 							icon={icon}
-							value={formatOptional(
-								profile.benchmark.scores[persona].score,
-								(score) => {
-									return `${score} / 100`;
-								},
-							)}
+							score={profile.benchmark.scores[persona].score}
 						/>
 					);
 				})}

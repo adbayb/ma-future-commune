@@ -201,6 +201,18 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 };
 
 export const SAMPLE_INCOME_STATISTICS: Readonly<Record<string, IncomeStatistics>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					medianLivingStandard: 21_500 + index * 1300,
+					povertyRate: 15 - index * 0.9,
+					year: 2021,
+				} satisfies IncomeStatistics,
+			];
+		}),
+	),
 	"44109": { medianLivingStandard: 23_500, povertyRate: 17, year: 2021 },
 	"56260": { medianLivingStandard: 22_900, povertyRate: 13.5, year: 2021 },
 	"74010": { medianLivingStandard: 28_700, povertyRate: 10.2, year: 2021 },
@@ -260,6 +272,24 @@ export const SAMPLE_EMPLOYMENT_STATISTICS: Readonly<Record<string, EmploymentSta
 };
 
 export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					apartments: {
+						medianPricePerSquareMeter: 3000 + index * 450,
+						salesCount: 300 + index * 40,
+					},
+					houses: {
+						medianPricePerSquareMeter: 3500 + index * 500,
+						salesCount: 100 + index * 10,
+					},
+					year: 2023,
+				} satisfies RealEstatePrices,
+			];
+		}),
+	),
 	"44109": {
 		apartments: { medianPricePerSquareMeter: 3600, salesCount: 4800 },
 		houses: { medianPricePerSquareMeter: 4100, salesCount: 900 },
@@ -283,6 +313,26 @@ export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices
 };
 
 export const SAMPLE_RENTS: Readonly<Record<string, Rents>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					apartments: {
+						isEstimated: false,
+						listingCount: 400 + index * 50,
+						rentPerSquareMeter: 12 + index * 1.1,
+					},
+					houses: {
+						isEstimated: false,
+						listingCount: 80,
+						rentPerSquareMeter: 10.5 + index * 0.9,
+					},
+					year: 2025,
+				} satisfies Rents,
+			];
+		}),
+	),
 	"44109": {
 		apartments: { isEstimated: false, listingCount: 65_568, rentPerSquareMeter: 14.5 },
 		houses: { isEstimated: false, listingCount: 1200, rentPerSquareMeter: 12.1 },
@@ -420,6 +470,21 @@ export const SAMPLE_PLANNING_DOCUMENTS: Readonly<Record<string, PlanningDocument
 };
 
 export const SAMPLE_HOUSING_ZONES: Readonly<Record<string, HousingZone>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			const zones = [
+				"A",
+				"B1",
+				"B2",
+				"C",
+				"B1",
+				"A",
+				"B2",
+			] as const satisfies readonly HousingZone[];
+
+			return [city.code, zones[index % zones.length] ?? "B1"];
+		}),
+	),
 	"44109": "A",
 	"56260": "B1",
 	"74010": "A",
@@ -524,6 +589,20 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 };
 
 export const SAMPLE_POPULATION_HISTORY: Readonly<Record<string, PopulationHistory>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			return [
+				city.code,
+				{
+					populationByYear: new Map([
+						[2012, Math.round(city.population / (1 + 0.06 - index * 0.015))],
+						[2017, Math.round(city.population / (1 + 0.03 - index * 0.007))],
+						[2022, city.population],
+					]),
+				} satisfies PopulationHistory,
+			];
+		}),
+	),
 	"44109": {
 		populationByYear: new Map([
 			[2012, 291_604],
@@ -601,6 +680,26 @@ export const SAMPLE_CRIME_STATISTICS: Readonly<Record<string, CrimeStatistics>> 
 };
 
 export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city, index) => {
+			const dwellings = Math.round(city.population * 0.55);
+			const mainResidences = Math.round(dwellings * 0.9);
+
+			return [
+				city.code,
+				{
+					dwellings,
+					houses: Math.round(dwellings * 0.2),
+					mainResidences,
+					ownerOccupied: Math.round(mainResidences * 0.5),
+					secondaryResidences: Math.round(dwellings * 0.03),
+					socialRented: Math.round(mainResidences * (0.08 + index * 0.012)),
+					vacantDwellings: Math.round(dwellings * (0.05 + index * 0.004)),
+					year: 2022,
+				} satisfies HousingStock,
+			];
+		}),
+	),
 	"44109": {
 		dwellings: 190_000,
 		houses: 38_000,

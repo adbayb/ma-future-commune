@@ -1,6 +1,7 @@
-import { Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
+import { Badge, Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import type { ReactNode } from "react";
+import { SCORE_BANDS } from "./score-bands";
 
 export const UNAVAILABLE_LABEL = "Donnée indisponible";
 
@@ -26,6 +27,86 @@ export const KeyFigure = ({ children, label, hint, icon, value }: KeyFigureProps
 			{hint !== undefined && <Typography variant="caption">{hint}</Typography>}
 			{children}
 		</Card>
+	);
+};
+
+type ScoreFigureProps = {
+	label: string;
+	hint: string;
+	icon: IconName;
+	score: number | undefined;
+};
+
+/*
+ * A key figure whose band badge stays at the bottom edge, so that it lines up across a row of
+ * cards, while the value and its description stay under the label. `Card` pins either its whole
+ * content or nothing, hence this composition of the same design tokens.
+ */
+export const ScoreFigure = ({ label, hint, icon, score }: ScoreFigureProps) => {
+	const band =
+		score === undefined
+			? undefined
+			: SCORE_BANDS.find(({ minimum }) => {
+					return score >= minimum;
+				});
+
+	if (score === undefined) {
+		return;
+	}
+
+	return (
+		<Box
+			backdropFilter="frosted"
+			backgroundColor="backgroundSurface"
+			borderColor="borderPrimary"
+			borderRadius="2xl"
+			borderStyle="solid"
+			borderWidth={1}
+			boxShadow="raised"
+			display="flex"
+			flexDirection="column"
+			gap={3}
+			minHeight="100%"
+			paddingHorizontal={4}
+			paddingVertical={3.5}
+			width="100%"
+		>
+			<Box
+				alignItems="center"
+				display="flex"
+				gap={2}
+			>
+				<Box
+					color="foregroundAccent"
+					display="inline-flex"
+					lineHeight="none"
+				>
+					<Icon
+						name={icon}
+						size={16}
+					/>
+				</Box>
+				<Box
+					as="p"
+					color="foregroundSecondary"
+					fontSize="xs"
+					fontWeight="medium"
+					letterSpacing="0.3em"
+					lineHeight="tight"
+					textTransform="uppercase"
+				>
+					{label}
+				</Box>
+			</Box>
+			<Typography variant="subTitle">{`${score} / 100`}</Typography>
+			<Typography variant="caption">{hint}</Typography>
+			<Box flexGrow={1} />
+			{band !== undefined && (
+				<Stack orientation="horizontal">
+					<Badge variant={band.variant}>{band.label}</Badge>
+				</Stack>
+			)}
+		</Box>
 	);
 };
 

@@ -1,7 +1,8 @@
 ---
-import { Link, PageHeader, Stack, Typography } from "@adbayb/design-system";
+import { PageHeader, Stack } from "@adbayb/design-system";
 import Layout from "../layout.astro";
 import { PageLayout as SiteLayout } from "../../react/page-layout";
+import { ScoreMethod } from "../../react/score-method";
 
 type Props = {
 	isDemoData: boolean;
@@ -9,6 +10,7 @@ type Props = {
 };
 
 const { isDemoData, snapshotExportedAt } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/u, "/");
 ---
 
 <Layout title="Calcul des scores | Ma future commune" description="Méthode et limites des scores acheteur, locataire et investisseur des communes.">
@@ -18,83 +20,7 @@ const { isDemoData, snapshotExportedAt } = Astro.props;
 				title="Comment sont calculés les scores ?"
 				description="Chaque commune reçoit trois indices relatifs sur 100, un par profil : acheteur, locataire et investisseur. Ils sont calculés à la génération du site et ne comparent que les communes couvertes. Ce ne sont ni une moyenne nationale ni une évaluation officielle."
 			/>
-			<Typography variant="body">
-				Chaque indicateur est classé parmi les communes disposant de la même année de données.
-				Le rang, de 0 à 100, est ensuite pondéré selon le profil, car un acheteur, un locataire
-				et un investisseur n’attendent pas la même chose d’une commune. Les ex aequo reçoivent
-				leur rang moyen. Chaque score final est la position de la commune parmi toutes les
-				communes notées pour ce profil, légèrement relevée : une commune médiane obtient
-				environ 86 sur 100, la moyenne est proche de 82 et la meilleure atteint 100. Un score
-				inférieur à 50 est rare.
-			</Typography>
-			<Typography variant="body">
-				<strong>Acheteur.</strong> Le coût de la propriété pèse le plus : taxe foncière bâtie
-				25 % et prix médian au mètre carré 20 %. Viennent ensuite la sécurité (cambriolages de
-				logement 15 %), la santé (médecins généralistes 6 %, pharmacies 5 %, dentistes 4 %), la
-				famille et l’éducation (crèches 5 %, établissements scolaires 5 %), les risques
-				environnementaux (aléas physiques 6 %, arrêtés de catastrophe naturelle 4 %) et la
-				fibre (5 %).
-			</Typography>
-			<Typography variant="body">
-				<strong>Locataire.</strong> Le locataire ne paie pas la taxe foncière : le loyer
-				d’annonce au mètre carré pèse le plus (20 %), avec le taux de chômage (20 %), les
-				cambriolages de logement (15 %), les gares (8 %) et les supermarchés (7 %), la part
-				de logements sociaux (10 %), la santé (médecins 4 %, pharmacies 3 %, dentistes 3 %),
-				la famille (crèches 2 %, établissements scolaires 3 %) et la fibre (5 %).
-			</Typography>
-			<Typography variant="body">
-				<strong>Investisseur.</strong> Le rendement locatif brut pèse le plus (25 %) : le loyer
-				annuel d’annonce rapporté au prix d’achat médian, avant vacance, charges et impôts.
-				Viennent ensuite la demande et la solvabilité des locataires : tension du marché du
-				logement (zonage A bis à C, 15 %), évolution de la population sur dix ans (15 %),
-				logements vacants (10 %), niveau de vie médian (6 %), taux de pauvreté (5 %) et
-				chômage (4 %), puis le prix d’entrée au mètre carré (5 %), la taxe foncière (10 %) et
-				les risques environnementaux (5 %).
-			</Typography>
-			<Typography variant="body">
-				Les loyers viennent de la Carte des loyers (annonces Leboncoin et SeLoger, modèle
-				statistique par commune). Ce sont des loyers d’annonce, souvent supérieurs aux loyers
-				signés ; pour les communes peu couvertes, le loyer est estimé à partir des communes
-				voisines.
-			</Typography>
-			<Typography variant="body">
-				Un taux fiscal, un prix, un loyer, un taux de cambriolage, de chômage, de pauvreté ou de
-				vacance plus faible améliore le score, comme une exposition plus faible aux aléas ; un
-				rendement plus élevé, une
-				meilleure couverture en fibre, davantage d’équipements par habitant, une population
-				en hausse et un niveau de vie plus élevé l’améliorent aussi.
-			</Typography>
-			<Typography variant="body">
-				Pour rester équitable entre villages et grandes villes, les équipements, rapportés à
-				10 000 habitants, ne sont comparés qu’aux communes de taille similaire (moins de 500,
-				500 à 2 000, 2 000 à 10 000, 10 000 à 50 000 et plus de 50 000 habitants). Les autres
-				indicateurs sont comparés à l’ensemble des communes couvertes. Paris, Lyon et
-				Marseille regroupent leurs arrondissements.
-			</Typography>
-			<Typography variant="body">
-				Quand un indicateur manque (par exemple les cambriolages, non publiés pour les
-				petites communes) ou compte moins de dix communes comparables, il est écarté et les
-				autres pondérations sont ramenées à 100. Un score n’est affiché que si les indicateurs
-				disponibles représentent au moins 60 % de la pondération de son profil ; la fiche de la
-				commune indique alors la part utilisée. Les scores ne mesurent pas l’efficacité réelle
-				des dépenses publiques : le taux fiscal est un indicateur imparfait du coût et dépend
-				de la valeur locative du bien.
-			</Typography>
-			<Typography variant="body">
-				Les établissements scolaires sont comparés à partir de l’annuaire consulté lors de la
-				génération, sans année de référence affichée. Les autres indicateurs sont comparés
-				entre observations de même année.
-			</Typography>
-			<Typography variant="body">
-				Les nombres d’équipements ne mesurent ni leur accessibilité, ni leur capacité, ni leur
-				qualité ; les communes voisines ne sont pas prises en compte. Les infractions
-				enregistrées dépendent aussi des signalements. Les scores ne prédisent pas le risque
-				d’une parcelle, ne garantissent aucun rendement et ne remplacent pas une visite ou
-				une étude locale.
-			</Typography>
-			<Link href={`${import.meta.env.BASE_URL.replace(/\/?$/u, "/")}villes/`}>
-				Parcourir les communes
-			</Link>
+			<ScoreMethod baseUrl={baseUrl} />
 		</Stack>
 	</SiteLayout>
 </Layout>
