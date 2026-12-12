@@ -8,12 +8,14 @@ export const UNAVAILABLE_LABEL = "Donnée indisponible";
 type KeyFigureProps = {
 	children?: ReactNode;
 	label: string;
+	/** Pinned to the bottom edge of the card, so that it lines up across a row of cards. */
+	footer?: ReactNode;
 	hint?: string | undefined;
 	icon: IconName;
 	value: string | undefined;
 };
 
-export const KeyFigure = ({ children, label, hint, icon, value }: KeyFigureProps) => {
+export const KeyFigure = ({ children, label, footer, hint, icon, value }: KeyFigureProps) => {
 	if (value === undefined) {
 		return;
 	}
@@ -22,6 +24,7 @@ export const KeyFigure = ({ children, label, hint, icon, value }: KeyFigureProps
 		<Card
 			title={value}
 			{...(hint === undefined ? {} : { description: hint })}
+			{...(footer === undefined ? {} : { footer })}
 			eyebrow={label}
 			icon={icon}
 		>

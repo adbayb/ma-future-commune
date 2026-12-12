@@ -1,3 +1,4 @@
+export type { AgeStructure } from "./domain/age-structure";
 export type { BroadbandCoverage } from "./domain/broadband-coverage";
 export type { City } from "./domain/city";
 export type { CrimeStatistics } from "./domain/crime-statistics";
@@ -17,6 +18,7 @@ export type { RealEstatePrices } from "./domain/real-estate-prices";
 export type { Rents } from "./domain/rents";
 export type { SchoolOffer } from "./domain/school-offer";
 export type { Transport } from "./domain/transport";
+export type { AgeStructurePort } from "./ports/driven/age-structure-port";
 export type { BroadbandCoveragePort } from "./ports/driven/broadband-coverage-port";
 export type { CityDirectoryPort } from "./ports/driven/city-directory-port";
 export type { CrimeStatisticsPort } from "./ports/driven/crime-statistics-port";

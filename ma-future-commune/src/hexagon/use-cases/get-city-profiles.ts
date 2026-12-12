@@ -1,3 +1,5 @@
+import { getAgeProfile } from "../domain/age-structure";
+import type { AgeStructure } from "../domain/age-structure";
 import type { BroadbandCoverage } from "../domain/broadband-coverage";
 import { getFibreCoverageShare } from "../domain/broadband-coverage";
 import type { City } from "../domain/city";
@@ -21,6 +23,7 @@ import {
 } from "../domain/local-tax-rates";
 import { getPopulationTrend } from "../domain/population-history";
 import { getGrossYield } from "../domain/rents";
+import type { AgeStructurePort } from "../ports/driven/age-structure-port";
 import type { BroadbandCoveragePort } from "../ports/driven/broadband-coverage-port";
 import type { CityDirectoryPort } from "../ports/driven/city-directory-port";
 import type { CrimeStatisticsPort } from "../ports/driven/crime-statistics-port";
@@ -42,6 +45,8 @@ import type { SchoolOfferPort } from "../ports/driven/school-offer-port";
 import type { TransportPort } from "../ports/driven/transport-port";
 import type { GetCityProfilesPort } from "../ports/driver/get-city-profiles-port";
 
+type AgeOutput = NonNullable<CityProfileOutput["age"]>;
+
 type BroadbandOutput = NonNullable<CityProfileOutput["broadband"]>;
 
 type CityProfileOutput = GetCityProfilesOutput[number];
@@ -53,6 +58,7 @@ type EducationOutput = NonNullable<CityProfileOutput["education"]>;
 type EmploymentOutput = NonNullable<CityProfileOutput["employment"]>;
 
 type GetCityProfilesDependencies = {
+	ageStructure: AgeStructurePort;
 	broadbandCoverage: BroadbandCoveragePort;
 	cityDirectory: CityDirectoryPort;
 	crimeStatistics: CrimeStatisticsPort;
@@ -106,6 +112,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		});
 
 		const [
+			ageByCode,
 			broadbandByCode,
 			crimeByCode,
 			developmentTaxByCode,
@@ -125,6 +132,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			schoolOfferByCode,
 			transportByCode,
 		] = await Promise.all([
+			lookups.ageStructure.findByCityCodes(cityCodes),
 			lookups.broadbandCoverage.findByCityCodes(cityCodes),
 			lookups.crimeStatistics.findByCityCodes(cityCodes),
 			lookups.developmentTax.findByCityCodes(cityCodes),
@@ -152,6 +160,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			const rents = rentsByCode.get(city.code);
 
 			return Object.assign(summarizeCity(city), {
+				age: toAgeOutput(ageByCode.get(city.code)),
 				areaKm2: city.areaKm2,
 				broadband: toBroadbandOutput(broadbandByCode.get(city.code)),
 				crime: crimeByCode.get(city.code),
@@ -324,17 +333,29 @@ const toFacilityMeasurements = (profile: Omit<CityProfileOutput, "benchmark">) =
 	};
 };
 
-const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput => {
+/*
+ * The police statistics hide the counts of 1 to 4 offences in small communes, yet publish the exact
+ * zeros: below this size, every published rate is 0. Such rates say nothing and would drag the
+ * national median down to 0, so only larger communes take part in the comparison and the score.
+ */
+const MIN_POPULATION_FOR_BURGLARY_RATE = 2000;
+
+const toBurglaryMeasurement = (profile: Omit<CityProfileOutput, "benchmark">) => {
 	const burglary = profile.crime?.offences.find((offence) => {
 		return offence.label === "Cambriolages de logement";
 	});
 
+	return burglary?.ratePerThousand === undefined ||
+		profile.crime === undefined ||
+		profile.population < MIN_POPULATION_FOR_BURGLARY_RATE
+		? undefined
+		: { value: burglary.ratePerThousand, year: profile.crime.year };
+};
+
+const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput => {
 	return {
 		...toFacilityMeasurements(profile),
-		burglary:
-			burglary?.ratePerThousand === undefined || profile.crime === undefined
-				? undefined
-				: { value: burglary.ratePerThousand, year: profile.crime.year },
+		burglary: toBurglaryMeasurement(profile),
 		code: profile.code,
 		disasters:
 			profile.naturalRisks?.naturalDisasterCount === undefined
@@ -395,6 +416,14 @@ const toLocalTaxesOutput = (rates: LocalTaxRates | undefined): LocalTaxesOutput 
 		wasteCollectionRate: rates.wasteCollection,
 		year: rates.year,
 	};
+};
+
+const toAgeOutput = (structure: AgeStructure | undefined): AgeOutput | undefined => {
+	const profile = structure === undefined ? undefined : getAgeProfile(structure);
+
+	return structure === undefined || profile === undefined
+		? undefined
+		: { ...profile, year: structure.year };
 };
 
 const toEducationOutput = (

@@ -11,6 +11,7 @@ const MIN_COMMUNES = 30_000;
 const MIN_RETAINED_SHARE = 0.5;
 
 const SECTIONS = [
+	"age",
 	"broadband",
 	"crime",
 	"developmentTax",
@@ -33,6 +34,7 @@ const SECTIONS = [
 
 // Each profile section is derived from one lookup, so a lookup never covers fewer communes.
 const LOOKUP_SECTIONS = {
+	ageStructure: "age",
 	broadbandCoverage: "broadband",
 	crimeStatistics: "crime",
 	developmentTax: "developmentTax",

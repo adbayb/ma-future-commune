@@ -1,4 +1,4 @@
-import { Callout, Grid, Stack, Table, Typography } from "@adbayb/design-system";
+import { Callout, Card, Grid, Progress, Stack, Table, Typography } from "@adbayb/design-system";
 import type { GetCityProfilesPort, HousingZone } from "../../../../hexagon";
 import { KeyFigure, UNAVAILABLE_LABEL, LabeledBlock } from "./data-display";
 import {
@@ -10,6 +10,8 @@ import {
 	formatPercent,
 	yearHint,
 } from "./format";
+
+type AgeOutput = NonNullable<CityProfileOutput["age"]>;
 
 type BroadbandOutput = NonNullable<CityProfileOutput["broadband"]>;
 
@@ -212,6 +214,7 @@ export const Services = ({ broadband, localServices }: ServicesProps) => {
 };
 
 type PopulationAndHousingProps = {
+	age: AgeOutput | undefined;
 	areaKm2: number | undefined;
 	density: number | undefined;
 	housing: HousingOutput | undefined;
@@ -220,6 +223,7 @@ type PopulationAndHousingProps = {
 };
 
 export const PopulationAndHousing = ({
+	age,
 	areaKm2,
 	density,
 	housing,
@@ -227,69 +231,172 @@ export const PopulationAndHousing = ({
 	populationTrend,
 }: PopulationAndHousingProps) => {
 	return (
-		<Grid minColumnWidth="14rem">
-			<KeyFigure
-				label="Population"
-				icon="heart"
-				value={`${formatInteger(population)} hab.`}
-			/>
-			<KeyFigure
-				label="Densité"
-				hint={areaKm2 === undefined ? undefined : `Superficie : ${formatArea(areaKm2)}`}
-				icon="grid"
-				value={density === undefined ? undefined : `${formatInteger(density)} hab./km²`}
-			/>
-			<KeyFigure
-				label="Évolution de la population"
-				hint={
-					populationTrend === undefined
-						? undefined
-						: `De ${formatInteger(populationTrend.fromPopulation)} (${populationTrend.fromYear}) à ${formatInteger(populationTrend.toPopulation)} (${populationTrend.toYear}), soit ${formatSignedPercent(populationTrend.annualChangeRate)} par an`
-				}
-				icon="heart"
+		<Stack
+			alignItems="stretch"
+			gap={4}
+		>
+			<Grid minColumnWidth="14rem">
+				<KeyFigure
+					label="Population"
+					icon="heart"
+					value={`${formatInteger(population)} hab.`}
+				/>
+				<KeyFigure
+					label="Densité"
+					hint={areaKm2 === undefined ? undefined : `Superficie : ${formatArea(areaKm2)}`}
+					icon="grid"
+					value={density === undefined ? undefined : `${formatInteger(density)} hab./km²`}
+				/>
+				<KeyFigure
+					label="Évolution de la population"
+					hint={
+						populationTrend === undefined
+							? undefined
+							: `De ${formatInteger(populationTrend.fromPopulation)} (${populationTrend.fromYear}) à ${formatInteger(populationTrend.toPopulation)} (${populationTrend.toYear}), soit ${formatSignedPercent(populationTrend.annualChangeRate)} par an`
+					}
+					icon="heart"
 
-				value={formatOptional(populationTrend?.changeRate, formatSignedPercent)}
-			/>
-			<KeyFigure
-				label="Part de maisons"
-				hint={
-					housing === undefined
-						? undefined
-						: `${formatInteger(housing.dwellings)} logements en ${housing.year}. Une part élevée indique davantage de maisons dans le parc.`
-				}
-				icon="box"
+					value={formatOptional(populationTrend?.changeRate, formatSignedPercent)}
+				/>
+				<KeyFigure
+					label="Part de maisons"
+					hint={
+						housing === undefined
+							? undefined
+							: `${formatInteger(housing.dwellings)} logements en ${housing.year}. Une part élevée indique davantage de maisons dans le parc.`
+					}
+					icon="box"
 
-				value={formatOptional(housing?.houseShare, formatPercent)}
-			/>
-			<KeyFigure
-				label="Propriétaires occupants"
-				hint="Part des résidences principales occupées par leur propriétaire ; une part élevée indique une propriété occupante plus fréquente."
-				icon="check"
+					value={formatOptional(housing?.houseShare, formatPercent)}
+				/>
+				<KeyFigure
+					label="Propriétaires occupants"
+					hint="Part des résidences principales occupées par leur propriétaire ; une part élevée indique une propriété occupante plus fréquente."
+					icon="check"
 
-				value={formatOptional(housing?.ownerOccupiedShare, formatPercent)}
-			/>
-			<KeyFigure
-				label="Logements vacants"
-				hint="Part de logements inoccupés ; peut refléter un marché moins tendu, sans le démontrer à elle seule."
-				icon="minus"
+					value={formatOptional(housing?.ownerOccupiedShare, formatPercent)}
+				/>
+				<KeyFigure
+					label="Logements vacants"
+					hint="Part de logements inoccupés ; peut refléter un marché moins tendu, sans le démontrer à elle seule."
+					icon="minus"
 
-				value={formatOptional(housing?.vacancyShare, formatPercent)}
-			/>
-			<KeyFigure
-				label="Résidences secondaires"
-				hint={`Part du parc réservée aux séjours occasionnels ; une part élevée indique davantage de résidences secondaires. ${yearHint(housing?.year) ?? ""}`}
-				icon="calendar"
+					value={formatOptional(housing?.vacancyShare, formatPercent)}
+				/>
+				<KeyFigure
+					label="Résidences secondaires"
+					hint={`Part du parc réservée aux séjours occasionnels ; une part élevée indique davantage de résidences secondaires. ${yearHint(housing?.year) ?? ""}`}
+					icon="calendar"
 
-				value={formatOptional(housing?.secondaryResidenceShare, formatPercent)}
-			/>
-			<KeyFigure
-				label="Locations dans le parc social"
-				hint="Part des résidences principales louées vides dans le parc social : une part élevée indique que ce mode d'occupation est plus fréquent. Ce n'est pas le total du parc social."
-				icon="box"
+					value={formatOptional(housing?.secondaryResidenceShare, formatPercent)}
+				/>
+				<KeyFigure
+					label="Locations dans le parc social"
+					hint="Part des résidences principales louées vides dans le parc social : une part élevée indique que ce mode d'occupation est plus fréquent. Ce n'est pas le total du parc social."
+					icon="box"
 
-				value={formatOptional(housing?.socialRentalShare, formatPercent)}
-			/>
-		</Grid>
+					value={formatOptional(housing?.socialRentalShare, formatPercent)}
+				/>
+			</Grid>
+			{age !== undefined && <AgeStructure age={age} />}
+		</Stack>
+	);
+};
+
+const AGE_GROUPS = [
+	{
+		label: "Moins de 15 ans",
+		share: (age: AgeOutput) => {
+			return age.under15Share;
+		},
+	},
+	{
+		label: "15 à 24 ans",
+		share: (age: AgeOutput) => {
+			return age.from15to24Share;
+		},
+	},
+	{
+		label: "25 à 39 ans",
+		share: (age: AgeOutput) => {
+			return age.from25to39Share;
+		},
+	},
+	{
+		label: "40 à 54 ans",
+		share: (age: AgeOutput) => {
+			return age.from40to54Share;
+		},
+	},
+	{
+		label: "55 à 64 ans",
+		share: (age: AgeOutput) => {
+			return age.from55to64Share;
+		},
+	},
+	{
+		label: "65 à 79 ans",
+		share: (age: AgeOutput) => {
+			return age.from65to79Share;
+		},
+	},
+	{
+		label: "80 ans et plus",
+		share: (age: AgeOutput) => {
+			return age.from80Share;
+		},
+	},
+] as const;
+
+const AgeStructure = ({ age }: { age: AgeOutput }) => {
+	return (
+		<Stack
+			alignItems="stretch"
+			gap={4}
+		>
+			<Grid minColumnWidth="14rem">
+				<KeyFigure
+					label="Moins de 20 ans"
+					hint={`Part des jeunes dans la population. ${yearHint(age.year) ?? ""}`}
+					icon="heart"
+					value={formatPercent(age.under20Share)}
+				/>
+				<KeyFigure
+					label="65 ans et plus"
+					hint="Part des seniors dans la population."
+					icon="heart"
+					value={formatPercent(age.seniorShare)}
+				/>
+				<KeyFigure
+					label="Indice de jeunesse"
+					hint="Nombre de personnes de moins de 20 ans pour 100 personnes de 65 ans ou plus : au-dessus de 100, les jeunes sont plus nombreux que les seniors."
+					icon="sparkle"
+					value={formatOptional(age.youthIndex, (index) => {
+						return `${formatInteger(index)} pour 100`;
+					})}
+				/>
+			</Grid>
+			<Card
+				description="Part de chaque tranche d'âge dans la population, au recensement."
+				eyebrow="Répartition par âge"
+				icon="assign"
+			>
+				<Stack
+					alignItems="stretch"
+					gap={4}
+				>
+					{AGE_GROUPS.map(({ label, share }) => {
+						return (
+							<Progress
+								key={label}
+								label={label}
+								value={Math.round(share(age))}
+							/>
+						);
+					})}
+				</Stack>
+			</Card>
+		</Stack>
 	);
 };
 

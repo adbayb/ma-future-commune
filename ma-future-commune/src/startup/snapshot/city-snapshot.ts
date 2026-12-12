@@ -41,6 +41,20 @@ const developmentTax = z.object({
 	year: number,
 });
 
+const age = z.object({
+	from15to24Share: number,
+	from25to39Share: number,
+	from40to54Share: number,
+	from55to64Share: number,
+	from65to79Share: number,
+	from80Share: number,
+	seniorShare: number,
+	under15Share: number,
+	under20Share: number,
+	year: number,
+	youthIndex: optionalNumber,
+});
+
 const education = z.object({
 	baccalaureateShare: number,
 	higherEducationShare: number,
@@ -170,6 +184,7 @@ const transport = z.object({
 
 const profileSchema = z.object({
 	name: text,
+	age: optional(age),
 	areaKm2: optionalNumber,
 	benchmark,
 	broadband: optional(broadband),

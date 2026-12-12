@@ -182,7 +182,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 				<DataSection
 					id="population-logement"
 					title="Population et logement"
-					description="Dynamique démographique et composition du parc au recensement. Une hausse de population indique une croissance, sans en expliquer les causes."
+					description="Dynamique démographique, âge de la population et composition du parc au recensement. Une hausse de population indique une croissance, sans en expliquer les causes."
 					icon="assign"
 					sources={[
 						{ label: "API Géo : communes et population", href: DATA_SOURCES.cities },
@@ -190,6 +190,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					]}
 				>
 					<PopulationAndHousing
+						age={profile.age}
 						areaKm2={profile.areaKm2}
 						density={profile.density}
 						housing={profile.housing}
@@ -738,17 +739,9 @@ const RADON_POTENTIALS: Record<
 	3: { label: "significatif", variant: "danger" },
 };
 
-/*
- * Each theme map page of Géorisques opens with its layer switched on, and its `#/com/` route
- * zooms on a commune from its INSEE code. The generic interactive map has no layer on.
- */
-const RISK_MAPS = [
-	{ label: "Mouvements de terrain", path: "risques/mouvements-de-terrain/carte" },
-	{ label: "Cavités souterraines", path: "risques/cavites-souterraines/carte" },
-] as const;
-
-const getRiskMapUrl = (path: string, cityCode: string) => {
-	return `https://www.georisques.gouv.fr/${path}#/com/${encodeURIComponent(cityCode)}`;
+// The interactive map of Géorisques zooms on a commune from its INSEE code (the `#/com/` route).
+const getRiskMapUrl = (cityCode: string) => {
+	return `https://www.georisques.gouv.fr/cartes-interactives#/com/${encodeURIComponent(cityCode)}`;
 };
 
 const NaturalRisks = ({
@@ -776,38 +769,100 @@ const NaturalRisks = ({
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={8}
+			gap={4}
 		>
 			<Grid
 				gap={4}
-				minColumnWidth="14rem"
+				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 			>
-				{seismic !== undefined && (
-					<LabeledBlock label="Sismicité">
-						<Badge variant={seismic.variant}>
-							{`Zone ${naturalRisks.seismicZone} : ${seismic.label}`}
-						</Badge>
-					</LabeledBlock>
-				)}
-				{radon !== undefined && (
-					<LabeledBlock label="Potentiel radon">
-						<Badge variant={radon.variant}>
-							{`Catégorie ${naturalRisks.radonPotential} : ${radon.label}`}
-						</Badge>
-					</LabeledBlock>
-				)}
-				{clay !== undefined && (
-					<LabeledBlock label="Retrait-gonflement des argiles">
-						<Badge variant={clay.variant}>{`Aléa ${clay.label}`}</Badge>
-					</LabeledBlock>
+				<KeyFigure
+					label="Sismicité"
+					footer={
+						seismic === undefined ? undefined : (
+							<RiskBadge
+								label={`Sismicité ${seismic.label}`}
+								variant={seismic.variant}
+							/>
+						)
+					}
+					hint="Zonage sismique réglementaire, de 1 à 5 : il fixe les règles de construction parasismique."
+					icon="alertTriangle"
+					value={formatOptional(naturalRisks.seismicZone, (zone) => {
+						return `Zone ${zone}`;
+					})}
+				/>
+				<KeyFigure
+					label="Retrait-gonflement des argiles"
+					footer={
+						clay === undefined ? undefined : (
+							<RiskBadge
+								label={`Aléa ${clay.label}`}
+								variant={clay.variant}
+							/>
+						)
+					}
+					hint="Un sol argileux se rétracte à la sécheresse et gonfle à la pluie, ce qui peut fissurer les fondations."
+					icon="droplet"
+					value={clay === undefined ? undefined : capitalize(clay.label)}
+				/>
+				<KeyFigure
+					label="Potentiel radon"
+					footer={
+						radon === undefined ? undefined : (
+							<RiskBadge
+								label={`Potentiel ${radon.label}`}
+								variant={radon.variant}
+							/>
+						)
+					}
+					hint="Catégorie de 1 à 3 selon l'émission de radon du sol, un gaz à prendre en compte pour la ventilation."
+					icon="bolt"
+					value={formatOptional(naturalRisks.radonPotential, (category) => {
+						return `Catégorie ${category}`;
+					})}
+				/>
+			</Grid>
+			<Grid
+				gap={4}
+				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+			>
+				<KeyFigure
+					label="Catastrophes naturelles"
+					hint={`Reconnaissances CatNat recensées depuis la création du régime en 1982${naturalRisks.naturalDisasterEvents?.at(-1) === undefined ? "" : ` ; premier événement recensé ici : ${naturalRisks.naturalDisasterEvents.at(-1)?.date}`}. Un nombre élevé traduit davantage de reconnaissances passées ; plusieurs peuvent concerner un même événement. Ce n'est pas un risque par parcelle.`}
+					icon="alertOctagon"
+					value={formatOptional(naturalRisks.naturalDisasterCount, formatInteger)}
+				/>
+				{naturalRisks.hazards.length === 0 ? (
+					<Card
+						description="Aucun risque majeur recensé."
+						eyebrow="Risques recensés"
+						icon="alertTriangle"
+					/>
+				) : (
+					<Card
+						eyebrow="Risques recensés"
+						icon="alertTriangle"
+					>
+						<Stack
+							flexWrap="wrap"
+							gap={2}
+							orientation="horizontal"
+						>
+							{naturalRisks.hazards.map((hazard) => {
+								return (
+									<Badge
+										key={hazard}
+										icon="alertTriangle"
+										variant="warning"
+									>
+										{hazard}
+									</Badge>
+								);
+							})}
+						</Stack>
+					</Card>
 				)}
 			</Grid>
-			<KeyFigure
-				label="Catastrophes naturelles"
-				hint={`Reconnaissances CatNat recensées depuis la création du régime en 1982${naturalRisks.naturalDisasterEvents?.at(-1) === undefined ? "" : ` ; premier événement recensé ici : ${naturalRisks.naturalDisasterEvents.at(-1)?.date}`}. Un nombre élevé traduit davantage de reconnaissances passées ; plusieurs peuvent concerner un même événement. Ce n'est pas un risque par parcelle.`}
-				icon="alertOctagon"
-				value={formatOptional(naturalRisks.naturalDisasterCount, formatInteger)}
-			/>
 			{naturalRisks.naturalDisasterEvents !== undefined &&
 				naturalRisks.naturalDisasterEvents.length > 0 && (
 					<Table
@@ -832,29 +887,6 @@ const NaturalRisks = ({
 						})}
 					/>
 				)}
-			<LabeledBlock label="Risques recensés">
-				{naturalRisks.hazards.length === 0 ? (
-					<Typography variant="caption">Aucun risque majeur recensé.</Typography>
-				) : (
-					<Stack
-						flexWrap="wrap"
-						gap={2}
-						orientation="horizontal"
-					>
-						{naturalRisks.hazards.map((hazard) => {
-							return (
-								<Badge
-									key={hazard}
-									icon="alertTriangle"
-									variant="warning"
-								>
-									{hazard}
-								</Badge>
-							);
-						})}
-					</Stack>
-				)}
-			</LabeledBlock>
 			<Callout
 				title="Avant de construire"
 				variant="warning"
@@ -865,31 +897,38 @@ const NaturalRisks = ({
 				constructible.
 			</Callout>
 			<Card
-				description="Situez les risques sur la carte interactive de Géorisques, centrée sur la commune, avec la couche du risque déjà affichée."
+				description="Situez les risques recensés sur la carte interactive de Géorisques, centrée sur la commune."
 				eyebrow="Carte des risques"
 				footer={
-					<Stack
-						flexWrap="wrap"
-						gap={4}
-						orientation="horizontal"
+					<Link
+						href={getRiskMapUrl(cityCode)}
+						isExternal
 					>
-						{RISK_MAPS.map(({ label, path }) => {
-							return (
-								<Link
-									key={path}
-									href={getRiskMapUrl(path, cityCode)}
-									isExternal
-								>
-									{label}
-								</Link>
-							);
-						})}
-					</Stack>
+						Voir les risques sur la carte Géorisques
+					</Link>
 				}
 				icon="alertTriangle"
 			/>
 		</Stack>
 	);
+};
+
+const RiskBadge = ({
+	label,
+	variant,
+}: {
+	label: string;
+	variant: NonNullable<BadgeProps["variant"]>;
+}) => {
+	return (
+		<Stack orientation="horizontal">
+			<Badge variant={variant}>{label}</Badge>
+		</Stack>
+	);
+};
+
+const capitalize = (text: string) => {
+	return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 };
 
 const describeCity = ({ code, department, intercommunality, region }: CityProfileOutput) => {

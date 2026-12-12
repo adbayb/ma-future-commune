@@ -11,6 +11,25 @@ export type GetCityProfilesPort = {
 	getCityProfiles: () => Promise<GetCityProfilesOutput>;
 };
 
+/**
+ * Shares of the population by age group, in percent; `youthIndex` is people under 20 per 100 people
+ * of 65 or more.
+ */
+type AgeOutput = {
+	from15to24Share: number;
+	from25to39Share: number;
+	from40to54Share: number;
+	from55to64Share: number;
+	from65to79Share: number;
+	from80Share: number;
+	/** 65 years or more. */
+	seniorShare: number;
+	under15Share: number;
+	under20Share: number;
+	year: number;
+	youthIndex: number | undefined;
+};
+
 type BroadbandOutput = {
 	/** ISO date. */
 	date: string;
@@ -21,6 +40,7 @@ type BroadbandOutput = {
 
 /** Each section is `undefined` when its source has no data for the commune. */
 type CityProfileOutput = CitySummaryOutput & {
+	age: AgeOutput | undefined;
 	areaKm2: number | undefined;
 	benchmark: CityBenchmark;
 	broadband: BroadbandOutput | undefined;

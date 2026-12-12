@@ -59,6 +59,11 @@ describe(CityPage, () => {
 		expect(html).toContain("Score investisseur");
 		expect(html).toContain("Projets de stations");
 		expect(html).toContain("Phénomène reconnu");
+		// Hazards share one kind of card, with their level in the footer, and the age structure shows.
+		expect(html).toContain("Potentiel radon");
+		expect(html).toContain("Carte des risques");
+		expect(html).toContain("Répartition par âge");
+		expect(html).toContain("Indice de jeunesse");
 		expect(html).not.toContain("Voir les événements reconnus");
 		expect(html).not.toContain("Donnée indisponible");
 	});
@@ -282,11 +287,11 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		// The risks section also links to two Géorisques maps of the commune.
+		// The risks section also links to the Géorisques map of the commune.
 		for (const { id, linkCount, next, source } of [
 			{ id: "fiscalite", linkCount: 1, next: 'id="immobilier"', source: DATA_SOURCES.taxes },
 			{ id: "revenus", linkCount: 1, next: 'id="education"', source: DATA_SOURCES.insee },
-			{ id: "risques", linkCount: 3, next: "<footer", source: DATA_SOURCES.risks },
+			{ id: "risques", linkCount: 2, next: "<footer", source: DATA_SOURCES.risks },
 		]) {
 			const start = html.indexOf(`id="${id}"`);
 			const end = html.indexOf(next, start);
@@ -298,8 +303,7 @@ describe(CityPage, () => {
 			expect(section).toContain(`href="${source.replaceAll("&", "&amp;")}"`);
 		}
 
-		expect(html).toContain("risques/mouvements-de-terrain/carte#/com/44109");
-		expect(html).toContain("risques/cavites-souterraines/carte#/com/44109");
+		expect(html).toContain("cartes-interactives#/com/44109");
 		expect(html).toContain("Carte des risques");
 		expect(html).not.toContain('id="sources"');
 		expect(html.slice(0, html.indexOf('id="fiscalite"'))).not.toContain("Sources :");

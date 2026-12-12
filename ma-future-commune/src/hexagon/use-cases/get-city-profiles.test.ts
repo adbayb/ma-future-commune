@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { FakeCityDataLookupAdapter } from "../../adapters/fake/city-data-lookup";
 import { FakeCityDirectoryAdapter } from "../../adapters/fake/city-directory-adapter";
 import {
+	SAMPLE_AGE_STRUCTURE,
 	SAMPLE_BROADBAND_COVERAGE,
 	SAMPLE_CRIME_STATISTICS,
 	SAMPLE_DEVELOPMENT_TAX,
@@ -20,12 +21,35 @@ import {
 	SAMPLE_RENTS,
 	SAMPLE_SCHOOL_OFFER,
 } from "../../adapters/fake/samples";
+import type { City } from "../domain/city";
+import type { CrimeStatistics } from "../domain/crime-statistics";
 import { GetCityProfiles } from "./get-city-profiles";
 
 type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];
 
+const toCity = (code: string, population: number): City => {
+	return {
+		name: `Commune ${code}`,
+		areaKm2: 10,
+		code,
+		department: { name: "Loire-Atlantique", code: "44" },
+		intercommunality: undefined,
+		population,
+		postalCodes: [],
+		region: undefined,
+	};
+};
+
+const toCrime = (rate: number, count: number): CrimeStatistics => {
+	return {
+		offences: [{ label: "Cambriolages de logement", count, ratePerThousand: rate }],
+		year: 2025,
+	};
+};
+
 const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> = {}) => {
 	return new GetCityProfiles({
+		ageStructure: new FakeCityDataLookupAdapter(SAMPLE_AGE_STRUCTURE),
 		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
 		cityDirectory: new FakeCityDirectoryAdapter(),
 		crimeStatistics: new FakeCityDataLookupAdapter(SAMPLE_CRIME_STATISTICS),
@@ -103,6 +127,52 @@ describe("getCityProfiles with fake adapters", () => {
 
 		expect(profile?.rents?.apartments?.rentPerSquareMeter).toBe(14.5);
 		expect(profile?.rents?.grossYield).toBeUndefined();
+	});
+
+	test("should leave the small communes out of the burglary comparison", async () => {
+		// Small communes only publish exact zeros: they must not drag the national median to 0.
+		const large = Array.from({ length: 10 }, (_, index) => {
+			return toCity(`L${index}`, 5000);
+		});
+
+		const small = Array.from({ length: 10 }, (_, index) => {
+			return toCity(`S${index}`, 200);
+		});
+
+		const crime: Record<string, CrimeStatistics> = {};
+
+		for (const [index, { code }] of large.entries()) {
+			crime[code] = toCrime(index + 1, 5);
+		}
+
+		for (const { code } of small) {
+			crime[code] = toCrime(0, 0);
+		}
+
+		const profiles = await createGetCityProfiles({
+			cityDirectory: {
+				findAll: async () => {
+					await Promise.resolve();
+
+					return [...large, ...small];
+				},
+			},
+			crimeStatistics: new FakeCityDataLookupAdapter(crime),
+		}).getCityProfiles();
+
+		const byCode = new Map(
+			profiles.map((profile) => {
+				return [profile.code, profile];
+			}),
+		);
+
+		expect(byCode.get("L0")?.benchmark.burglaryComparison).toStrictEqual({
+			median: 5.5,
+			peerCount: 10,
+		});
+
+		expect(byCode.get("S0")?.benchmark.burglaryComparison).toBeUndefined();
+		expect(byCode.get("S0")?.crime?.offences[0]?.ratePerThousand).toBe(0);
 	});
 
 	test("should derive density, unemployment rate, and diploma shares", async () => {

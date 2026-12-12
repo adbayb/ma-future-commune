@@ -6,8 +6,8 @@ import { fetchTabularRows } from "./tabular";
 type RentMarket = NonNullable<Rents["apartments"]>;
 
 /*
- * "Carte des loyers" 2025 (Ministère de la Transition écologique, ANIL): rents predicted per
- * commune from the Leboncoin and SeLoger listings. Each year is published as new resources.
+ * "Carte des loyers" 2025 (Ministère de la Transition écologique, ANIL): asking rents predicted per
+ * commune by a statistical model. Each year is published as new resources.
  */
 const YEAR = 2025;
 const APARTMENT_RESOURCE_ID = "55b34088-0964-415f-9df7-d87dd98a09be";

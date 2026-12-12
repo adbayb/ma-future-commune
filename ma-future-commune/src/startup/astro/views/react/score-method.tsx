@@ -1,5 +1,6 @@
 import { Badge, Link, Progress, Section, Stack, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
+import { DATA_SOURCES } from "./data-sources";
 import { SCORE_BANDS } from "./score-bands";
 
 type Profile = {
@@ -186,13 +187,20 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 						utilisée.
 					</Typography>
 					<Typography variant="body">
-						Les loyers viennent de la Carte des loyers (annonces Leboncoin et SeLoger,
-						modèle statistique par commune). Ce sont des loyers d&apos;annonce, souvent
-						supérieurs aux loyers signés ; pour les communes peu couvertes, le loyer est
-						estimé à partir des communes voisines. Les établissements scolaires sont
-						comparés à partir de l&apos;annuaire consulté lors de la génération, sans
-						année de référence affichée ; les autres indicateurs entre observations de
-						même année.
+						Les loyers viennent de la{" "}
+						<Link
+							href={DATA_SOURCES.rents}
+							isExternal
+						>
+							Carte des loyers
+						</Link>
+						, données publiques du ministère de la Transition écologique et de
+						l&apos;ANIL (modèle statistique par commune). Ce sont des loyers
+						d&apos;annonce, souvent supérieurs aux loyers signés ; pour les communes peu
+						couvertes, le loyer est estimé à partir des communes voisines. Les
+						établissements scolaires sont comparés à partir de l&apos;annuaire consulté
+						lors de la génération, sans année de référence affichée ; les autres
+						indicateurs entre observations de même année.
 					</Typography>
 				</Stack>
 			</Section>

@@ -29,6 +29,7 @@ const SAMPLE_CITY_CODES: ReadonlySet<string> = new Set([
 
 // Sections every sample commune set must expose at least once when its source works.
 const SECTIONS = [
+	"age",
 	"broadband",
 	"crime",
 	"developmentTax",

@@ -9,6 +9,7 @@ import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/rents-adapte
 import { FakeCityDataLookupAdapter } from "../adapters/fake/city-data-lookup";
 import { FakeCityDirectoryAdapter } from "../adapters/fake/city-directory-adapter";
 import {
+	SAMPLE_AGE_STRUCTURE,
 	SAMPLE_BROADBAND_COVERAGE,
 	SAMPLE_CRIME_STATISTICS,
 	SAMPLE_DEVELOPMENT_TAX,
@@ -40,6 +41,7 @@ import {
 } from "../adapters/http";
 import type { HttpClientOptions } from "../adapters/http";
 import { IleDeFranceMobilitesTransportAdapter } from "../adapters/ile-de-france-mobilites/transport-adapter";
+import { InseeMelodiAgeStructureAdapter } from "../adapters/insee-melodi/age-structure-adapter";
 import { InseeMelodiEducationStatisticsAdapter } from "../adapters/insee-melodi/education-statistics-adapter";
 import { InseeMelodiEmploymentStatisticsAdapter } from "../adapters/insee-melodi/employment-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "../adapters/insee-melodi/housing-stock-adapter";
@@ -57,6 +59,7 @@ const LAND_SALES_YEAR_COUNT = 3;
 
 export const createFakeAdapters = (): GetCityProfilesDependencies => {
 	return {
+		ageStructure: new FakeCityDataLookupAdapter(SAMPLE_AGE_STRUCTURE),
 		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
 		cityDirectory: new FakeCityDirectoryAdapter(),
 		crimeStatistics: new FakeCityDataLookupAdapter(SAMPLE_CRIME_STATISTICS),
@@ -114,6 +117,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 	});
 
 	return {
+		ageStructure: new InseeMelodiAgeStructureAdapter(inseeMelodi),
 		broadbandCoverage: new ArcepBroadbandCoverageAdapter(
 			createTextClient({ timeoutMs: 120_000 }),
 		),
