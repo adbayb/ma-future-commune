@@ -9,6 +9,18 @@ const icon = (drawing: string) => {
 };
 
 describe(shareIcons, () => {
+	test("should keep the icons of hydrated islands inline to match the client render", () => {
+		const inline = icon('<path d="M2 2"></path>');
+
+		const html = shareIcons(
+			`${inline}<astro-island uid="a">${inline}</astro-island>${inline}`,
+			"/base/",
+		);
+
+		expect(html.match(/<use /gu)).toHaveLength(2);
+		expect(html).toContain(`<astro-island uid="a">${inline}</astro-island>`);
+	});
+
 	test("should point repeated icons to one sprite entry", async () => {
 		const html = shareIcons(
 			`${icon('<path d="M1 1"></path>')}<p>text</p>${icon('<path d="M1 1"></path>')}${icon('<path d="M2 2"></path>')}`,

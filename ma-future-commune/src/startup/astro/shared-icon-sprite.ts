@@ -6,6 +6,8 @@ export const SHARED_ICON_SPRITE_FILE = "icons.svg";
 
 const ICONS = Symbol.for("ma-future-commune.icons");
 const ICON_PATTERN = /<svg\b([^>]*\baria-hidden="true"[^>]*)>((?:(?!<svg\b)[\s\S])*?)<\/svg>/gu;
+// Hydrated islands must keep their server markup as React renders it, or hydration mismatches.
+const ISLAND_PATTERN = /<astro-island\b[\s\S]*?<\/astro-island>/gu;
 const ID_LENGTH = 10;
 
 type SharedGlobal = typeof globalThis & { [ICONS]?: Map<string, string> };
@@ -25,18 +27,30 @@ const getIcons = () => {
  *
  * @param html - Rendered page body.
  * @param baseUrl - Site base path ending with a slash.
- * @returns The HTML whose icons point to the sprite.
+ * @returns The HTML whose icons point to the sprite, except the ones inside hydrated islands.
  */
 export const shareIcons = (html: string, baseUrl: string) => {
 	const icons = getIcons();
 
-	return html.replaceAll(ICON_PATTERN, (_match, attributes: string, drawing: string) => {
-		const id = `i${createHash("sha1").update(drawing).digest("hex").slice(0, ID_LENGTH)}`;
+	const shareSegment = (segment: string) => {
+		return segment.replaceAll(ICON_PATTERN, (_match, attributes: string, drawing: string) => {
+			const id = `i${createHash("sha1").update(drawing).digest("hex").slice(0, ID_LENGTH)}`;
 
-		icons.set(id, drawing);
+			icons.set(id, drawing);
 
-		return `<svg${attributes}><use href="${baseUrl}${SHARED_ICON_SPRITE_FILE}#${id}"/></svg>`;
-	});
+			return `<svg${attributes}><use href="${baseUrl}${SHARED_ICON_SPRITE_FILE}#${id}"/></svg>`;
+		});
+	};
+
+	let result = "";
+	let position = 0;
+
+	for (const island of html.matchAll(ISLAND_PATTERN)) {
+		result += shareSegment(html.slice(position, island.index)) + island[0];
+		position = island.index + island[0].length;
+	}
+
+	return result + shareSegment(html.slice(position));
 };
 
 /**
