@@ -81,8 +81,10 @@ describe(CityPage, () => {
 		expect(html).toContain('href="https://www.ville-ideale.fr/nantes_44109"');
 		expect(html).toContain("Avis des habitants");
 		expect(html).toContain("Consulter les avis sur Ville Idéale");
-		expect(html).toContain('aria-describedby="reviews-disclaimer"');
-		expect(html).toMatch(/id="reviews-disclaimer"[^>]*>[\s\S]*?Les avis sur Ville Idéale/u);
+
+		expect(html).toMatch(
+			/Les avis sur Ville Idéale[\s\S]*?Consulter les avis sur Ville Idéale/u,
+		);
 	});
 
 	test("should display decorative icons beside city section headings", async () => {
@@ -284,7 +286,7 @@ describe(CityPage, () => {
 		for (const { id, linkCount, next, source } of [
 			{ id: "fiscalite", linkCount: 1, next: 'id="immobilier"', source: DATA_SOURCES.taxes },
 			{ id: "revenus", linkCount: 1, next: 'id="education"', source: DATA_SOURCES.insee },
-			{ id: "risques", linkCount: 3, next: "</main>", source: DATA_SOURCES.risks },
+			{ id: "risques", linkCount: 3, next: "<footer", source: DATA_SOURCES.risks },
 		]) {
 			const start = html.indexOf(`id="${id}"`);
 			const end = html.indexOf(next, start);

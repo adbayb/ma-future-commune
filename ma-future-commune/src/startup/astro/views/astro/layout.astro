@@ -1,5 +1,5 @@
 ---
-import { getCriticalStyleSheets, getStyleSheets, resetStyles } from "@adbayb/design-system";
+import { getCriticalStyleSheets, getStyleSheets } from "@adbayb/design-system";
 import { BUILD_VERSION } from "../../build-version";
 import { shareIcons } from "../../shared-icon-sprite";
 import {
@@ -12,8 +12,6 @@ type Props = {
 	title: string;
 	description: string;
 };
-
-resetStyles();
 
 const { title, description } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/u, "/");

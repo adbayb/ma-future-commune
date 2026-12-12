@@ -114,7 +114,7 @@ export const HomePage = ({
 						subtitle="Comparez les communes pour trouver celle qui vous correspond."
 					/>
 					<Card
-						label="Trouver une commune"
+						eyebrow="Trouver une commune"
 						icon="search"
 					>
 						<Stack
@@ -168,7 +168,7 @@ export const HomePage = ({
 					<Typography variant="subTitle">Ce que vous y trouverez</Typography>
 					<Grid
 						gap={8}
-						minColumnWidth="12rem"
+						minColumnWidth="10rem"
 					>
 						{TOPICS.map((topic) => {
 							return (

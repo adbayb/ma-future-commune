@@ -1,7 +1,6 @@
 import {
 	Badge,
 	Card,
-	Box,
 	Breadcrumb,
 	Callout,
 	Grid,
@@ -447,23 +446,18 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 				/>
 			</Grid>
 			<Card
-				label="Avis des habitants"
+				description="Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne sont pas nécessairement représentatifs."
+				eyebrow="Avis des habitants"
+				footer={
+					<Link
+						href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+						isExternal
+					>
+						Consulter les avis sur Ville Idéale
+					</Link>
+				}
 				icon="heart"
-			>
-				<Box id="reviews-disclaimer">
-					<Typography variant="caption">
-						Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne sont pas
-						nécessairement représentatifs.
-					</Typography>
-				</Box>
-				<Link
-					aria-describedby="reviews-disclaimer"
-					href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
-					isExternal
-				>
-					Consulter les avis sur Ville Idéale
-				</Link>
-			</Card>
+			/>
 		</Stack>
 	);
 };
@@ -871,31 +865,29 @@ const NaturalRisks = ({
 				constructible.
 			</Callout>
 			<Card
-				label="Carte des risques"
+				description="Situez les risques sur la carte interactive de Géorisques, centrée sur la commune, avec la couche du risque déjà affichée."
+				eyebrow="Carte des risques"
+				footer={
+					<Stack
+						flexWrap="wrap"
+						gap={4}
+						orientation="horizontal"
+					>
+						{RISK_MAPS.map(({ label, path }) => {
+							return (
+								<Link
+									key={path}
+									href={getRiskMapUrl(path, cityCode)}
+									isExternal
+								>
+									{label}
+								</Link>
+							);
+						})}
+					</Stack>
+				}
 				icon="alertTriangle"
-			>
-				<Typography variant="caption">
-					Situez les risques sur la carte interactive de Géorisques, centrée sur la
-					commune, avec la couche du risque déjà affichée.
-				</Typography>
-				<Stack
-					flexWrap="wrap"
-					gap={4}
-					orientation="horizontal"
-				>
-					{RISK_MAPS.map(({ label, path }) => {
-						return (
-							<Link
-								key={path}
-								href={getRiskMapUrl(path, cityCode)}
-								isExternal
-							>
-								{label}
-							</Link>
-						);
-					})}
-				</Stack>
-			</Card>
+			/>
 		</Stack>
 	);
 };

@@ -1,4 +1,12 @@
-import { Box, Callout, DesignSystemProvider, Link, Stack, Typography } from "@adbayb/design-system";
+import {
+	Box,
+	Callout,
+	DesignSystemProvider,
+	Link,
+	Page,
+	Stack,
+	Typography,
+} from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import { toHref } from "./format";
 
@@ -19,12 +27,7 @@ export const PageLayout = ({
 }: PageLayoutProps) => {
 	return (
 		<DesignSystemProvider language="fr">
-			<Box
-				marginHorizontal="auto"
-				maxWidth={1080}
-				paddingHorizontal={5}
-				paddingVertical={10}
-			>
+			<Page>
 				<Stack
 					alignItems="stretch"
 					gap={12}
@@ -72,7 +75,8 @@ export const PageLayout = ({
 							Ce site a été généré hors ligne et n’affiche pas les chiffres officiels.
 						</Callout>
 					)}
-					<Box as="main">{children}</Box>
+					{/* `Page` is already the `main` landmark. */}
+					<Box>{children}</Box>
 					<Box
 						as="footer"
 						borderColor="borderPrimary"
@@ -127,7 +131,7 @@ export const PageLayout = ({
 						</Stack>
 					</Box>
 				</Stack>
-			</Box>
+			</Page>
 		</DesignSystemProvider>
 	);
 };
