@@ -20,6 +20,7 @@ import {
 	REFERENCE_RENTAL_VALUE,
 } from "../domain/local-tax-rates";
 import { getPopulationTrend } from "../domain/population-history";
+import { getGrossYield } from "../domain/rents";
 import type { BroadbandCoveragePort } from "../ports/driven/broadband-coverage-port";
 import type { CityDirectoryPort } from "../ports/driven/city-directory-port";
 import type { CrimeStatisticsPort } from "../ports/driven/crime-statistics-port";
@@ -36,6 +37,7 @@ import type { NaturalRisksPort } from "../ports/driven/natural-risks-port";
 import type { PlanningDocumentPort } from "../ports/driven/planning-document-port";
 import type { PopulationHistoryPort } from "../ports/driven/population-history-port";
 import type { RealEstatePricesPort } from "../ports/driven/real-estate-prices-port";
+import type { RentsPort } from "../ports/driven/rents-port";
 import type { SchoolOfferPort } from "../ports/driven/school-offer-port";
 import type { TransportPort } from "../ports/driven/transport-port";
 import type { GetCityProfilesPort } from "../ports/driver/get-city-profiles-port";
@@ -67,6 +69,7 @@ type GetCityProfilesDependencies = {
 	planningDocument: PlanningDocumentPort;
 	populationHistory: PopulationHistoryPort;
 	realEstatePrices: RealEstatePricesPort;
+	rents: RentsPort;
 	schoolOffer: SchoolOfferPort;
 	transport: TransportPort;
 };
@@ -80,6 +83,8 @@ type LocalTaxesOutput = NonNullable<CityProfileOutput["localTaxes"]>;
 type NaturalRisksOutput = NonNullable<CityProfileOutput["naturalRisks"]>;
 
 type RealEstateOutput = NonNullable<CityProfileOutput["realEstate"]>;
+
+type RentsOutput = NonNullable<CityProfileOutput["rents"]>;
 
 export class GetCityProfiles implements GetCityProfilesPort {
 	private readonly dependencies: GetCityProfilesDependencies;
@@ -116,6 +121,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			planningDocumentByCode,
 			populationHistoryByCode,
 			realEstatePricesByCode,
+			rentsByCode,
 			schoolOfferByCode,
 			transportByCode,
 		] = await Promise.all([
@@ -134,6 +140,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			lookups.planningDocument.findByCityCodes(cityCodes),
 			lookups.populationHistory.findByCityCodes(cityCodes),
 			lookups.realEstatePrices.findByCityCodes(cityCodes),
+			lookups.rents.findByCityCodes(cityCodes),
 			lookups.schoolOffer.findByCityCodes(cityCodes),
 			lookups.transport.findByCityCodes(cityCodes),
 		]);
@@ -141,6 +148,8 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		const profiles = cities.map((city): Omit<CityProfileOutput, "benchmark"> => {
 			const landSales = landSalesByCode.get(city.code);
 			const populationHistory = populationHistoryByCode.get(city.code);
+			const realEstate = realEstatePricesByCode.get(city.code);
+			const rents = rentsByCode.get(city.code);
 
 			return Object.assign(summarizeCity(city), {
 				areaKm2: city.areaKm2,
@@ -163,8 +172,18 @@ export class GetCityProfiles implements GetCityProfilesPort {
 					populationHistory === undefined
 						? undefined
 						: getPopulationTrend(populationHistory),
-				realEstate: realEstatePricesByCode.get(city.code),
+				realEstate,
 				region: city.region,
+				rents:
+					rents === undefined
+						? undefined
+						: {
+								...rents,
+								grossYield:
+									realEstate === undefined
+										? undefined
+										: getGrossYield(rents, realEstate),
+							},
 				schools: schoolOfferByCode.get(city.code),
 				transport: transportByCode.get(city.code),
 			});
@@ -237,6 +256,28 @@ const toPriceMeasurement = (prices: RealEstateOutput | undefined) => {
 	return { value, year: prices.year };
 };
 
+/**
+ * @param rents - Asking rents of the commune.
+ * @returns The apartment rent per square meter, the usual rental market, or the house rent without.
+ */
+const toRentMeasurement = (rents: RentsOutput | undefined) => {
+	const market = rents?.apartments ?? rents?.houses;
+
+	return rents === undefined || market === undefined
+		? undefined
+		: { value: market.rentPerSquareMeter, year: rents.year };
+};
+
+/**
+ * @param profile - Profile of the commune.
+ * @returns The gross yield, dated like the sale prices it is computed from.
+ */
+const toGrossYieldMeasurement = (profile: Pick<CityProfileOutput, "realEstate" | "rents">) => {
+	return profile.rents?.grossYield === undefined || profile.realEstate === undefined
+		? undefined
+		: { value: profile.rents.grossYield, year: profile.realEstate.year };
+};
+
 const CLAY_EXPOSURE_LEVEL = { high: 3, low: 1, medium: 2, none: 0 } as const;
 
 /**
@@ -300,6 +341,7 @@ const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput
 				? undefined
 				: { value: profile.naturalRisks.naturalDisasterCount, year: 0 },
 		fibre: toFibreMeasurement(profile.broadband),
+		grossYield: toGrossYieldMeasurement(profile),
 		hazards: toHazardMeasurement(profile.naturalRisks),
 		income:
 			profile.income?.medianLivingStandard === undefined
@@ -315,6 +357,7 @@ const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput
 				? undefined
 				: { value: profile.income.povertyRate, year: profile.income.year },
 		price: toPriceMeasurement(profile.realEstate),
+		rent: toRentMeasurement(profile.rents),
 		socialHousing:
 			profile.housing?.socialRentalShare === undefined
 				? undefined

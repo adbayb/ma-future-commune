@@ -11,6 +11,7 @@ const city = (index: number): ScoreInput => {
 		disasters: { value: index, year: 0 },
 		doctors: { value: index, year: 2025 },
 		fibre: { value: 100 - index, year: 2025 },
+		grossYield: { value: 100 - index, year: 2025 },
 		hazards: { value: index, year: 0 },
 		income: { value: 100 - index, year: 2021 },
 		pharmacies: { value: index, year: 2025 },
@@ -18,6 +19,7 @@ const city = (index: number): ScoreInput => {
 		populationTrend: { value: 100 - index, year: 0 },
 		poverty: { value: index, year: 2021 },
 		price: { value: index, year: 2025 },
+		rent: { value: index, year: 2025 },
 		schools: { value: index, year: 0 },
 		socialHousing: { value: index, year: 2021 },
 		stations: { value: index, year: 2025 },
@@ -38,6 +40,7 @@ const empty = (code: string, population = 1000): ScoreInput => {
 		disasters: undefined,
 		doctors: undefined,
 		fibre: undefined,
+		grossYield: undefined,
 		hazards: undefined,
 		income: undefined,
 		pharmacies: undefined,
@@ -45,6 +48,7 @@ const empty = (code: string, population = 1000): ScoreInput => {
 		populationTrend: undefined,
 		poverty: undefined,
 		price: undefined,
+		rent: undefined,
 		schools: undefined,
 		socialHousing: undefined,
 		stations: undefined,
@@ -96,6 +100,29 @@ describe(benchmarkCities, () => {
 		);
 
 		expect(results.get("0")?.scores.tenant.score).toBe(results.get("9")?.scores.tenant.score);
+	});
+
+	test("should reward a higher gross yield for the investor and a lower rent for the tenant", () => {
+		// Only the yield and the rent differ: the buyer ignores both.
+		const results = benchmarkCities(
+			cities().map((input) => {
+				return Object.assign(city(0), {
+					code: input.code,
+					grossYield: input.grossYield,
+					rent: input.rent,
+				});
+			}),
+		);
+
+		expect(results.get("0")?.scores.investor.score).toBeGreaterThan(
+			Number(results.get("9")?.scores.investor.score),
+		);
+
+		expect(results.get("0")?.scores.tenant.score).toBeGreaterThan(
+			Number(results.get("9")?.scores.tenant.score),
+		);
+
+		expect(results.get("0")?.scores.buyer.score).toBe(results.get("9")?.scores.buyer.score);
 	});
 
 	test("should rescale the weights when an indicator is missing", () => {

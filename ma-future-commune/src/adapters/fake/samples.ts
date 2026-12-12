@@ -15,6 +15,7 @@ import type {
 	PlanningDocument,
 	PopulationHistory,
 	RealEstatePrices,
+	Rents,
 	SchoolOffer,
 	Transport,
 } from "../../hexagon";
@@ -278,6 +279,29 @@ export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices
 		apartments: { medianPricePerSquareMeter: 7200, salesCount: 950 },
 		houses: { medianPricePerSquareMeter: 8500, salesCount: 120 },
 		year: 2023,
+	},
+};
+
+export const SAMPLE_RENTS: Readonly<Record<string, Rents>> = {
+	"44109": {
+		apartments: { isEstimated: false, listingCount: 65_568, rentPerSquareMeter: 14.5 },
+		houses: { isEstimated: false, listingCount: 1200, rentPerSquareMeter: 12.1 },
+		year: 2025,
+	},
+	"56260": {
+		apartments: { isEstimated: false, listingCount: 900, rentPerSquareMeter: 12.4 },
+		houses: { isEstimated: true, listingCount: 0, rentPerSquareMeter: 10.2 },
+		year: 2025,
+	},
+	"74010": {
+		apartments: { isEstimated: false, listingCount: 4300, rentPerSquareMeter: 19.8 },
+		houses: undefined,
+		year: 2025,
+	},
+	"78646": {
+		apartments: { isEstimated: false, listingCount: 2100, rentPerSquareMeter: 22.3 },
+		houses: { isEstimated: true, listingCount: 3, rentPerSquareMeter: 19.5 },
+		year: 2025,
 	},
 };
 

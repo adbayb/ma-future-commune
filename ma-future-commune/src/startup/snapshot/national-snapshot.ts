@@ -26,6 +26,7 @@ const SECTIONS = [
 	"planningDocument",
 	"populationTrend",
 	"realEstate",
+	"rents",
 	"schools",
 	"transport",
 ] as const satisfies readonly (keyof CityProfileOutput)[];
@@ -47,6 +48,7 @@ const LOOKUP_SECTIONS = {
 	planningDocument: "planningDocument",
 	populationHistory: "populationTrend",
 	realEstatePrices: "realEstate",
+	rents: "rents",
 	schoolOffer: "schools",
 	transport: "transport",
 } as const satisfies Record<keyof Lookups, (typeof SECTIONS)[number]>;

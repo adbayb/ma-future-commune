@@ -8,6 +8,7 @@ export const DATA_SOURCES = {
 	land: "https://files.data.gouv.fr/geo-dvf/",
 	planning: "https://www.geoportail-urbanisme.gouv.fr/",
 	property: "https://apidf-preprod.cerema.fr/",
+	rents: "https://www.data.gouv.fr/fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025/",
 	risks: "https://www.georisques.gouv.fr/doc-api",
 	schools: "https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/",
 	services: "https://www.insee.fr/fr/metadonnees/source/serie/s1161",

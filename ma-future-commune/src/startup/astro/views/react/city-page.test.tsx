@@ -274,10 +274,11 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		for (const { id, next, source } of [
-			{ id: "fiscalite", next: 'id="immobilier"', source: DATA_SOURCES.taxes },
-			{ id: "revenus", next: 'id="education"', source: DATA_SOURCES.insee },
-			{ id: "risques", next: "</main>", source: DATA_SOURCES.risks },
+		// The risks section also links to the Géorisques map of the commune.
+		for (const { id, linkCount, next, source } of [
+			{ id: "fiscalite", linkCount: 1, next: 'id="immobilier"', source: DATA_SOURCES.taxes },
+			{ id: "revenus", linkCount: 1, next: 'id="education"', source: DATA_SOURCES.insee },
+			{ id: "risques", linkCount: 2, next: "</main>", source: DATA_SOURCES.risks },
 		]) {
 			const start = html.indexOf(`id="${id}"`);
 			const end = html.indexOf(next, start);
@@ -285,10 +286,12 @@ describe(CityPage, () => {
 
 			expect(start).toBeGreaterThanOrEqual(0);
 			expect(end).toBeGreaterThan(start);
-			expect(section.match(/<a\b/gu)).toHaveLength(1);
+			expect(section.match(/<a\b/gu)).toHaveLength(linkCount);
 			expect(section).toContain(`href="${source.replaceAll("&", "&amp;")}"`);
 		}
 
+		expect(html).toContain("codeInsee=44109");
+		expect(html).toContain("Voir les risques sur la carte Géorisques");
 		expect(html).not.toContain('id="sources"');
 		expect(html.slice(0, html.indexOf('id="fiscalite"'))).not.toContain("Sources :");
 
@@ -366,6 +369,7 @@ describe(CityPage, () => {
 					landPrices: undefined,
 					planningDocument: undefined,
 					realEstate: { apartments: undefined, houses: undefined, year: 2024 },
+					rents: undefined,
 				}}
 			/>,
 		);

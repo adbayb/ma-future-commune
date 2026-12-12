@@ -43,6 +43,7 @@ const SECTIONS = [
 	"planningDocument",
 	"populationTrend",
 	"realEstate",
+	"rents",
 	"schools",
 	"transport",
 ] as const satisfies readonly (keyof CityProfileOutput)[];

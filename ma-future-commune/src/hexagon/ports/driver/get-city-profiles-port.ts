@@ -3,6 +3,7 @@ import type { HousingZone } from "../../domain/housing-zoning";
 import type { LocalServices } from "../../domain/local-services";
 import type { NaturalRisks } from "../../domain/natural-risks";
 import type { PlanningDocument } from "../../domain/planning-document";
+import type { Rents } from "../../domain/rents";
 import type { Transport } from "../../domain/transport";
 import type { ListCitiesPort } from "./list-cities-port";
 
@@ -41,6 +42,7 @@ type CityProfileOutput = CitySummaryOutput & {
 	populationTrend: PopulationTrendOutput | undefined;
 	realEstate: RealEstateOutput | undefined;
 	region: TerritoryOutput | undefined;
+	rents: RentsOutput | undefined;
 	schools: SchoolsOutput | undefined;
 	transport: Transport | undefined;
 };
@@ -176,6 +178,11 @@ type RealEstateOutput = {
 	apartments: PropertyMarketOutput | undefined;
 	houses: PropertyMarketOutput | undefined;
 	year: number;
+};
+
+type RentsOutput = Rents & {
+	/** Yearly asking rent over the median sale price, in percent, before vacancy, charges and taxes. */
+	grossYield: number | undefined;
 };
 
 type SchoolsOutput = {

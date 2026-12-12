@@ -49,6 +49,8 @@ type NaturalRisksOutput = NonNullable<CityProfileOutput["naturalRisks"]>;
 
 type RealEstateOutput = NonNullable<CityProfileOutput["realEstate"]>;
 
+type RentsOutput = NonNullable<CityProfileOutput["rents"]>;
+
 export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: CityPageProps) => {
 	const available = getSectionAvailability(profile);
 
@@ -150,12 +152,18 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 				<DataSection
 					id="immobilier"
 					title="Marché immobilier"
-					description="Prix médians au mètre carré des logements existants : un prix élevé indique un marché plus coûteux, sans préjuger du prix d'un bien particulier."
+					description="Prix médians au mètre carré des logements existants, loyers d'annonce et rendement brut : un prix élevé indique un marché plus coûteux, sans préjuger du prix d'un bien particulier."
 					icon="box"
-					sources={[{ label: "Cerema : DV3F", href: DATA_SOURCES.property }]}
+					sources={[
+						{ label: "Cerema : DV3F", href: DATA_SOURCES.property },
+						{ label: "Carte des loyers", href: DATA_SOURCES.rents },
+					]}
 				>
 					{profile.realEstate !== undefined && available.realEstate && (
-						<RealEstate realEstate={profile.realEstate} />
+						<RealEstate
+							realEstate={profile.realEstate}
+							rents={profile.rents}
+						/>
 					)}
 				</DataSection>
 
@@ -326,7 +334,13 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					icon="alertTriangle"
 					sources={[{ label: "Géorisques", href: DATA_SOURCES.risks }]}
 				>
-					{profile.naturalRisks && <NaturalRisks naturalRisks={profile.naturalRisks} />}
+					{profile.naturalRisks && (
+						<NaturalRisks
+							cityCode={profile.code}
+							cityName={profile.name}
+							naturalRisks={profile.naturalRisks}
+						/>
+					)}
 				</DataSection>
 			</Stack>
 		</PageLayout>
@@ -347,7 +361,12 @@ const getSectionAvailability = (profile: CityProfileOutput) => {
 			profile.income?.povertyRate,
 			profile.employment,
 		),
-		realEstate: hasData(profile.realEstate?.houses, profile.realEstate?.apartments),
+		realEstate: hasData(
+			profile.realEstate?.houses,
+			profile.realEstate?.apartments,
+			profile.rents?.apartments,
+			profile.rents?.houses,
+		),
 		services: hasData(profile.localServices, profile.broadband?.fibreCoverageShare),
 	};
 };
@@ -357,6 +376,12 @@ const hasData = (...values: unknown[]) => {
 		return value !== undefined;
 	});
 };
+
+/*
+ * Shared by the rows of figures so that each row holds as many cards as fit, stretched to the full
+ * width: rows of three cards leave no blank on wide screens.
+ */
+const KEY_FIGURE_MIN_WIDTH = "12rem";
 
 const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfileOutput }) => {
 	const burglary = profile.crime?.offences.find((offence) => {
@@ -374,7 +399,7 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 		>
 			<Grid
 				gap={4}
-				minColumnWidth="14rem"
+				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 			>
 				{PERSONA_SCORES.map(({ label, focus, icon, persona }) => {
 					return (
@@ -392,6 +417,11 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 						/>
 					);
 				})}
+			</Grid>
+			<Grid
+				gap={4}
+				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+			>
 				<KeyFigure
 					label="Cambriolages de logement"
 					hint={getBurglaryHint(profile)}
@@ -570,36 +600,87 @@ const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 	);
 };
 
-const RealEstate = ({ realEstate }: { realEstate: RealEstateOutput }) => {
+const getRentHint = (rents: RentsOutput, market: RentsOutput["apartments"]) => {
+	if (market === undefined) {
+		return `Loyers d'annonce ${rents.year}`;
+	}
+
+	return market.isEstimated
+		? `Estimé à partir des communes voisines (${formatInteger(market.listingCount)} annonces dans la commune), charges comprises, ${rents.year}`
+		: `${formatInteger(market.listingCount)} annonces en ${rents.year}, charges comprises`;
+};
+
+const RealEstate = ({
+	realEstate,
+	rents,
+}: {
+	realEstate: RealEstateOutput;
+	rents: RentsOutput | undefined;
+}) => {
 	const markets = [
 		{ label: "Maisons", market: realEstate.houses },
 		{ label: "Appartements", market: realEstate.apartments },
 	];
 
 	return (
-		<Grid
+		<Stack
+			alignItems="stretch"
 			gap={4}
-			minColumnWidth="14rem"
 		>
-			{markets.map(({ label, market }) => {
-				return (
+			<Grid
+				gap={4}
+				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+			>
+				{markets.map(({ label, market }) => {
+					return (
+						<KeyFigure
+							key={label}
+							label={`${label} : prix médian`}
+							hint={
+								market?.salesCount === undefined
+									? `Ventes ${realEstate.year}`
+									: `${formatInteger(market.salesCount)} ventes en ${realEstate.year}`
+							}
+							icon="star"
+
+							value={formatOptional(market?.medianPricePerSquareMeter, (value) => {
+								return `${formatEuros(value)} / m²`;
+							})}
+						/>
+					);
+				})}
+			</Grid>
+			{rents !== undefined && (
+				<Grid
+					gap={4}
+					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+				>
+					{markets.map(({ label }) => {
+						const market = label === "Maisons" ? rents.houses : rents.apartments;
+
+						return (
+							<KeyFigure
+								key={`rent-${label}`}
+								label={`${label} : loyer d'annonce`}
+								hint={getRentHint(rents, market)}
+								icon="calendar"
+
+								value={formatOptional(market?.rentPerSquareMeter, (value) => {
+									return `${value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} € / m² / mois`;
+								})}
+							/>
+						);
+					})}
 					<KeyFigure
-						key={label}
-						label={`${label} : prix médian`}
-						hint={
-							market?.salesCount === undefined
-								? `Ventes ${realEstate.year}`
-								: `${formatInteger(market.salesCount)} ventes en ${realEstate.year}`
-						}
+						label="Rendement locatif brut"
+						hint="Loyer annuel d'annonce rapporté au prix d'achat médian, avant vacance, charges et impôts. Indicatif : les loyers d'annonce dépassent souvent les loyers signés."
 						icon="star"
 
-						value={formatOptional(market?.medianPricePerSquareMeter, (value) => {
-							return `${formatEuros(value)} / m²`;
-						})}
+						value={formatOptional(rents.grossYield, formatPercent)}
 					/>
-				);
-			})}
-		</Grid>
+				</Grid>
+			)}
+		</Stack>
 	);
 };
 
@@ -661,7 +742,25 @@ const RADON_POTENTIALS: Record<
 	3: { label: "significatif", variant: "danger" },
 };
 
-const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) => {
+const getRiskMapUrl = (cityCode: string, cityName: string) => {
+	const parameters = new URLSearchParams({
+		"codeInsee": cityCode,
+		"commune": cityName,
+		"form-commune": "true",
+	});
+
+	return `https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2?${parameters.toString()}`;
+};
+
+const NaturalRisks = ({
+	cityCode,
+	cityName,
+	naturalRisks,
+}: {
+	cityCode: string;
+	cityName: string;
+	naturalRisks: NaturalRisksOutput;
+}) => {
 	const seismic =
 		naturalRisks.seismicZone === undefined
 			? undefined
@@ -768,6 +867,13 @@ const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) =>
 				argiles, une étude géotechnique est obligatoire lors de la vente d’un terrain
 				constructible.
 			</Callout>
+			<Link
+				href={getRiskMapUrl(cityCode, cityName)}
+				icon="arrowRight"
+				isExternal
+			>
+				Voir les risques sur la carte Géorisques
+			</Link>
 		</Stack>
 	);
 };

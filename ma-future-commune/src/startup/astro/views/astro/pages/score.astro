@@ -36,24 +36,31 @@ const { isDemoData, snapshotExportedAt } = Astro.props;
 				fibre (5 %).
 			</Typography>
 			<Typography variant="body">
-				<strong>Locataire.</strong> Le locataire ne paie pas la taxe foncière : le prix au mètre
-				carré sert d’approximation du niveau des loyers, faute de données de loyers (20 %). Le
-				taux de chômage (20 %), les cambriolages de logement (15 %), les gares (8 %) et les
-				supermarchés (7 %), la part de logements sociaux (10 %), la santé (médecins 4 %,
-				pharmacies 3 %, dentistes 3 %), la famille (crèches 2 %, établissements scolaires 3 %)
-				et la fibre (5 %) complètent le score.
+				<strong>Locataire.</strong> Le locataire ne paie pas la taxe foncière : le loyer
+				d’annonce au mètre carré pèse le plus (20 %), avec le taux de chômage (20 %), les
+				cambriolages de logement (15 %), les gares (8 %) et les supermarchés (7 %), la part
+				de logements sociaux (10 %), la santé (médecins 4 %, pharmacies 3 %, dentistes 3 %),
+				la famille (crèches 2 %, établissements scolaires 3 %) et la fibre (5 %).
 			</Typography>
 			<Typography variant="body">
-				<strong>Investisseur.</strong> Le score mesure la demande et la solvabilité des
-				locataires, pas le rendement, faute de données de loyers : tension du marché du
-				logement (zonage A bis à C, 20 %), évolution de la population sur dix ans (20 %),
-				logements vacants (15 %), niveau de vie médian (8 %) et taux de pauvreté (7 %),
-				chômage (5 %), prix d’entrée au mètre carré (10 %), taxe foncière (10 %) et risques
-				environnementaux (5 %).
+				<strong>Investisseur.</strong> Le rendement locatif brut pèse le plus (25 %) : le loyer
+				annuel d’annonce rapporté au prix d’achat médian, avant vacance, charges et impôts.
+				Viennent ensuite la demande et la solvabilité des locataires : tension du marché du
+				logement (zonage A bis à C, 15 %), évolution de la population sur dix ans (15 %),
+				logements vacants (10 %), niveau de vie médian (6 %), taux de pauvreté (5 %) et
+				chômage (4 %), puis le prix d’entrée au mètre carré (5 %), la taxe foncière (10 %) et
+				les risques environnementaux (5 %).
 			</Typography>
 			<Typography variant="body">
-				Un taux fiscal, un prix, un taux de cambriolage, de chômage, de pauvreté ou de vacance
-				plus faible améliore le score, comme une exposition plus faible aux aléas ; une
+				Les loyers viennent de la Carte des loyers (annonces Leboncoin et SeLoger, modèle
+				statistique par commune). Ce sont des loyers d’annonce, souvent supérieurs aux loyers
+				signés ; pour les communes peu couvertes, le loyer est estimé à partir des communes
+				voisines.
+			</Typography>
+			<Typography variant="body">
+				Un taux fiscal, un prix, un loyer, un taux de cambriolage, de chômage, de pauvreté ou de
+				vacance plus faible améliore le score, comme une exposition plus faible aux aléas ; un
+				rendement plus élevé, une
 				meilleure couverture en fibre, davantage d’équipements par habitant, une population
 				en hausse et un niveau de vie plus élevé l’améliorent aussi.
 			</Typography>

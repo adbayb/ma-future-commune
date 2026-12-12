@@ -5,6 +5,7 @@ import { DataEconomieGouvLocalTaxRatesAdapter } from "../adapters/data-economie-
 import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/school-offer-adapter";
 import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/crime-statistics-adapter";
 import { DataGouvHousingZoningAdapter } from "../adapters/data-gouv-tabular/housing-zoning-adapter";
+import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/rents-adapter";
 import { FakeCityDataLookupAdapter } from "../adapters/fake/city-data-lookup";
 import { FakeCityDirectoryAdapter } from "../adapters/fake/city-directory-adapter";
 import {
@@ -23,6 +24,7 @@ import {
 	SAMPLE_PLANNING_DOCUMENTS,
 	SAMPLE_POPULATION_HISTORY,
 	SAMPLE_REAL_ESTATE_PRICES,
+	SAMPLE_RENTS,
 	SAMPLE_SCHOOL_OFFER,
 	SAMPLE_TRANSPORT,
 } from "../adapters/fake/samples";
@@ -71,6 +73,7 @@ export const createFakeAdapters = (): GetCityProfilesDependencies => {
 		planningDocument: new FakeCityDataLookupAdapter(SAMPLE_PLANNING_DOCUMENTS),
 		populationHistory: new FakeCityDataLookupAdapter(SAMPLE_POPULATION_HISTORY),
 		realEstatePrices: new FakeCityDataLookupAdapter(SAMPLE_REAL_ESTATE_PRICES),
+		rents: new FakeCityDataLookupAdapter(SAMPLE_RENTS),
 		schoolOffer: new FakeCityDataLookupAdapter(SAMPLE_SCHOOL_OFFER),
 		transport: new FakeCityDataLookupAdapter(SAMPLE_TRANSPORT),
 	};
@@ -141,6 +144,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		}),
 		populationHistory: new InseeMelodiPopulationHistoryAdapter(inseeMelodi),
 		realEstatePrices: new CeremaDv3fRealEstatePricesAdapter(jsonClient({ concurrency: 4 })),
+		rents: new DataGouvRentsAdapter(dataGouvTabular),
 		schoolOffer: new DataEducationGouvSchoolOfferAdapter(jsonClient({ concurrency: 2 })),
 		transport: {
 			async findByCityCodes(cityCodes) {

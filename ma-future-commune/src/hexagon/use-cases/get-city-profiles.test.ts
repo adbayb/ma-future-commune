@@ -17,6 +17,7 @@ import {
 	SAMPLE_PLANNING_DOCUMENTS,
 	SAMPLE_POPULATION_HISTORY,
 	SAMPLE_REAL_ESTATE_PRICES,
+	SAMPLE_RENTS,
 	SAMPLE_SCHOOL_OFFER,
 } from "../../adapters/fake/samples";
 import { GetCityProfiles } from "./get-city-profiles";
@@ -41,6 +42,7 @@ const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> =
 		planningDocument: new FakeCityDataLookupAdapter(SAMPLE_PLANNING_DOCUMENTS),
 		populationHistory: new FakeCityDataLookupAdapter(SAMPLE_POPULATION_HISTORY),
 		realEstatePrices: new FakeCityDataLookupAdapter(SAMPLE_REAL_ESTATE_PRICES),
+		rents: new FakeCityDataLookupAdapter(SAMPLE_RENTS),
 		schoolOffer: new FakeCityDataLookupAdapter(SAMPLE_SCHOOL_OFFER),
 		transport: new FakeCityDataLookupAdapter({}),
 		...overrides,
@@ -85,6 +87,22 @@ describe("getCityProfiles with fake adapters", () => {
 			rentalValue: 5000,
 			wasteCollectionTax: 218,
 		});
+	});
+
+	test("should derive the gross yield from the rents and the sale prices", async () => {
+		const profile = await getProfile("nantes-44109");
+
+		expect(profile?.rents?.apartments?.rentPerSquareMeter).toBe(14.5);
+		expect(profile?.rents?.grossYield).toBeCloseTo(4.63, 2);
+	});
+
+	test("should keep the rents without a yield when sale prices are missing", async () => {
+		const profile = await getProfile("nantes-44109", {
+			realEstatePrices: new FakeCityDataLookupAdapter({}),
+		});
+
+		expect(profile?.rents?.apartments?.rentPerSquareMeter).toBe(14.5);
+		expect(profile?.rents?.grossYield).toBeUndefined();
 	});
 
 	test("should derive density, unemployment rate, and diploma shares", async () => {

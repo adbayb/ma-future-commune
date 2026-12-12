@@ -32,6 +32,8 @@ export type ScoreInput = {
 	doctors: Measurement | undefined;
 	/** Share of premises eligible to fibre. */
 	fibre: Measurement | undefined;
+	/** Yearly asking rent over the median sale price, in percent. */
+	grossYield: Measurement | undefined;
 	/** Physical hazard exposure (seismic zone and clay shrink-swell), from 0 (none) to 2. */
 	hazards: Measurement | undefined;
 	/** Median living standard per consumption unit, in euros per year. */
@@ -44,6 +46,8 @@ export type ScoreInput = {
 	poverty: Measurement | undefined;
 	/** Median sale price per square meter, in euros. */
 	price: Measurement | undefined;
+	/** Asking rent per square meter and month, in euros. */
+	rent: Measurement | undefined;
 	schools: Measurement | undefined;
 	/** Share of social rental homes among main residences, in percent. */
 	socialHousing: Measurement | undefined;
@@ -91,6 +95,8 @@ const METRICS: readonly {
 }[] = [
 	{ key: "tax", lowerIsBetter: true, rankedBySize: false },
 	{ key: "price", lowerIsBetter: true, rankedBySize: false },
+	{ key: "rent", lowerIsBetter: true, rankedBySize: false },
+	{ key: "grossYield", lowerIsBetter: false, rankedBySize: false },
 	{ key: "burglary", lowerIsBetter: true, rankedBySize: false },
 	{ key: "unemployment", lowerIsBetter: true, rankedBySize: false },
 	{ key: "fibre", lowerIsBetter: false, rankedBySize: false },
@@ -114,9 +120,9 @@ const METRICS: readonly {
 /**
  * Each persona weighs the same indicators differently (weights total 100). A buyer cares about the
  * cost of owning (property tax, price), safety, health, family and risks. A tenant does not pay
- * property tax but depends on work, transport, daily shops and social housing. An investor looks at
- * demand (market tension, population trend, vacancy) and tenant solvency (income, poverty,
- * unemployment) against the entry price and the tax, without rent data to compute a yield.
+ * property tax but depends on rent, work, transport, daily shops and social housing. An investor
+ * looks at the gross yield first, then at demand (market tension, population trend, vacancy) and
+ * tenant solvency (income, poverty, unemployment) against the entry price and the tax.
  */
 const PERSONA_WEIGHTS: Record<Persona, Partial<Record<MetricKey, number>>> = {
 	buyer: {
@@ -134,15 +140,16 @@ const PERSONA_WEIGHTS: Record<Persona, Partial<Record<MetricKey, number>>> = {
 	},
 	investor: {
 		disasters: 2,
+		grossYield: 25,
 		hazards: 3,
-		income: 8,
-		populationTrend: 20,
-		poverty: 7,
-		price: 10,
+		income: 6,
+		populationTrend: 15,
+		poverty: 5,
+		price: 5,
 		tax: 10,
-		tension: 20,
-		unemployment: 5,
-		vacancy: 15,
+		tension: 15,
+		unemployment: 4,
+		vacancy: 10,
 	},
 	tenant: {
 		burglary: 15,
@@ -151,7 +158,7 @@ const PERSONA_WEIGHTS: Record<Persona, Partial<Record<MetricKey, number>>> = {
 		doctors: 4,
 		fibre: 5,
 		pharmacies: 3,
-		price: 20,
+		rent: 20,
 		schools: 3,
 		socialHousing: 10,
 		stations: 8,

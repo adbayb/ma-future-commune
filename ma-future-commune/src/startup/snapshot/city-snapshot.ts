@@ -144,6 +144,19 @@ const realEstate = z.object({
 	year: number,
 });
 
+const rentMarket = z.object({
+	isEstimated: z.boolean(),
+	listingCount: number,
+	rentPerSquareMeter: number,
+});
+
+const rents = z.object({
+	apartments: optional(rentMarket),
+	grossYield: optionalNumber,
+	houses: optional(rentMarket),
+	year: number,
+});
+
 const schools = z.object({ highSchools: number, middleSchools: number, primarySchools: number });
 const line = z.object({ name: text, mode: text, stations: z.array(text) });
 const plannedStation = z.object({ name: text, station: text, status: text });
@@ -181,6 +194,7 @@ const profileSchema = z.object({
 	postalCodes: z.array(text),
 	realEstate: optional(realEstate),
 	region: optional(territory),
+	rents: optional(rents),
 	schools: optional(schools),
 	slug: text,
 	transport: optional(transport),
