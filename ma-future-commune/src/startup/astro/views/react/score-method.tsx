@@ -59,8 +59,8 @@ export const SCORE_PROFILES: readonly Profile[] = [
 		description:
 			"Pour qui veut investir : le rendement brut (loyer annuel d'annonce rapporté au prix d'achat, avant vacance, charges et impôts), puis la demande et la solvabilité des locataires.",
 		criteria: [
-			["Rendement locatif brut", 25],
-			["Tension du marché du logement (zonage A bis à C)", 15],
+			["Rendement locatif brut", 20],
+			["Tension du marché du logement (zonage A bis à C)", 20],
 			["Évolution de la population sur dix ans", 15],
 			["Logements vacants", 10],
 			["Taxe foncière bâtie", 10],

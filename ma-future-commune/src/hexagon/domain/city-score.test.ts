@@ -125,6 +125,26 @@ describe(benchmarkCities, () => {
 		expect(results.get("0")?.scores.buyer.score).toBe(results.get("9")?.scores.buyer.score);
 	});
 
+	test("should still score the investor of a commune without sale prices or income", () => {
+		// Small communes have no sales, so no price or yield, and often no income or poverty rate.
+		const results = benchmarkCities([
+			...cities(),
+			{
+				...empty("10"),
+				disasters: { value: 1, year: 0 },
+				hazards: { value: 1, year: 0 },
+				populationTrend: { value: 50, year: 0 },
+				tax: { value: 5, year: 2025 },
+				tension: { value: 4, year: 0 },
+				unemployment: { value: 5, year: 2021 },
+				vacancy: { value: 5, year: 2021 },
+			},
+		]);
+
+		expect(results.get("10")?.scores.investor.coverage).toBe(64);
+		expect(results.get("10")?.scores.investor.score).toBeDefined();
+	});
+
 	test("should rescale the weights when an indicator is missing", () => {
 		const results = benchmarkCities([...cities(), { ...city(10), burglary: undefined }]);
 

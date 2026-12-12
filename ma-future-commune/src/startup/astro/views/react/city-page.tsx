@@ -1,5 +1,6 @@
 import {
 	Badge,
+	Card,
 	Box,
 	Breadcrumb,
 	Callout,
@@ -125,10 +126,16 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 						baseUrl={baseUrl}
 						profile={profile}
 					/>
-					<LabeledBlock
+					<Card
 						label="Avis des habitants"
 						icon="heart"
 					>
+						<Box id="reviews-disclaimer">
+							<Typography variant="caption">
+								Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne
+								sont pas nécessairement représentatifs.
+							</Typography>
+						</Box>
 						<Link
 							aria-describedby="reviews-disclaimer"
 							href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
@@ -136,13 +143,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 						>
 							Consulter les avis sur Ville Idéale
 						</Link>
-						<Box id="reviews-disclaimer">
-							<Typography variant="caption">
-								Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne
-								sont pas nécessairement représentatifs.
-							</Typography>
-						</Box>
-					</LabeledBlock>
+					</Card>
 				</Stack>
 
 				<DataSection
@@ -343,7 +344,6 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					{profile.naturalRisks && (
 						<NaturalRisks
 							cityCode={profile.code}
-							cityName={profile.name}
 							naturalRisks={profile.naturalRisks}
 						/>
 					)}
@@ -743,23 +743,16 @@ const RADON_POTENTIALS: Record<
 	3: { label: "significatif", variant: "danger" },
 };
 
-const getRiskMapUrl = (cityCode: string, cityName: string) => {
-	const parameters = new URLSearchParams({
-		"codeInsee": cityCode,
-		"commune": cityName,
-		"form-commune": "true",
-	});
-
-	return `https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2?${parameters.toString()}`;
+// The map app zooms on a commune from its INSEE code (the `#/com/` route).
+const getRiskMapUrl = (cityCode: string) => {
+	return `https://www.georisques.gouv.fr/cartes-interactives#/com/${encodeURIComponent(cityCode)}`;
 };
 
 const NaturalRisks = ({
 	cityCode,
-	cityName,
 	naturalRisks,
 }: {
 	cityCode: string;
-	cityName: string;
 	naturalRisks: NaturalRisksOutput;
 }) => {
 	const seismic =
@@ -868,13 +861,21 @@ const NaturalRisks = ({
 				argiles, une étude géotechnique est obligatoire lors de la vente d’un terrain
 				constructible.
 			</Callout>
-			<Link
-				href={getRiskMapUrl(cityCode, cityName)}
-				icon="arrowRight"
-				isExternal
+			<Card
+				label="Carte des risques"
+				icon="alertTriangle"
 			>
-				Voir les risques sur la carte Géorisques
-			</Link>
+				<Typography variant="caption">
+					Situez les risques recensés sur la carte interactive de Géorisques, centrée sur
+					la commune.
+				</Typography>
+				<Link
+					href={getRiskMapUrl(cityCode)}
+					isExternal
+				>
+					Voir les risques sur la carte Géorisques
+				</Link>
+			</Card>
 		</Stack>
 	);
 };

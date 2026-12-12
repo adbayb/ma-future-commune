@@ -296,7 +296,7 @@ describe(CityPage, () => {
 			expect(section).toContain(`href="${source.replaceAll("&", "&amp;")}"`);
 		}
 
-		expect(html).toContain("codeInsee=44109");
+		expect(html).toContain("cartes-interactives#/com/44109");
 		expect(html).toContain("Voir les risques sur la carte Géorisques");
 		expect(html).not.toContain('id="sources"');
 		expect(html.slice(0, html.indexOf('id="fiscalite"'))).not.toContain("Sources :");
