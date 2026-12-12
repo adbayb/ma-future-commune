@@ -105,6 +105,10 @@ export const PageLayout = ({
 								Les montants affichés sont indicatifs et ne remplacent pas un avis
 								d’imposition ni une étude de sol.
 							</Typography>
+							<Typography variant="caption">
+								Les visites sont comptées de façon anonyme (Cloudflare Web
+								Analytics), sans cookie ni donnée personnelle.
+							</Typography>
 							{snapshotExportedAt !== undefined && (
 								<Typography variant="caption">
 									{`Données exportées le ${new Intl.DateTimeFormat("fr-FR", {

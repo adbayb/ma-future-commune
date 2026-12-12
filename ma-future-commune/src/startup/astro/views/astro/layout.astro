@@ -74,6 +74,17 @@ const inlineStyleSheets = import.meta.env.DEV
 				/>
 			))
 		}
+		{
+			// Cookieless audience measurement (Cloudflare Web Analytics); the token is public by design.
+			import.meta.env.DEV ? null : (
+				<script
+					is:inline
+					type="module"
+					src="https://static.cloudflareinsights.com/beacon.min.js"
+					data-cf-beacon='{"token": "44694a43f1c24a918ad7bb7bf20a0f84"}'
+				/>
+			)
+		}
 	</head>
 	<body>
 		<Fragment set:html={html} />
