@@ -23,9 +23,9 @@ export const KeyFigure = ({ children, label, footer, hint, icon, value }: KeyFig
 	return (
 		<Card
 			title={value}
-			{...(hint === undefined ? {} : { description: hint })}
-			{...(footer === undefined ? {} : { footer })}
+			description={hint}
 			eyebrow={label}
+			footer={footer}
 			icon={icon}
 		>
 			{children}

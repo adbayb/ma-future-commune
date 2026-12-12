@@ -369,9 +369,10 @@ const hasData = (...values: unknown[]) => {
 
 /*
  * Shared by the rows of figures so that each row holds as many cards as fit, stretched to the full
- * width: rows of three cards leave no blank on wide screens.
+ * width: rows of three cards leave no blank on wide screens. Wide enough to keep one card per row on
+ * the largest phones (440px wide, 15px root font), where two cramped cards would fit.
  */
-const KEY_FIGURE_MIN_WIDTH = "12rem";
+const KEY_FIGURE_MIN_WIDTH = "14rem";
 
 const hasScore = (profile: CityProfileOutput) => {
 	return PERSONA_SCORES.some(({ persona }) => {
