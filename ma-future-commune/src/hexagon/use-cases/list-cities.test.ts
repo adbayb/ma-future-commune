@@ -9,6 +9,7 @@ describe("listCities with a fake directory", () => {
 		const homonym: City = {
 			name: "Nantes",
 			areaKm2: 1.1,
+			center: undefined,
 			code: "85191",
 			department: { name: "Vendée", code: "85" },
 			intercommunality: undefined,

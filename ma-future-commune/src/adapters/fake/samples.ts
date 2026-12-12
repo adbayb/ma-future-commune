@@ -95,6 +95,7 @@ export const SAMPLE_CITIES: readonly City[] = [
 	{
 		name: "Nantes",
 		areaKm2: 65.2,
+		center: { latitude: 47.2173, longitude: -1.5534 },
 		code: "44109",
 		department: { name: "Loire-Atlantique", code: "44" },
 		intercommunality: { name: "Nantes Métropole", code: "244400404" },
@@ -105,6 +106,7 @@ export const SAMPLE_CITIES: readonly City[] = [
 	{
 		name: "Annecy",
 		areaKm2: 66.9,
+		center: { latitude: 45.8992, longitude: 6.1294 },
 		code: "74010",
 		department: { name: "Haute-Savoie", code: "74" },
 		intercommunality: { name: "CA du Grand Annecy", code: "200066793" },
@@ -115,6 +117,7 @@ export const SAMPLE_CITIES: readonly City[] = [
 	{
 		name: "Vannes",
 		areaKm2: 32.3,
+		center: { latitude: 47.6559, longitude: -2.7603 },
 		code: "56260",
 		department: { name: "Morbihan", code: "56" },
 		intercommunality: { name: "Golfe du Morbihan - Vannes Agglomération", code: "200067932" },
@@ -126,6 +129,7 @@ export const SAMPLE_CITIES: readonly City[] = [
 		return {
 			name: city.name,
 			areaKm2: city.area,
+			center: undefined,
 			code: city.code,
 			department: { name: "Yvelines", code: "78" },
 			intercommunality:

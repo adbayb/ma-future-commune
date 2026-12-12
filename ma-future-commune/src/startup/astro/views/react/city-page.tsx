@@ -327,7 +327,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 				>
 					{profile.naturalRisks && (
 						<NaturalRisks
-							cityCode={profile.code}
+							center={profile.center}
 							naturalRisks={profile.naturalRisks}
 						/>
 					)}
@@ -740,16 +740,22 @@ const RADON_POTENTIALS: Record<
 	3: { label: "significatif", variant: "danger" },
 };
 
-// The interactive map of Géorisques zooms on a commune from its INSEE code (the `#/com/` route).
-const getRiskMapUrl = (cityCode: string) => {
-	return `https://www.georisques.gouv.fr/cartes-interactives#/com/${encodeURIComponent(cityCode)}`;
+const RISK_MAP_ZOOM = 12;
+
+// The interactive map of Géorisques is a BRGM viewer (MapStore) that centers on `center` (lon,lat).
+const getRiskMapUrl = (center: CityProfileOutput["center"]) => {
+	if (center === undefined) {
+		return "https://www.georisques.gouv.fr/cartes-interactives";
+	}
+
+	return `https://agdvp.brgm.fr/#/context/georisques_global?center=${center.longitude},${center.latitude}&zoom=${RISK_MAP_ZOOM}`;
 };
 
 const NaturalRisks = ({
-	cityCode,
+	center,
 	naturalRisks,
 }: {
-	cityCode: string;
+	center: CityProfileOutput["center"];
 	naturalRisks: NaturalRisksOutput;
 }) => {
 	const seismic =
@@ -902,7 +908,7 @@ const NaturalRisks = ({
 				eyebrow="Carte des risques"
 				footer={
 					<Link
-						href={getRiskMapUrl(cityCode)}
+						href={getRiskMapUrl(center)}
 						isExternal
 					>
 						Voir les risques sur la carte Géorisques

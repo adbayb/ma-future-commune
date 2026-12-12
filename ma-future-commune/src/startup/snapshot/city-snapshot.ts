@@ -188,6 +188,7 @@ const profileSchema = z.object({
 	areaKm2: optionalNumber,
 	benchmark,
 	broadband: optional(broadband),
+	center: optional(z.object({ latitude: number, longitude: number })),
 	code: text,
 	crime: optional(crime),
 	density: optionalNumber,

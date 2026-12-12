@@ -303,7 +303,10 @@ describe(CityPage, () => {
 			expect(section).toContain(`href="${source.replaceAll("&", "&amp;")}"`);
 		}
 
-		expect(html).toContain("cartes-interactives#/com/44109");
+		expect(html).toContain(
+			"agdvp.brgm.fr/#/context/georisques_global?center=-1.5534,47.2173&amp;zoom=12",
+		);
+
 		expect(html).toContain("Carte des risques");
 		expect(html).not.toContain('id="sources"');
 		expect(html.slice(0, html.indexOf('id="fiscalite"'))).not.toContain("Sources :");

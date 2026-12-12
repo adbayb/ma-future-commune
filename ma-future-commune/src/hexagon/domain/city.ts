@@ -2,6 +2,8 @@
 export type City = {
 	readonly name: string;
 	readonly areaKm2: number | undefined;
+	/** Geographic center of the commune (WGS 84), used to open maps on it. */
+	readonly center: undefined | { readonly latitude: number; readonly longitude: number };
 	readonly code: string;
 	readonly department: Territory;
 	readonly intercommunality: Territory | undefined;

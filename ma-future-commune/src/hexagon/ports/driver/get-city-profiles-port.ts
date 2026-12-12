@@ -44,6 +44,8 @@ type CityProfileOutput = CitySummaryOutput & {
 	areaKm2: number | undefined;
 	benchmark: CityBenchmark;
 	broadband: BroadbandOutput | undefined;
+	/** Geographic center of the commune (WGS 84). */
+	center: undefined | { latitude: number; longitude: number };
 	crime: CrimeOutput | undefined;
 	/** Inhabitants per km². */
 	density: number | undefined;

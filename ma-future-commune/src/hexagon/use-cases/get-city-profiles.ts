@@ -163,6 +163,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				age: toAgeOutput(ageByCode.get(city.code)),
 				areaKm2: city.areaKm2,
 				broadband: toBroadbandOutput(broadbandByCode.get(city.code)),
+				center: city.center,
 				crime: crimeByCode.get(city.code),
 				density: getPopulationDensity(city),
 				developmentTax: toDevelopmentTaxOutput(developmentTaxByCode.get(city.code), city),

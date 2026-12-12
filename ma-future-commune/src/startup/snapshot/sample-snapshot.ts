@@ -7,7 +7,7 @@ type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>
 
 /**
  * Communes exercising known edge cases: municipal arrondissements, Corsica, overseas departments,
- * unsupported overseas collectivities, intercommunal plans, and small rural communes.
+ * intercommunal plans, and small rural communes.
  */
 const SAMPLE_CITY_CODES: ReadonlySet<string> = new Set([
 	"2A004",
@@ -24,7 +24,6 @@ const SAMPLE_CITY_CODES: ReadonlySet<string> = new Set([
 	"78490",
 	"97411",
 	"97608",
-	"98611",
 ]);
 
 // Sections every sample commune set must expose at least once when its source works.

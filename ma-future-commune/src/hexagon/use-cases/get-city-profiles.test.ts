@@ -31,6 +31,7 @@ const toCity = (code: string, population: number): City => {
 	return {
 		name: `Commune ${code}`,
 		areaKm2: 10,
+		center: undefined,
 		code,
 		department: { name: "Loire-Atlantique", code: "44" },
 		intercommunality: undefined,
