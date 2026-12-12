@@ -122,28 +122,12 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 					gap={8}
 					paddingBottom={14}
 				>
-					<KeyFigures
-						baseUrl={baseUrl}
-						profile={profile}
-					/>
-					<Card
-						label="Avis des habitants"
-						icon="heart"
-					>
-						<Box id="reviews-disclaimer">
-							<Typography variant="caption">
-								Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne
-								sont pas nécessairement représentatifs.
-							</Typography>
-						</Box>
-						<Link
-							aria-describedby="reviews-disclaimer"
-							href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
-							isExternal
-						>
-							Consulter les avis sur Ville Idéale
+					<KeyFigures profile={profile} />
+					{hasScore(profile) && (
+						<Link href={toHref(baseUrl, "score/")}>
+							Comprendre le calcul des scores
 						</Link>
-					</Card>
+					)}
 				</Stack>
 
 				<DataSection
@@ -389,19 +373,21 @@ const hasData = (...values: unknown[]) => {
  */
 const KEY_FIGURE_MIN_WIDTH = "12rem";
 
-const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfileOutput }) => {
+const hasScore = (profile: CityProfileOutput) => {
+	return PERSONA_SCORES.some(({ persona }) => {
+		return profile.benchmark.scores[persona].score !== undefined;
+	});
+};
+
+const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 	const burglary = profile.crime?.offences.find((offence) => {
 		return offence.label === "Cambriolages de logement";
-	});
-
-	const hasScore = PERSONA_SCORES.some(({ persona }) => {
-		return profile.benchmark.scores[persona].score !== undefined;
 	});
 
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={3}
+			gap={4}
 		>
 			<Grid
 				gap={4}
@@ -460,9 +446,24 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 					value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
 				/>
 			</Grid>
-			{hasScore ? (
-				<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul des scores</Link>
-			) : undefined}
+			<Card
+				label="Avis des habitants"
+				icon="heart"
+			>
+				<Box id="reviews-disclaimer">
+					<Typography variant="caption">
+						Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne sont pas
+						nécessairement représentatifs.
+					</Typography>
+				</Box>
+				<Link
+					aria-describedby="reviews-disclaimer"
+					href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+					isExternal
+				>
+					Consulter les avis sur Ville Idéale
+				</Link>
+			</Card>
 		</Stack>
 	);
 };
@@ -743,9 +744,17 @@ const RADON_POTENTIALS: Record<
 	3: { label: "significatif", variant: "danger" },
 };
 
-// The map app zooms on a commune from its INSEE code (the `#/com/` route).
-const getRiskMapUrl = (cityCode: string) => {
-	return `https://www.georisques.gouv.fr/cartes-interactives#/com/${encodeURIComponent(cityCode)}`;
+/*
+ * Each theme map page of Géorisques opens with its layer switched on, and its `#/com/` route
+ * zooms on a commune from its INSEE code. The generic interactive map has no layer on.
+ */
+const RISK_MAPS = [
+	{ label: "Mouvements de terrain", path: "risques/mouvements-de-terrain/carte" },
+	{ label: "Cavités souterraines", path: "risques/cavites-souterraines/carte" },
+] as const;
+
+const getRiskMapUrl = (path: string, cityCode: string) => {
+	return `https://www.georisques.gouv.fr/${path}#/com/${encodeURIComponent(cityCode)}`;
 };
 
 const NaturalRisks = ({
@@ -866,15 +875,26 @@ const NaturalRisks = ({
 				icon="alertTriangle"
 			>
 				<Typography variant="caption">
-					Situez les risques recensés sur la carte interactive de Géorisques, centrée sur
-					la commune.
+					Situez les risques sur la carte interactive de Géorisques, centrée sur la
+					commune, avec la couche du risque déjà affichée.
 				</Typography>
-				<Link
-					href={getRiskMapUrl(cityCode)}
-					isExternal
+				<Stack
+					flexWrap="wrap"
+					gap={4}
+					orientation="horizontal"
 				>
-					Voir les risques sur la carte Géorisques
-				</Link>
+					{RISK_MAPS.map(({ label, path }) => {
+						return (
+							<Link
+								key={path}
+								href={getRiskMapUrl(path, cityCode)}
+								isExternal
+							>
+								{label}
+							</Link>
+						);
+					})}
+				</Stack>
 			</Card>
 		</Stack>
 	);
