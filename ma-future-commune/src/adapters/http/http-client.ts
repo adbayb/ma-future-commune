@@ -26,7 +26,7 @@ type HttpErrorDetails = {
 const MAX_ERROR_BODY_LENGTH = 64 * 1024;
 
 export class HttpError extends Error {
-	public readonly body: string | undefined;
+	declare public readonly body: string | undefined;
 
 	public readonly retryAfter: string | undefined;
 
@@ -36,7 +36,8 @@ export class HttpError extends Error {
 
 	public constructor(url: string, status: number, details: HttpErrorDetails = {}) {
 		super(`HTTP ${status} on ${url}`);
-		this.body = details.body;
+		// Not enumerable: logging the error would otherwise print the whole (HTML) response body.
+		Object.defineProperty(this, "body", { enumerable: false, value: details.body });
 		this.retryAfter = details.retryAfter;
 		this.status = status;
 		this.url = url;

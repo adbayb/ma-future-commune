@@ -7,6 +7,7 @@ export {
 	createTextClient,
 	HttpError,
 	HttpTransportError,
+	isTransientHttpError,
 } from "./http-client";
 
 export { lookupInBatches } from "./lookup-in-batches";

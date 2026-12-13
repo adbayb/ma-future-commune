@@ -10,6 +10,7 @@ import {
 	SOURCE_NAMES,
 	validateNationalSnapshot,
 } from "./national-snapshot";
+import { retryTransient } from "./retry-transient";
 import { restrictToSample, validateSampleSnapshot } from "./sample-snapshot";
 import { createCitySnapshot, writeCitySnapshot } from "./snapshot-ingestion";
 import type { SourceSnapshot } from "./source-snapshot";
@@ -103,11 +104,18 @@ const ingestSource = async (source: SourceName, directory: string, previousPath?
 	);
 };
 
+/*
+ * An upstream API can be down for several minutes (maintenance, 503): the HTTP client retries cover
+ * seconds only, so a source that keeps failing for that reason is restarted after a growing pause.
+ */
+const SOURCE_MAX_ATTEMPTS = 4;
+const SOURCE_RETRY_DELAY_MS = 2 * 60_000;
+
 /**
  * Query every source nationally in one process, so archives shared by several sources are
  * downloaded once. Each source is exported as soon as it completes and a failing source does not
- * stop the others; it makes the command fail at the end, leaving assembly to reuse its previous
- * snapshot.
+ * stop the others (a temporary upstream failure is retried first); it makes the command fail at the
+ * end, leaving assembly to reuse its previous snapshot.
  *
  * @param directory - Source snapshots directory.
  * @param previousPath - Last published city snapshot, for coverage checks.
@@ -118,7 +126,22 @@ const ingestSources = async (directory: string, previousPath?: string) => {
 
 	const results = await Promise.allSettled(
 		SOURCE_NAMES.map(async (source) => {
-			return exportSource(source, adapters, directory, previous);
+			return retryTransient(
+				async () => {
+					return exportSource(source, adapters, directory, previous);
+				},
+				{
+					delayMs: (attempt) => {
+						return attempt * SOURCE_RETRY_DELAY_MS;
+					},
+					maxAttempts: SOURCE_MAX_ATTEMPTS,
+					onRetry: (_error, attempt, delayMs) => {
+						console.warn(
+							`Source unavailable: ${source}, attempt ${attempt} of ${SOURCE_MAX_ATTEMPTS}, retrying in ${delayMs / 1000}s`,
+						);
+					},
+				},
+			);
 		}),
 	);
 
