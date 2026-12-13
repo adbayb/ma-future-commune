@@ -10,4 +10,10 @@ describe(prefixFontUrls, () => {
 			),
 		).toBe('@font-face{src:url("/base/InterTightVariable.woff2")}a{background:url(other.png)}');
 	});
+
+	test("should block text rendering until fonts are loaded", () => {
+		expect(prefixFontUrls("@font-face{font-display:swap;src:url(x)}", "/base/")).toBe(
+			"@font-face{font-display:block;src:url(x)}",
+		);
+	});
 });
