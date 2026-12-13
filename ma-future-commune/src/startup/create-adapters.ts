@@ -149,7 +149,9 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 	return {
 		ageStructure: new InseeMelodiAgeStructureAdapter(inseeMelodi),
 		aircraftNoise: new DgacPebAircraftNoiseAdapter(jsonClient({ timeoutMs: 120_000 })),
-		airQuality: new AtmoFranceAirQualityAdapter(createTextClient({ timeoutMs: 300_000 })),
+		airQuality: new AtmoFranceAirQualityAdapter(
+			createTextClient({ retries: 5, timeoutMs: 600_000 }),
+		),
 		broadbandCoverage: new ArcepBroadbandCoverageAdapter(
 			createTextClient({ timeoutMs: 120_000 }),
 		),
@@ -173,7 +175,9 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		housingStock: new InseeMelodiHousingStockAdapter(inseeMelodi),
 		housingZoning: new DataGouvHousingZoningAdapter(dataGouvTabular),
 		incomeStatistics: new InseeMelodiIncomeStatisticsAdapter(inseeMelodi),
-		landCover: new OfbCeremaLandCoverAdapter(createTextClient({ timeoutMs: 120_000 })),
+		landCover: new OfbCeremaLandCoverAdapter(
+			createTextClient({ retries: 5, timeoutMs: 600_000 }),
+		),
 		landSales: new GeoDvfLandSalesAdapter({
 			getBytes: createBytesClient({ concurrency: 2, timeoutMs: 120_000 }),
 			getText: createTextClient({ concurrency: 2 }),
