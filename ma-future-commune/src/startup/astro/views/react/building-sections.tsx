@@ -18,7 +18,7 @@ import {
 	formatPercent,
 	yearHint,
 } from "./format";
-import { getFacilityComparison, getOffenceComparison } from "./national-medians";
+import { getFacilityComparison, getOffenceComparison, ratio } from "./national-medians";
 
 type AgeOutput = NonNullable<CityProfileOutput["age"]>;
 
@@ -229,7 +229,10 @@ export const Services = ({ broadband, localServices, population }: ServicesProps
 									return (
 										<>
 											{row.count}
-											<CellComparison comparison={row.comparison} />
+											<CellComparison
+												comparison={row.comparison}
+												valueText={row.perTenThousand}
+											/>
 										</>
 									);
 								},
@@ -249,6 +252,10 @@ export const Services = ({ broadband, localServices, population }: ServicesProps
 								label,
 								comparison,
 								count: formatInteger(count),
+								perTenThousand:
+									comparison === undefined
+										? undefined
+										: formatPerTenThousand(ratio(count, population)),
 							};
 						})}
 					/>
@@ -526,6 +533,12 @@ export const Safety = ({ crime }: { crime: CrimeOutput }) => {
 			</Typography>
 		</Stack>
 	);
+};
+
+const formatPerTenThousand = (value: number | undefined) => {
+	return value === undefined
+		? undefined
+		: `${value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 10 000 hab.`;
 };
 
 const formatSignedPercent = (value: number) => {

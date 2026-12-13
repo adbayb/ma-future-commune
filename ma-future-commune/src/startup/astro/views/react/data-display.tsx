@@ -328,7 +328,17 @@ export const ScrollableTable = <Row extends Record<string, unknown>>({
 };
 
 // The comparison of a table cell, under its value: the gap, then the median it refers to.
-export const CellComparison = ({ comparison }: { comparison: Comparison | undefined }) => {
+export const CellComparison = ({
+	comparison,
+	valueText,
+}: {
+	comparison: Comparison | undefined;
+	/**
+	 * The compared value, when it differs from the one shown in the cell (a count shown per
+	 * inhabitants).
+	 */
+	valueText?: string | undefined;
+}) => {
 	if (comparison === undefined) {
 		return;
 	}
@@ -340,7 +350,7 @@ export const CellComparison = ({ comparison }: { comparison: Comparison | undefi
 			display="block"
 			fontSize="xs"
 		>
-			{`${comparison.gap} · médiane ${comparison.median}`}
+			{`${valueText === undefined ? "" : `${valueText} · `}${comparison.gap} · médiane ${comparison.median}`}
 		</Box>
 	);
 };

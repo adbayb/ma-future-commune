@@ -445,7 +445,10 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 									profile.population,
 								),
 							}}
-							hint="Pour 10 000 habitants, médiane des communes en comptant."
+							hint={formatTenThousandHint(
+								profile.schools.primarySchools,
+								profile.population,
+							)}
 							icon="book"
 							value={formatInteger(profile.schools.primarySchools)}
 						/>
@@ -458,7 +461,10 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 									profile.population,
 								),
 							}}
-							hint="Comparaison pour 10 000 habitants."
+							hint={formatTenThousandHint(
+								profile.schools.middleSchools,
+								profile.population,
+							)}
 							icon="book"
 							value={formatInteger(profile.schools.middleSchools)}
 						/>
@@ -471,7 +477,10 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 									profile.population,
 								),
 							}}
-							hint="Comparaison pour 10 000 habitants."
+							hint={formatTenThousandHint(
+								profile.schools.highSchools,
+								profile.population,
+							)}
 							icon="book"
 							value={formatInteger(profile.schools.highSchools)}
 						/>
@@ -880,6 +889,14 @@ const RealEstate = ({
 			)}
 		</Stack>
 	);
+};
+
+const formatTenThousandHint = (count: number, population: number) => {
+	const value = toTenThousand(count, population);
+
+	return value === undefined
+		? undefined
+		: `${value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} pour 10 000 habitants.`;
 };
 
 const toTenThousand = (count: number, population: number) => {

@@ -59,7 +59,7 @@ const decimal = (value: number) => {
 	return formatNumber(value, 1);
 };
 
-const ratio = (count: number | undefined, population: number) => {
+export const ratio = (count: number | undefined, population: number) => {
 	return count === undefined || population <= 0 ? undefined : (count * 10_000) / population;
 };
 
@@ -451,7 +451,7 @@ export const METRICS = {
 		read: (profile) => {
 			return profile.rents?.grossYield;
 		},
-		reading: "good",
+		reading: ["rendement plus élevé", "rendement plus faible"],
 	},
 	"sale.apartments": {
 		difference: "relative",
@@ -479,7 +479,7 @@ export const METRICS = {
 		read: (profile) => {
 			return ratio(profile.schools?.highSchools, profile.population);
 		},
-		reading: "good",
+		reading: ["plus par habitant", "moins par habitant"],
 	},
 	"school.middle": {
 		difference: "relative",
@@ -487,7 +487,7 @@ export const METRICS = {
 		read: (profile) => {
 			return ratio(profile.schools?.middleSchools, profile.population);
 		},
-		reading: "good",
+		reading: ["plus par habitant", "moins par habitant"],
 	},
 	"school.primary": {
 		difference: "relative",
@@ -495,7 +495,7 @@ export const METRICS = {
 		read: (profile) => {
 			return ratio(profile.schools?.primarySchools, profile.population);
 		},
-		reading: "good",
+		reading: ["plus par habitant", "moins par habitant"],
 	},
 	"tax.developedLand": {
 		difference: "points",
@@ -728,17 +728,27 @@ export const getMetricComparison = (
 	});
 };
 
+/*
+ * The hospitals, police, gendarmerie and stations are present or not, whatever the population: a rate per
+ * inhabitants says nothing about them.
+ */
+const UNCOMPARED_FACILITIES = new Set(["gendarmerie", "hospital", "police", "trainStation"]);
+
 export const getFacilityComparison = (
 	kind: string,
 	count: number | undefined,
 	population: number,
 	medians: NationalMedians,
 ) => {
+	if (UNCOMPARED_FACILITIES.has(kind)) {
+		return undefined;
+	}
+
 	return compareWithMedian({
 		difference: "relative",
 		format: perTenThousand,
 		median: medians[getFacilityMetric(kind)],
-		reading: "good",
+		reading: ["plus par habitant", "moins par habitant"],
 		value: ratio(count, population),
 	});
 };

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { compareWithMedian } from "./national-medians";
+import { compareWithMedian, getFacilityComparison } from "./national-medians";
 
 const format = (value: number) => {
 	return `${value} %`;
@@ -16,6 +16,18 @@ describe("a zero median", () => {
 				value: 3,
 			}),
 		).toBeUndefined();
+	});
+});
+
+describe(getFacilityComparison, () => {
+	test("should not compare facilities that a commune has or not whatever its population", () => {
+		expect(
+			getFacilityComparison("hospital", 1, 50_000, { "facility.hospital": 1 }),
+		).toBeUndefined();
+
+		expect(getFacilityComparison("bakery", 5, 10_000, { "facility.bakery": 10 })?.tone).toBe(
+			"neutral",
+		);
 	});
 });
 
