@@ -12,6 +12,26 @@ type RentMarket = NonNullable<Rents["apartments"]>;
 const YEAR = 2025;
 const APARTMENT_RESOURCE_ID = "55b34088-0964-415f-9df7-d87dd98a09be";
 const HOUSE_RESOURCE_ID = "129f764d-b613-44e4-952c-5ff50a8c9b73";
+
+// Earlier editions of the same map (same columns), for the evolution of the rents.
+const PAST_EDITIONS = [
+	{
+		apartmentResourceId: "bc9d5d13-07cc-4d38-8254-88db065bd42b",
+		houseResourceId: "dfb542cd-a808-41e2-9157-8d39b5c24edb",
+		year: 2022,
+	},
+	{
+		apartmentResourceId: "43618998-3b37-4a69-bb25-f321f1a93ed1",
+		houseResourceId: "34434cef-2f85-43b9-a601-c625ee426cb7",
+		year: 2023,
+	},
+	{
+		apartmentResourceId: "64c6e452-783a-4d71-95e6-22b1cdf96d37",
+		houseResourceId: "b3ec6ed0-1cb7-477e-bfd4-2aa370333994",
+		year: 2024,
+	},
+] as const;
+
 // Value of `TYPPRED` when the rent comes from the commune's own model rather than its area.
 const COMMUNE_PREDICTION = "commune";
 
@@ -52,11 +72,36 @@ export class DataGouvRentsAdapter implements RentsPort {
 					fetchMarkets(getJson, HOUSE_RESOURCE_ID, rowCodes),
 				]);
 
+				const pastEditions = await Promise.all(
+					PAST_EDITIONS.map(async (edition) => {
+						const [pastApartments, pastHouses] = await Promise.all([
+							fetchMarkets(getJson, edition.apartmentResourceId, rowCodes),
+							fetchMarkets(getJson, edition.houseResourceId, rowCodes),
+						]);
+
+						return {
+							apartments: pastApartments,
+							houses: pastHouses,
+							year: edition.year,
+						};
+					}),
+				);
+
 				return batch.flatMap((cityCode) => {
 					const codes = ARRONDISSEMENTS[cityCode] ?? [cityCode];
 
 					const rents: Rents = {
 						apartments: mergeMarkets(codes, apartments),
+						history: [...pastEditions, { apartments, houses, year: YEAR }].map(
+							(edition) => {
+								return {
+									apartments: mergeMarkets(codes, edition.apartments)
+										?.rentPerSquareMeter,
+									houses: mergeMarkets(codes, edition.houses)?.rentPerSquareMeter,
+									year: edition.year,
+								};
+							},
+						),
 						houses: mergeMarkets(codes, houses),
 						year: YEAR,
 					};

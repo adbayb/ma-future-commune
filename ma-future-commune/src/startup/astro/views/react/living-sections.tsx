@@ -1,6 +1,6 @@
-import { Callout, Grid, Stack, Table, Typography } from "@adbayb/design-system";
+import { Callout, Grid, Stack, Typography } from "@adbayb/design-system";
 import type { GetCityProfilesPort } from "../../../../hexagon";
-import { DataSection, KeyFigure, LabeledBlock } from "./data-display";
+import { DataSubSection, KeyFigure, LabeledBlock, ScrollableTable } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import { formatEuros, formatInteger, formatOptional, formatPercent, yearHint } from "./format";
 
@@ -28,11 +28,10 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 	const { municipalFinances } = profile;
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="finances"
 			title="Finances de la commune"
 			description="Comptes du budget principal de la commune, en euros par habitant. Une dette élevée ou une épargne faible peut annoncer une hausse de la fiscalité locale."
-			icon="board"
 			sources={[
 				{ label: "DGFiP : comptes des communes", href: DATA_SOURCES.municipalFinances },
 			]}
@@ -44,12 +43,20 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 				>
 					<KeyFigure
 						label="Dette"
+						compare={{
+							metric: "finances.debt",
+							value: municipalFinances.debtPerResident,
+						}}
 						hint={`Encours au 31 décembre. Plus faible signifie moins de remboursements futurs. ${yearHint(municipalFinances.year) ?? ""}`}
 						icon="board"
 						value={formatPerResident(municipalFinances.debtPerResident)}
 					/>
 					<KeyFigure
 						label="Capacité de désendettement"
+						compare={{
+							metric: "finances.repaymentYears",
+							value: municipalFinances.debtRepaymentYears,
+						}}
 						hint="Années d'épargne brute nécessaires pour rembourser la dette : sous 8 ans, la situation est jugée saine ; au-delà de 12 ans, critique."
 						icon="alertTriangle"
 						value={
@@ -60,19 +67,27 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 					/>
 					<KeyFigure
 						label="Épargne brute"
+						compare={{
+							metric: "finances.savings",
+							value: municipalFinances.grossSavingsPerResident,
+						}}
 						hint="Produits moins charges de fonctionnement, avant remboursement de la dette : elle finance les investissements."
 						icon="sparkle"
 						value={formatPerResident(municipalFinances.grossSavingsPerResident)}
 					/>
 					<KeyFigure
 						label="Investissement"
+						compare={{
+							metric: "finances.investment",
+							value: municipalFinances.investmentPerResident,
+						}}
 						hint="Dépenses d'équipement de l'année (voirie, écoles, bâtiments). Très variable d'une année à l'autre dans les petites communes."
 						icon="pencil"
 						value={formatPerResident(municipalFinances.investmentPerResident)}
 					/>
 				</Grid>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -80,11 +95,10 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 	const { buildingPermits, energyPerformance } = profile;
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="energie-construction"
 			title="Performance énergétique et construction neuve"
 			description="Étiquettes énergétiques des logements diagnostiqués et logements autorisés ces dernières années. Les diagnostics concernent surtout les biens vendus ou loués."
-			icon="bolt"
 			sources={[
 				{ label: "ADEME : DPE", href: DATA_SOURCES.energyPerformance },
 				{ label: "SDES : Sitadel", href: DATA_SOURCES.buildingPermits },
@@ -97,6 +111,10 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 				>
 					<KeyFigure
 						label="Passoires thermiques (F et G)"
+						compare={{
+							metric: "energy.thermalSieve",
+							value: energyPerformance?.thermalSieveShare,
+						}}
 						hint={
 							energyPerformance === undefined
 								? undefined
@@ -107,6 +125,10 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 					/>
 					<KeyFigure
 						label="Logements très performants (A et B)"
+						compare={{
+							metric: "energy.efficient",
+							value: getEfficientShare(energyPerformance),
+						}}
 						hint="Part des diagnostics en classe A ou B."
 						icon="sparkle"
 						value={formatOptional(getEfficientShare(energyPerformance), formatPercent)}
@@ -123,13 +145,17 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 					/>
 					<KeyFigure
 						label="Construction neuve"
+						compare={{
+							metric: "building.permitsPerThousand",
+							value: buildingPermits?.perThousandDwellings,
+						}}
 						hint="Logements autorisés par an pour 1 000 logements existants."
 						icon="grid"
 						value={formatOptional(buildingPermits?.perThousandDwellings, formatDecimal)}
 					/>
 				</Grid>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -147,11 +173,10 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 	const { medicalAccess } = profile;
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="sante"
 			title="Accès aux médecins"
 			description="Accessibilité potentielle localisée (APL) aux médecins généralistes : consultations accessibles par an et par habitant, selon l'activité des médecins et la demande des communes voisines."
-			icon="heart"
 			sources={[{ label: "DREES : APL", href: DATA_SOURCES.medicalAccess }]}
 		>
 			{medicalAccess !== undefined && (
@@ -165,12 +190,17 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 					>
 						<KeyFigure
 							label="APL aux généralistes"
+							compare={{ metric: "health.apl", value: medicalAccess.apl }}
 							hint={`Plus élevé indique un meilleur accès. ${yearHint(medicalAccess.year) ?? ""}`}
 							icon="heart"
 							value={formatDecimal(medicalAccess.apl)}
 						/>
 						<KeyFigure
 							label="APL hors médecins de plus de 65 ans"
+							compare={{
+								metric: "health.aplUnder65",
+								value: medicalAccess.aplUnder65,
+							}}
 							hint="Écart important avec l'APL : l'offre actuelle risque de reculer avec les départs à la retraite."
 							icon="alertTriangle"
 							value={formatDecimal(medicalAccess.aplUnder65)}
@@ -187,7 +217,7 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 					)}
 				</Stack>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -195,11 +225,10 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 	const { commuting } = profile;
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="deplacements"
 			title="Déplacements domicile-travail"
 			description="Moyen de transport des actifs occupés de la commune et lieu de travail, au recensement. Une part élevée de la voiture signale une commune dépendante de l'automobile."
-			icon="list"
 			sources={[{ label: "INSEE : mobilités professionnelles", href: DATA_SOURCES.insee }]}
 		>
 			{commuting !== undefined && (
@@ -209,29 +238,39 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 				>
 					<KeyFigure
 						label="Voiture"
+						compare={{ metric: "commuting.car", value: commuting.carShare }}
 						hint={`Part des actifs occupés. ${yearHint(commuting.year) ?? ""}`}
 						icon="list"
 						value={formatOptional(commuting.carShare, formatPercent)}
 					/>
 					<KeyFigure
 						label="Transports en commun"
+						compare={{
+							metric: "commuting.publicTransport",
+							value: commuting.publicTransportShare,
+						}}
 						icon="list"
 						value={formatOptional(commuting.publicTransportShare, formatPercent)}
 					/>
 					<KeyFigure
 						label="Marche et vélo"
+						compare={{
+							metric: "commuting.activeModes",
+							value: commuting.activeModesShare,
+						}}
 						icon="list"
 						value={formatOptional(commuting.activeModesShare, formatPercent)}
 					/>
 					<KeyFigure
 						label="Travail dans la commune"
+						compare={{ metric: "commuting.localWork", value: commuting.localWorkShare }}
 						hint="Part des actifs occupés qui travaillent là où ils habitent."
 						icon="assign"
 						value={formatOptional(commuting.localWorkShare, formatPercent)}
 					/>
 				</Grid>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -239,11 +278,10 @@ export const LivingEnvironmentSection = ({ profile }: ProfileProps) => {
 	const { airQuality, climate, landCover } = profile;
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="cadre-de-vie"
 			title="Cadre de vie"
 			description="Occupation du sol, climat et qualité de l'air. Le climat est celui de la station météo la plus proche, la qualité de l'air n'est publiée que pour une partie des communes."
-			icon="sparkle"
 			sources={[
 				{ label: "Corine Land Cover (OFB)", href: DATA_SOURCES.landCover },
 				{ label: "Cerema : consommation d'espaces", href: DATA_SOURCES.landConsumption },
@@ -261,7 +299,7 @@ export const LivingEnvironmentSection = ({ profile }: ProfileProps) => {
 					{airQuality !== undefined && <AirQualityFigures airQuality={airQuality} />}
 				</Stack>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -279,17 +317,26 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 			>
 				<KeyFigure
 					label="Espaces naturels et eau"
+					compare={{
+						metric: "land.natural",
+						value: landCover.naturalShare + landCover.waterShare,
+					}}
 					hint="Forêts, landes, zones humides et plans d'eau."
 					icon="sparkle"
 					value={formatPercent(landCover.naturalShare + landCover.waterShare)}
 				/>
 				<KeyFigure
 					label="Terres agricoles"
+					compare={{ metric: "land.agricultural", value: landCover.agriculturalShare }}
 					icon="grid"
 					value={formatPercent(landCover.agriculturalShare)}
 				/>
 				<KeyFigure
 					label="Surfaces artificialisées"
+					compare={{
+						metric: "land.artificialised",
+						value: landCover.artificialisedShare,
+					}}
 					hint="Bâti, routes, zones industrielles et espaces verts urbains."
 					icon="box"
 					value={formatPercent(landCover.artificialisedShare)}
@@ -297,6 +344,7 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 				{consumptionPeriod !== undefined && (
 					<KeyFigure
 						label="Espaces consommés"
+						compare={{ metric: "land.consumed", value: landCover.consumedShare }}
 						hint={`Part du territoire naturel, agricole ou forestier devenu bâti entre ${consumptionPeriod.firstYear} et ${consumptionPeriod.lastYear}${landCover.consumedHectares === undefined ? "" : ` (${formatDecimal(landCover.consumedHectares)} ha)`}.`}
 						icon="pencil"
 						value={formatOptional(landCover.consumedShare, formatPercent)}
@@ -325,6 +373,10 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 				>
 					<KeyFigure
 						label="Ensoleillement"
+						compare={{
+							metric: "climate.sunshine",
+							value: climate.sunshineHoursPerYear,
+						}}
 						hint="Heures de soleil par an, mesurées à la station la plus proche qui les relève."
 						icon="sparkle"
 						value={formatOptional(climate.sunshineHoursPerYear, (hours) => {
@@ -333,17 +385,20 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 					/>
 					<KeyFigure
 						label="Jours de forte chaleur"
+						compare={{ metric: "climate.hotDays", value: climate.hotDaysPerYear }}
 						hint="Jours par an à 30 °C ou plus."
 						icon="alertTriangle"
 						value={formatOptional(climate.hotDaysPerYear, formatDecimal)}
 					/>
 					<KeyFigure
 						label="Jours de gel"
+						compare={{ metric: "climate.frostDays", value: climate.frostDaysPerYear }}
 						icon="alertTriangle"
 						value={formatOptional(climate.frostDaysPerYear, formatDecimal)}
 					/>
 					<KeyFigure
 						label="Précipitations"
+						compare={{ metric: "climate.rainfall", value: climate.annualRainfallMm }}
 						icon="alertOctagon"
 						value={`${formatInteger(climate.annualRainfallMm)} mm / an`}
 					/>
@@ -375,12 +430,14 @@ const AirQualityFigures = ({
 			>
 				<KeyFigure
 					label="Jours d'air mauvais"
+					compare={{ metric: "air.badDays", value: airQuality.badDaysShare }}
 					hint={`Part des ${formatInteger(airQuality.observedDays)} jours observés avec un indice mauvais ou pire.`}
 					icon="alertOctagon"
 					value={formatOptional(airQuality.badDaysShare, formatPercent)}
 				/>
 				<KeyFigure
 					label="Jours d'air bon ou moyen"
+					compare={{ metric: "air.goodDays", value: airQuality.goodDaysShare }}
 					icon="sparkle"
 					value={formatOptional(airQuality.goodDaysShare, formatPercent)}
 				/>
@@ -393,11 +450,10 @@ export const ElectionSection = ({ profile }: ProfileProps) => {
 	const { presidentialElection } = profile;
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="election"
 			title={`Élection présidentielle ${presidentialElection?.year ?? ""}`.trim()}
 			description="Résultats officiels des deux tours dans la commune, à titre d'information : ils n'entrent dans aucun score."
-			icon="list"
 			sources={[
 				{ label: "Ministère de l'Intérieur", href: DATA_SOURCES.presidentialElection },
 			]}
@@ -414,7 +470,7 @@ export const ElectionSection = ({ profile }: ProfileProps) => {
 								label={`${round.round === 1 ? "1er" : "2d"} tour : participation ${formatPercent(round.turnout)}, blancs et nuls ${formatPercent(round.blankOrNullShare)}`}
 								icon="list"
 							>
-								<Table
+								<ScrollableTable
 									columns={[
 										{
 											key: "name",
@@ -443,7 +499,7 @@ export const ElectionSection = ({ profile }: ProfileProps) => {
 					})}
 				</Grid>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -458,11 +514,10 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 	const isCovered = !isOverseas(profile.code);
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="bruit"
 			title="Bruit des avions"
 			description="Zones des plans d'exposition au bruit (PEB) des aérodromes. Les logements neufs y sont restreints, et le bruit pèse sur le confort comme sur la revente."
-			icon="alertOctagon"
 			sources={[
 				{ label: "DGAC : plans d'exposition au bruit", href: DATA_SOURCES.aircraftNoise },
 			]}
@@ -522,6 +577,6 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 					</Typography>
 				</Stack>
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };

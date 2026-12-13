@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import type { GetCityProfilesPort } from "../../../hexagon";
 import Page from "../views/astro/pages/city.astro";
-import { getCityProfiles, isDemoData, snapshotExportedAt } from "../index";
+import { getCityProfiles, getNationalMedians, isDemoData, snapshotExportedAt } from "../index";
 
 export const getStaticPaths = (async () => {
 	const profiles = await getCityProfiles();
@@ -15,6 +15,7 @@ export const getStaticPaths = (async () => {
 type Props = { profile: Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number] };
 
 const { profile } = Astro.props;
+const nationalMedians = await getNationalMedians();
 ---
 
-<Page profile={profile} isDemoData={isDemoData} snapshotExportedAt={snapshotExportedAt} />
+<Page nationalMedians={nationalMedians} profile={profile} isDemoData={isDemoData} snapshotExportedAt={snapshotExportedAt} />

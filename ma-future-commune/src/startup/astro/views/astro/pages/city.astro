@@ -2,14 +2,16 @@
 import type { GetCityProfilesPort } from "../../../../../hexagon";
 import Layout from "../layout.astro";
 import { CityPage } from "../../react/city-page";
+import type { NationalMedians } from "../../react/national-medians";
 
 type Props = {
 	isDemoData: boolean;
+	nationalMedians: NationalMedians;
 	profile: Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
 	snapshotExportedAt?: string | undefined;
 };
 
-const { isDemoData, profile, snapshotExportedAt } = Astro.props;
+const { isDemoData, nationalMedians, profile, snapshotExportedAt } = Astro.props;
 ---
 
 <Layout
@@ -19,7 +21,16 @@ const { isDemoData, profile, snapshotExportedAt } = Astro.props;
 	<CityPage
 		baseUrl={import.meta.env.BASE_URL}
 		isDemoData={isDemoData}
+		nationalMedians={nationalMedians}
 		profile={profile}
 		snapshotExportedAt={snapshotExportedAt}
 	/>
+	<script is:inline slot="scripts">
+		// Closes the table of contents menu of narrow screens once a link is followed.
+		document.querySelectorAll("[data-toc-menu] a").forEach((link) => {
+			link.addEventListener("click", () => {
+				link.closest("details")?.removeAttribute("open");
+			});
+		});
+	</script>
 </Layout>

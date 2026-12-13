@@ -13,6 +13,7 @@ export { lookupInBatches } from "./lookup-in-batches";
 
 export {
 	iterateCsv,
+	iterateCsvRows,
 	parseCsv,
 	toArray,
 	toNumber,

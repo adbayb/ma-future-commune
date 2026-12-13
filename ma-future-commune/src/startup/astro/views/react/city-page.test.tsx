@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type { GetCityProfilesPort } from "../../../../hexagon";
 import { CityPage } from "./city-page";
 import { DATA_SOURCES } from "./data-sources";
+import { computeNationalMedians } from "./national-medians";
 
 type CityProfileOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
 
@@ -92,7 +93,7 @@ describe(CityPage, () => {
 		);
 	});
 
-	test("should display decorative icons beside city section headings", async () => {
+	test("should display decorative icons beside theme headings", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
 		const { getCityProfiles } = await import("../../index");
@@ -107,23 +108,23 @@ describe(CityPage, () => {
 		);
 
 		for (const id of [
-			"fiscalite",
-			"immobilier",
-			"construire",
-			"population-logement",
-			"revenus",
-			"education",
-			"ecoles",
-			"services",
-			"transports",
-			"securite",
-			"risques",
+			"marche-immobilier",
+			"fiscalite-finances",
+			"construction",
+			"habitants",
+			"services-mobilite",
+			"environnement",
+			"securite-risques",
 		]) {
-			const section = new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`, "u").exec(
-				html,
-			)?.[0];
+			const start = html.indexOf(`id="${id}"`);
 
-			expect(section).toMatch(/<svg aria-hidden="true"[^>]*>[\s\S]*?<\/svg>[\s\S]*?<h2/u);
+			expect(start).toBeGreaterThan(0);
+
+			// The icon is rendered right before the heading carrying the anchor.
+			const iconStart = html.lastIndexOf('<svg aria-hidden="true"', start);
+
+			expect(iconStart).toBeGreaterThan(0);
+			expect(html.slice(iconStart, start)).not.toContain("</h");
 		}
 	});
 
@@ -154,7 +155,7 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		const overview = html.slice(0, html.indexOf('id="fiscalite"'));
+		const overview = html.slice(0, html.indexOf('id="marche-immobilier"'));
 
 		const population = html.slice(
 			html.indexOf('id="population-logement"'),
@@ -223,7 +224,7 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		const overview = html.slice(0, html.indexOf('id="fiscalite"'));
+		const overview = html.slice(0, html.indexOf('id="marche-immobilier"'));
 
 		expect(overview).toContain(">6,3 / 1 000<");
 		expect(overview).toContain("Pour 1 000 logements");
@@ -267,7 +268,7 @@ describe(CityPage, () => {
 				/>,
 			);
 
-			const overview = html.slice(0, html.indexOf('id="fiscalite"'));
+			const overview = html.slice(0, html.indexOf('id="marche-immobilier"'));
 
 			expect(overview).toMatch(expected);
 		},
@@ -289,13 +290,13 @@ describe(CityPage, () => {
 
 		// The risks section also links to the Géorisques map of the commune.
 		for (const { id, linkCount, next, source } of [
-			{ id: "fiscalite", linkCount: 1, next: 'id="immobilier"', source: DATA_SOURCES.taxes },
+			{ id: "fiscalite", linkCount: 1, next: 'id="finances"', source: DATA_SOURCES.taxes },
 			{ id: "revenus", linkCount: 1, next: 'id="education"', source: DATA_SOURCES.insee },
-			{ id: "risques", linkCount: 2, next: 'id="election"', source: DATA_SOURCES.risks },
+			{ id: "risques", linkCount: 2, next: "<footer", source: DATA_SOURCES.risks },
 			{
 				id: "election",
 				linkCount: 1,
-				next: "<footer",
+				next: 'id="services-mobilite"',
 				source: DATA_SOURCES.presidentialElection,
 			},
 		]) {
@@ -315,7 +316,7 @@ describe(CityPage, () => {
 
 		expect(html).toContain("Carte des risques");
 		expect(html).not.toContain('id="sources"');
-		expect(html.slice(0, html.indexOf('id="fiscalite"'))).not.toContain("Sources :");
+		expect(html.slice(0, html.indexOf('id="marche-immobilier"'))).not.toContain("Sources :");
 
 		const populationSection = html.slice(
 			html.indexOf('id="population-logement"'),
@@ -371,7 +372,7 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		const section = /<section[^>]*id="risques"[\s\S]*?<\/section>/u.exec(html)?.[0];
+		const section = html.slice(html.indexOf('id="risques"'));
 
 		expect(section).toContain("Donnée indisponible");
 		expect(section).toContain(`href="${DATA_SOURCES.risks}"`);
@@ -422,15 +423,20 @@ describe(CityPage, () => {
 					income: { medianLivingStandard: undefined, povertyRate: undefined, year: 2024 },
 					landPrices: undefined,
 					planningDocument: undefined,
-					realEstate: { apartments: undefined, houses: undefined, year: 2024 },
+					realEstate: {
+						apartments: undefined,
+						history: [],
+						houses: undefined,
+						year: 2024,
+					},
 					rents: undefined,
 				}}
 			/>,
 		);
 
 		for (const [id, next] of [
-			["immobilier", "construire"],
-			["construire", "population-logement"],
+			["immobilier", "evolution-prix"],
+			["construire", "energie-construction"],
 			["revenus", "education"],
 		]) {
 			const section = html.slice(html.indexOf(`id="${id}"`), html.indexOf(`id="${next}"`));
@@ -471,5 +477,82 @@ describe(CityPage, () => {
 		expect(section).toContain("Catastrophes naturelles");
 		expect(section).toContain(">0<");
 		expect(section).toContain("Aucun risque majeur recensé.");
+	});
+
+	test("should group the data in themes reachable from a table of contents", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../index");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={profile}
+			/>,
+		);
+
+		const themes = [
+			"marche-immobilier",
+			"fiscalite-finances",
+			"construction",
+			"habitants",
+			"services-mobilite",
+			"environnement",
+			"securite-risques",
+		];
+
+		expect(html).toContain('aria-label="Sommaire de la page"');
+		expect(html.match(/<section[^>]*\sid="/gu)).toHaveLength(themes.length);
+
+		for (const theme of themes) {
+			expect(html).toContain(`href="#${theme}"`);
+			expect(html).toContain(`id="${theme}"`);
+		}
+	});
+
+	test("should place figures against the national median", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../index");
+		const profile = getNantes(await getCityProfiles());
+		const profiles = await getCityProfiles();
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				nationalMedians={computeNationalMedians(profiles)}
+				profile={profile}
+			/>,
+		);
+
+		expect(html).toContain("Médiane nationale");
+		expect(html).toMatch(/(plus|moins) favorable/u);
+	});
+
+	test("should show the evolution of prices and rents", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../index");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={profile}
+			/>,
+		);
+
+		const section = html.slice(
+			html.indexOf('id="evolution-prix"'),
+			html.indexOf('id="fiscalite-finances"'),
+		);
+
+		expect(section).toContain("Prix des maisons");
+		expect(section).toContain("Loyer des appartements");
+		expect(section).toContain("2020");
 	});
 });

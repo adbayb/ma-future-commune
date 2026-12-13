@@ -1,7 +1,7 @@
 import type { PresidentialElection } from "../../hexagon/domain/presidential-election";
 import type { PresidentialElectionPort } from "../../hexagon/ports/driven/presidential-election-port";
 import type { GetBytes } from "../http";
-import { lookupInBatches, parseCsv, toNumber } from "../http";
+import { iterateCsvRows, lookupInBatches, toNumber } from "../http";
 
 /*
  * Final results of the 2022 presidential election by commune (Ministère de l'Intérieur), one file
@@ -28,8 +28,6 @@ const OVERSEAS_PREFIXES: Readonly<Record<string, string>> = {
 	ZW: "98",
 	ZX: "97",
 };
-
-const CARRIAGE_RETURN_AT_END = /\r$/u;
 
 type Round = PresidentialElection["rounds"][number];
 
@@ -93,47 +91,68 @@ const toPercent = (part: number, total: number) => {
 };
 
 /*
- * The candidates are repeated in groups of columns sharing the same headers (`Nom`, `Prénom`,
- * `Voix`, ...): the nth repeat is renamed `Nom_n` so that each cell stays reachable by name.
+ * The header names the candidate columns once (`N°Panneau;Sexe;Nom;Prénom;Voix;% Voix/Ins;% Voix/Exp`)
+ * but each row repeats that group of columns once per candidate: the candidates are read by position.
  */
-const withUniqueHeaders = (text: string) => {
-	const lineEnd = text.indexOf("\n");
-	const seen = new Map<string, number>();
+const CANDIDATE_GROUP_SIZE = 7;
 
-	const header = text
-		.slice(0, lineEnd)
-		.replace(CARRIAGE_RETURN_AT_END, "")
-		.split(";")
-		.map((column) => {
-			const count = seen.get(column) ?? 0;
+type CandidateColumns = {
+	firstCandidate: number;
+	firstNameOffset: number;
+	lastNameOffset: number;
+	votesOffset: number;
+};
 
-			seen.set(column, count + 1);
+const readCandidates = (row: readonly string[], expressed: number, columns: CandidateColumns) => {
+	const candidates = [];
 
-			return count === 0 ? column : `${column}_${count}`;
-		});
+	for (let start = columns.firstCandidate; start < row.length; start += CANDIDATE_GROUP_SIZE) {
+		const votes = toNumber(row[start + columns.votesOffset]);
+		const lastName = row[start + columns.lastNameOffset] ?? "";
+		const firstName = row[start + columns.firstNameOffset] ?? "";
 
-	return `${header.join(";")}${text.slice(lineEnd)}`;
+		if (votes !== undefined && lastName !== "") {
+			candidates.push({
+				name: `${firstName} ${lastName}`.trim(),
+				share: toPercent(votes, expressed),
+				votes,
+			});
+		}
+	}
+
+	return candidates;
 };
 
 const readRound = (round: 1 | 2, bytes: Uint8Array, requested: ReadonlySet<string>) => {
 	// The files are encoded in Windows-1252, not UTF-8.
 	const text = new TextDecoder("windows-1252").decode(bytes);
-	const rows = parseCsv(withUniqueHeaders(text), ";");
+	const rows = iterateCsvRows(text, ";");
+	const header = rows.next().value ?? [];
+
+	const column = (name: string) => {
+		return header.indexOf(name);
+	};
+
+	const firstCandidate = column("N°Panneau");
+	const lastNameOffset = column("Nom") - firstCandidate;
+	const firstNameOffset = column("Prénom") - firstCandidate;
+	const votesOffset = column("Voix") - firstCandidate;
 	const result = new Map<string, Round>();
 
 	for (const row of rows) {
 		const cityCode = toCityCode(
-			row["Code du département"] ?? "",
-			row["Code de la commune"] ?? "",
+			row[column("Code du département")] ?? "",
+			row[column("Code de la commune")] ?? "",
 		);
 
-		const registered = toNumber(row.Inscrits);
-		const voters = toNumber(row.Votants);
-		const expressed = toNumber(row["Exprimés"]);
-		const blank = toNumber(row.Blancs);
-		const invalid = toNumber(row.Nuls);
+		const registered = toNumber(row[column("Inscrits")]);
+		const voters = toNumber(row[column("Votants")]);
+		const expressed = toNumber(row[column("Exprimés")]);
+		const blank = toNumber(row[column("Blancs")]);
+		const invalid = toNumber(row[column("Nuls")]);
 
 		if (
+			firstCandidate < 0 ||
 			cityCode === undefined ||
 			!requested.has(cityCode) ||
 			registered === undefined ||
@@ -148,21 +167,12 @@ const readRound = (round: 1 | 2, bytes: Uint8Array, requested: ReadonlySet<strin
 			continue;
 		}
 
-		const candidates = [];
-
-		for (let index = 0; row[suffix("Nom", index)] !== undefined; index += 1) {
-			const votes = toNumber(row[suffix("Voix", index)]);
-			const lastName = row[suffix("Nom", index)] ?? "";
-			const firstName = row[suffix("Prénom", index)] ?? "";
-
-			if (votes !== undefined && lastName !== "") {
-				candidates.push({
-					name: `${firstName} ${lastName}`.trim(),
-					share: toPercent(votes, expressed),
-					votes,
-				});
-			}
-		}
+		const candidates = readCandidates(row, expressed, {
+			firstCandidate,
+			firstNameOffset,
+			lastNameOffset,
+			votesOffset,
+		});
 
 		candidates.sort((first, second) => {
 			return second.votes - first.votes;
@@ -177,8 +187,4 @@ const readRound = (round: 1 | 2, bytes: Uint8Array, requested: ReadonlySet<strin
 	}
 
 	return result;
-};
-
-const suffix = (column: string, index: number) => {
-	return index === 0 ? column : `${column}_${index}`;
 };

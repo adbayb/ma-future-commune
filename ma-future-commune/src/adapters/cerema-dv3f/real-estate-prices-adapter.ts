@@ -4,6 +4,8 @@ import { lookupInBatches, toArray, toNumber, toRecord } from "../http";
 
 type PropertyMarket = NonNullable<RealEstatePrices["houses"]>;
 
+type YearlyPrices = Omit<RealEstatePrices, "history">;
+
 const PRICES_URL = "https://apidf-preprod.cerema.fr/indicateurs/dv3f/prix/annuel/";
 
 /**
@@ -30,18 +32,36 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 					),
 				);
 
-				const [prices] = toArray(response.results)
+				const yearlyPrices = toArray(response.results)
 					.map((result) => {
-						return toRealEstatePrices(toRecord(result));
+						return toYearlyPrices(toRecord(result));
 					})
 					.filter((result) => {
 						return result !== undefined;
 					})
 					.toSorted((left, right) => {
-						return right.year - left.year;
+						return left.year - right.year;
 					});
 
-				return prices === undefined ? [] : [[cityCode, prices] as const];
+				const prices = yearlyPrices.at(-1);
+
+				return prices === undefined
+					? []
+					: [
+							[
+								cityCode,
+								{
+									...prices,
+									history: yearlyPrices.map(({ apartments, houses, year }) => {
+										return {
+											apartments: apartments?.medianPricePerSquareMeter,
+											houses: houses?.medianPricePerSquareMeter,
+											year,
+										};
+									}),
+								},
+							] as const,
+						];
 			},
 			source: "Cerema DV3F",
 		});
@@ -54,7 +74,7 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
  * @param result - One yearly DV3F indicator row.
  * @returns The prices, or `undefined` when the row has no usable median.
  */
-const toRealEstatePrices = (result: Record<string, unknown>): RealEstatePrices | undefined => {
+const toYearlyPrices = (result: Record<string, unknown>): undefined | YearlyPrices => {
 	const year = toNumber(result.annee);
 	const houses = toPropertyMarket(result.pxm2_median_cod111, result.nbtrans_cod111);
 	const apartments = toPropertyMarket(result.pxm2_median_cod121, result.nbtrans_cod121);

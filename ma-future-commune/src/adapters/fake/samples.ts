@@ -342,7 +342,60 @@ export const SAMPLE_EMPLOYMENT_STATISTICS: Readonly<Record<string, EmploymentSta
 	"78646": { activePopulation: 42_000, unemployedPopulation: 3000, year: 2021 },
 };
 
-export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices>> = {
+const withPriceHistory = (
+	prices: Readonly<Record<string, Omit<RealEstatePrices, "history">>>,
+): Readonly<Record<string, RealEstatePrices>> => {
+	return Object.fromEntries(
+		Object.entries(prices).map(([code, current]) => {
+			// Demo data: a steady yearly growth backwards from the current medians.
+			const history = [-3, -2, -1, 0].map((offset) => {
+				const factor = 1.04 ** offset;
+
+				return {
+					apartments:
+						current.apartments === undefined
+							? undefined
+							: Math.round(current.apartments.medianPricePerSquareMeter * factor),
+					houses:
+						current.houses === undefined
+							? undefined
+							: Math.round(current.houses.medianPricePerSquareMeter * factor),
+					year: current.year + offset,
+				};
+			});
+
+			return [code, { ...current, history }];
+		}),
+	);
+};
+
+const withRentHistory = (
+	rents: Readonly<Record<string, Omit<Rents, "history">>>,
+): Readonly<Record<string, Rents>> => {
+	return Object.fromEntries(
+		Object.entries(rents).map(([code, current]) => {
+			const history = [-3, -2, -1, 0].map((offset) => {
+				const factor = 1.03 ** offset;
+
+				return {
+					apartments:
+						current.apartments === undefined
+							? undefined
+							: Math.round(current.apartments.rentPerSquareMeter * factor * 10) / 10,
+					houses:
+						current.houses === undefined
+							? undefined
+							: Math.round(current.houses.rentPerSquareMeter * factor * 10) / 10,
+					year: current.year + offset,
+				};
+			});
+
+			return [code, { ...current, history }];
+		}),
+	);
+};
+
+export const SAMPLE_REAL_ESTATE_PRICES = withPriceHistory({
 	...Object.fromEntries(
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
@@ -357,7 +410,7 @@ export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices
 						salesCount: 100 + index * 10,
 					},
 					year: 2023,
-				} satisfies RealEstatePrices,
+				} satisfies Omit<RealEstatePrices, "history">,
 			];
 		}),
 	),
@@ -381,9 +434,9 @@ export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices
 		houses: { medianPricePerSquareMeter: 8500, salesCount: 120 },
 		year: 2023,
 	},
-};
+});
 
-export const SAMPLE_RENTS: Readonly<Record<string, Rents>> = {
+export const SAMPLE_RENTS = withRentHistory({
 	...Object.fromEntries(
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
@@ -400,7 +453,7 @@ export const SAMPLE_RENTS: Readonly<Record<string, Rents>> = {
 						rentPerSquareMeter: 10.5 + index * 0.9,
 					},
 					year: 2025,
-				} satisfies Rents,
+				} satisfies Omit<Rents, "history">,
 			];
 		}),
 	),
@@ -424,7 +477,7 @@ export const SAMPLE_RENTS: Readonly<Record<string, Rents>> = {
 		houses: { isEstimated: true, listingCount: 3, rentPerSquareMeter: 19.5 },
 		year: 2025,
 	},
-};
+});
 
 export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 	...Object.fromEntries(
