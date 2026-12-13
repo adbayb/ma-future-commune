@@ -31,7 +31,7 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="finances"
 			title="Finances de la commune"
-			description="Comptes du budget principal de la commune, en euros par habitant. Une dette élevée ou une épargne faible peut annoncer une hausse de la fiscalité locale."
+			description="Budget principal de la commune, en euros par habitant."
 			sources={[
 				{ label: "DGFiP : comptes des communes", href: DATA_SOURCES.municipalFinances },
 			]}
@@ -47,7 +47,7 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							metric: "finances.debt",
 							value: municipalFinances.debtPerResident,
 						}}
-						hint={`Encours au 31 décembre. Plus faible signifie moins de remboursements futurs. ${yearHint(municipalFinances.year) ?? ""}`}
+						hint={`Encours au 31 décembre. ${yearHint(municipalFinances.year) ?? ""}`.trim()}
 						icon="board"
 						value={formatPerResident(municipalFinances.debtPerResident)}
 					/>
@@ -57,7 +57,7 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							metric: "finances.repaymentYears",
 							value: municipalFinances.debtRepaymentYears,
 						}}
-						hint="Années d'épargne brute nécessaires pour rembourser la dette : sous 8 ans, la situation est jugée saine ; au-delà de 12 ans, critique."
+						hint="Années d'épargne pour rembourser : sain sous 8 ans, critique au-delà de 12."
 						icon="alertTriangle"
 						value={
 							municipalFinances.debtRepaymentYears === undefined
@@ -71,7 +71,7 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							metric: "finances.savings",
 							value: municipalFinances.grossSavingsPerResident,
 						}}
-						hint="Produits moins charges de fonctionnement, avant remboursement de la dette : elle finance les investissements."
+						hint="Finance les investissements."
 						icon="sparkle"
 						value={formatPerResident(municipalFinances.grossSavingsPerResident)}
 					/>
@@ -81,7 +81,7 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							metric: "finances.investment",
 							value: municipalFinances.investmentPerResident,
 						}}
-						hint="Dépenses d'équipement de l'année (voirie, écoles, bâtiments). Très variable d'une année à l'autre dans les petites communes."
+						hint="Équipements de l'année, très variable."
 						icon="pencil"
 						value={formatPerResident(municipalFinances.investmentPerResident)}
 					/>
@@ -98,7 +98,7 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="energie-construction"
 			title="Performance énergétique et construction neuve"
-			description="Étiquettes énergétiques des logements diagnostiqués et logements autorisés ces dernières années. Les diagnostics concernent surtout les biens vendus ou loués."
+			description="Étiquettes énergétiques des logements diagnostiqués (surtout vendus ou loués) et permis de construire."
 			sources={[
 				{ label: "ADEME : DPE", href: DATA_SOURCES.energyPerformance },
 				{ label: "SDES : Sitadel", href: DATA_SOURCES.buildingPermits },
@@ -118,7 +118,7 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 						hint={
 							energyPerformance === undefined
 								? undefined
-								: `Sur ${formatInteger(energyPerformance.diagnosticCount)} diagnostics depuis 2021. Plus faible est mieux : les logements G sont interdits à la location depuis 2025, les F le seront en 2028.`
+								: `Sur ${formatInteger(energyPerformance.diagnosticCount)} diagnostics. G interdits à la location depuis 2025, F en 2028.`
 						}
 						icon="alertTriangle"
 						value={formatOptional(energyPerformance?.thermalSieveShare, formatPercent)}
@@ -129,7 +129,7 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 							metric: "energy.efficient",
 							value: getEfficientShare(energyPerformance),
 						}}
-						hint="Part des diagnostics en classe A ou B."
+						hint="Part des diagnostics."
 						icon="sparkle"
 						value={formatOptional(getEfficientShare(energyPerformance), formatPercent)}
 					/>
@@ -138,7 +138,7 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 						hint={
 							buildingPermits === undefined
 								? undefined
-								: `Moyenne ${buildingPermits.fromYear}-${buildingPermits.toYear}. Un nombre élevé signale une commune qui se construit, donc une offre en hausse.`
+								: `Moyenne ${buildingPermits.fromYear}-${buildingPermits.toYear}.`
 						}
 						icon="pencil"
 						value={formatOptional(buildingPermits?.averagePerYear, formatInteger)}
@@ -149,7 +149,7 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 							metric: "building.permitsPerThousand",
 							value: buildingPermits?.perThousandDwellings,
 						}}
-						hint="Logements autorisés par an pour 1 000 logements existants."
+						hint="Autorisés par an pour 1 000 logements."
 						icon="grid"
 						value={formatOptional(buildingPermits?.perThousandDwellings, formatDecimal)}
 					/>
@@ -176,7 +176,7 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="sante"
 			title="Accès aux médecins"
-			description="Accessibilité potentielle localisée (APL) aux médecins généralistes : consultations accessibles par an et par habitant, selon l'activité des médecins et la demande des communes voisines."
+			description="Accessibilité potentielle localisée (APL) : consultations de généraliste accessibles par an et par habitant."
 			sources={[{ label: "DREES : APL", href: DATA_SOURCES.medicalAccess }]}
 		>
 			{medicalAccess !== undefined && (
@@ -191,7 +191,7 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 						<KeyFigure
 							label="APL aux généralistes"
 							compare={{ metric: "health.apl", value: medicalAccess.apl }}
-							hint={`Plus élevé indique un meilleur accès. ${yearHint(medicalAccess.year) ?? ""}`}
+							hint={yearHint(medicalAccess.year)}
 							icon="heart"
 							value={formatDecimal(medicalAccess.apl)}
 						/>
@@ -201,7 +201,7 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 								metric: "health.aplUnder65",
 								value: medicalAccess.aplUnder65,
 							}}
-							hint="Écart important avec l'APL : l'offre actuelle risque de reculer avec les départs à la retraite."
+							hint="Un écart avec l'APL annonce des départs à la retraite."
 							icon="alertTriangle"
 							value={formatDecimal(medicalAccess.aplUnder65)}
 						/>
@@ -228,7 +228,7 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="deplacements"
 			title="Déplacements domicile-travail"
-			description="Moyen de transport des actifs occupés de la commune et lieu de travail, au recensement. Une part élevée de la voiture signale une commune dépendante de l'automobile."
+			description="Moyen de transport et lieu de travail des actifs occupés."
 			sources={[{ label: "INSEE : mobilités professionnelles", href: DATA_SOURCES.insee }]}
 		>
 			{commuting !== undefined && (
@@ -239,7 +239,7 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 					<KeyFigure
 						label="Voiture"
 						compare={{ metric: "commuting.car", value: commuting.carShare }}
-						hint={`Part des actifs occupés. ${yearHint(commuting.year) ?? ""}`}
+						hint={`Part des actifs occupés. ${yearHint(commuting.year) ?? ""}`.trim()}
 						icon="list"
 						value={formatOptional(commuting.carShare, formatPercent)}
 					/>
@@ -264,7 +264,7 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 					<KeyFigure
 						label="Travail dans la commune"
 						compare={{ metric: "commuting.localWork", value: commuting.localWorkShare }}
-						hint="Part des actifs occupés qui travaillent là où ils habitent."
+						hint="Part des actifs occupés."
 						icon="assign"
 						value={formatOptional(commuting.localWorkShare, formatPercent)}
 					/>
@@ -281,7 +281,7 @@ export const LivingEnvironmentSection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="cadre-de-vie"
 			title="Cadre de vie"
-			description="Occupation du sol, climat et qualité de l'air. Le climat est celui de la station météo la plus proche, la qualité de l'air n'est publiée que pour une partie des communes."
+			description="Occupation du sol, climat (station la plus proche) et qualité de l'air (partie des communes)."
 			sources={[
 				{ label: "Corine Land Cover (OFB)", href: DATA_SOURCES.landCover },
 				{ label: "Cerema : consommation d'espaces", href: DATA_SOURCES.landConsumption },
@@ -308,7 +308,7 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 
 	return (
 		<LabeledBlock
-			label={`Occupation du sol (${landCover.year}, relevé par satellite : les petites communes sont approximatives)`}
+			label={`Occupation du sol (${landCover.year}, satellite)`}
 			icon="grid"
 		>
 			<Grid
@@ -321,7 +321,7 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 						metric: "land.natural",
 						value: landCover.naturalShare + landCover.waterShare,
 					}}
-					hint="Forêts, landes, zones humides et plans d'eau."
+					hint="Forêts, landes, zones humides, eau."
 					icon="sparkle"
 					value={formatPercent(landCover.naturalShare + landCover.waterShare)}
 				/>
@@ -337,7 +337,7 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 						metric: "land.artificialised",
 						value: landCover.artificialisedShare,
 					}}
-					hint="Bâti, routes, zones industrielles et espaces verts urbains."
+					hint="Bâti, routes, zones industrielles."
 					icon="box"
 					value={formatPercent(landCover.artificialisedShare)}
 				/>
@@ -345,7 +345,7 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 					<KeyFigure
 						label="Espaces consommés"
 						compare={{ metric: "land.consumed", value: landCover.consumedShare }}
-						hint={`Part du territoire naturel, agricole ou forestier devenu bâti entre ${consumptionPeriod.firstYear} et ${consumptionPeriod.lastYear}${landCover.consumedHectares === undefined ? "" : ` (${formatDecimal(landCover.consumedHectares)} ha)`}.`}
+						hint={`Devenus bâtis, ${consumptionPeriod.firstYear}-${consumptionPeriod.lastYear}${landCover.consumedHectares === undefined ? "" : ` (${formatDecimal(landCover.consumedHectares)} ha)`}.`}
 						icon="pencil"
 						value={formatOptional(landCover.consumedShare, formatPercent)}
 					/>
@@ -377,7 +377,7 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 							metric: "climate.sunshine",
 							value: climate.sunshineHoursPerYear,
 						}}
-						hint="Heures de soleil par an, mesurées à la station la plus proche qui les relève."
+						hint="Heures de soleil par an."
 						icon="sparkle"
 						value={formatOptional(climate.sunshineHoursPerYear, (hours) => {
 							return `${formatInteger(hours)} h / an`;
@@ -405,8 +405,7 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 				</Grid>
 				{isFar && (
 					<Typography variant="caption">
-						La station est éloignée : le relief ou la côte peuvent rendre le climat de
-						la commune différent.
+						Station éloignée : le relief ou la côte peuvent différer.
 					</Typography>
 				)}
 			</Stack>
@@ -431,7 +430,7 @@ const AirQualityFigures = ({
 				<KeyFigure
 					label="Jours d'air mauvais"
 					compare={{ metric: "air.badDays", value: airQuality.badDaysShare }}
-					hint={`Part des ${formatInteger(airQuality.observedDays)} jours observés avec un indice mauvais ou pire.`}
+					hint={`Sur ${formatInteger(airQuality.observedDays)} jours observés.`}
 					icon="alertOctagon"
 					value={formatOptional(airQuality.badDaysShare, formatPercent)}
 				/>
@@ -453,7 +452,7 @@ export const ElectionSection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="election"
 			title={`Élection présidentielle ${presidentialElection?.year ?? ""}`.trim()}
-			description="Résultats officiels des deux tours dans la commune, à titre d'information : ils n'entrent dans aucun score."
+			description="Résultats officiels des deux tours, à titre d'information : hors score."
 			sources={[
 				{ label: "Ministère de l'Intérieur", href: DATA_SOURCES.presidentialElection },
 			]}
@@ -517,7 +516,7 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 		<DataSubSection
 			id="bruit"
 			title="Bruit des avions"
-			description="Zones des plans d'exposition au bruit (PEB) des aérodromes. Les logements neufs y sont restreints, et le bruit pèse sur le confort comme sur la revente."
+			description="Plans d'exposition au bruit (PEB) des aérodromes : logements neufs restreints, confort et revente touchés."
 			sources={[
 				{ label: "DGAC : plans d'exposition au bruit", href: DATA_SOURCES.aircraftNoise },
 			]}
@@ -539,7 +538,7 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 							>
 								<KeyFigure
 									label="Zone la plus exposée"
-									hint={`Exposition ${ZONE_LABELS[aircraftNoise.zone]} (zones A à D, A étant la plus bruyante). Logements neufs restreints en A et B.`}
+									hint={`Exposition ${ZONE_LABELS[aircraftNoise.zone]} (A la plus bruyante, D la plus faible).`}
 									icon="alertOctagon"
 									value={`Zone ${aircraftNoise.zone}`}
 								/>
@@ -550,7 +549,7 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 								/>
 								<KeyFigure
 									label="Part de la commune dans la zone"
-									hint="Estimation : un faible pourcentage signifie qu'un coin de la commune seulement est concerné."
+									hint="Estimation."
 									icon="grid"
 									value={`${formatInteger(aircraftNoise.exposedAreaPercentage)} %`}
 								/>
@@ -570,10 +569,8 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 						</>
 					)}
 					<Typography variant="caption">
-						Données de 2020, certains plans ont été révisés depuis. Absence de zone ne
-						garantit pas l&apos;absence de survol. Le bruit routier et ferroviaire
-						n&apos;est pas couvert : aucune donnée nationale par commune n&apos;est
-						publiée.
+						Données de 2020, certains plans ont été révisés. Pas de zone n&apos;exclut
+						pas un survol ; bruit routier et ferroviaire non couvert.
 					</Typography>
 				</Stack>
 			)}

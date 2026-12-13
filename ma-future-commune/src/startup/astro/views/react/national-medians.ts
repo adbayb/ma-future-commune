@@ -216,7 +216,7 @@ export const METRICS = {
 		read: (profile) => {
 			return profile.education?.higherEducationShare;
 		},
-		reading: "good",
+		reading: ["plus de diplômés du supérieur", "moins de diplômés du supérieur"],
 	},
 	"education.noDiploma": {
 		difference: "points",
@@ -224,7 +224,7 @@ export const METRICS = {
 		read: (profile) => {
 			return profile.education?.noDiplomaShare;
 		},
-		reading: "bad",
+		reading: ["davantage sans diplôme", "moins sans diplôme"],
 	},
 	"energy.efficient": {
 		difference: "points",
@@ -689,7 +689,7 @@ export const compareWithMedian = ({
 		const isFavorable = (reading === "good") === isAbove;
 
 		return {
-			gap: `${gap} · ${isFavorable ? "plus favorable" : "moins favorable"}`,
+			gap: `${gap} · ${isFavorable ? "favorable" : "défavorable"}`,
 			median: format(median),
 			tone: isFavorable ? "favorable" : "unfavorable",
 		};

@@ -17,7 +17,7 @@ import { Building, PopulationAndHousing, Safety, Services } from "./building-sec
 import { CityNavigation } from "./city-navigation";
 import {
 	CellComparison,
-	ComparisonLine,
+	ComparisonChips,
 	DataSection,
 	DataSubSection,
 	KeyFigure,
@@ -166,13 +166,13 @@ export const CityPage = ({
 					<DataSection
 						id="fiscalite-finances"
 						title="Fiscalité et finances locales"
-						description="Taux votés par la commune et ses groupements, et santé financière de la commune : une dette élevée ou une épargne faible peut annoncer une hausse de la fiscalité."
+						description="Taux votés et santé financière de la commune."
 						icon="calendar"
 					>
 						<DataSubSection
 							id="fiscalite"
 							title="Fiscalité locale"
-							description="À base cadastrale égale, un taux plus élevé augmente la taxe ; le montant dépend aussi du bien."
+							description="À base égale, un taux plus élevé augmente la taxe."
 							sources={[
 								{ label: "DGFiP : fiscalité locale", href: DATA_SOURCES.taxes },
 							]}
@@ -185,13 +185,13 @@ export const CityPage = ({
 					<DataSection
 						id="construction"
 						title="Construction et rénovation"
-						description="Terrains, urbanisme, taxe d'aménagement, performance énergétique et construction neuve. Un prix ou un taux élevé augmente le coût, sans renseigner sur la constructibilité d'une parcelle."
+						description="Terrains, urbanisme, performance énergétique et construction neuve."
 						icon="pencil"
 					>
 						<DataSubSection
 							id="construire"
 							title="Terrains et urbanisme"
-							description="Prix des terrains à bâtir, taxe d'aménagement et règles d'urbanisme."
+							description="Terrains à bâtir, taxe d'aménagement, règles d'urbanisme."
 							sources={[
 								{ label: "DVF : terrains", href: DATA_SOURCES.land },
 								{
@@ -227,7 +227,7 @@ export const CityPage = ({
 					<DataSection
 						id="environnement"
 						title="Cadre de vie et nuisances"
-						description="Occupation du sol, climat, qualité de l'air et bruit des avions : le climat est celui de la station la plus proche, la qualité de l'air n'est publiée que pour une partie des communes."
+						description="Occupation du sol, climat, air et bruit."
 						icon="sparkle"
 					>
 						<LivingEnvironmentSection profile={profile} />
@@ -237,13 +237,13 @@ export const CityPage = ({
 					<DataSection
 						id="securite-risques"
 						title="Sécurité et risques"
-						description="Délinquance enregistrée et risques naturels et technologiques : à vérifier à l'échelle de la parcelle avant tout achat."
+						description="Délinquance enregistrée et risques : à vérifier à la parcelle avant tout achat."
 						icon="alertOctagon"
 					>
 						<DataSubSection
 							id="securite"
 							title="Sécurité"
-							description="Crimes et délits enregistrés par la police et la gendarmerie. Un taux inférieur indique moins de faits enregistrés relativement à la population ou aux logements, pas l'absence de risque."
+							description="Faits enregistrés par la police et la gendarmerie : un taux bas ne veut pas dire zéro risque."
 							sources={[
 								{
 									label: "SSMSI : délinquance enregistrée",
@@ -256,7 +256,7 @@ export const CityPage = ({
 						<DataSubSection
 							id="risques"
 							title="Risques naturels et technologiques"
-							description="Risques recensés sur le territoire de la commune : à vérifier à l'échelle de la parcelle avant tout achat de terrain."
+							description="Risques recensés sur la commune."
 							sources={[{ label: "Géorisques", href: DATA_SOURCES.risks }]}
 						>
 							{profile.naturalRisks && (
@@ -283,13 +283,13 @@ const MarketTheme = ({ available, profile }: ThemeProps) => {
 		<DataSection
 			id="marche-immobilier"
 			title="Marché immobilier"
-			description="Prix de vente, loyers et leur évolution : un prix élevé indique un marché plus coûteux, sans préjuger du prix d'un bien particulier."
+			description="Prix de vente, loyers et évolution."
 			icon="box"
 		>
 			<DataSubSection
 				id="immobilier"
 				title="Prix et loyers"
-				description="Prix médians au mètre carré des logements existants, loyers d'annonce et rendement brut."
+				description="Prix médians au m² (logements existants), loyers d'annonce, rendement brut."
 				sources={[
 					{ label: "Cerema : DV3F", href: DATA_SOURCES.property },
 					{ label: "Carte des loyers", href: DATA_SOURCES.rents },
@@ -305,7 +305,7 @@ const MarketTheme = ({ available, profile }: ThemeProps) => {
 			<DataSubSection
 				id="evolution-prix"
 				title="Évolution des prix et des loyers"
-				description="Prix de vente médians (DVF) et loyers d'annonce par année, pour les maisons et les appartements. Un loyer en hausse plus rapide que le prix améliore le rendement."
+				description="Médiane annuelle des ventes (DVF) et loyers d'annonce."
 				sources={[
 					{ label: "Cerema : DV3F", href: DATA_SOURCES.property },
 					{ label: "Carte des loyers", href: DATA_SOURCES.rents },
@@ -327,13 +327,13 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 		<DataSection
 			id="habitants"
 			title="Population et société"
-			description="Population, logement, revenus, emploi, éducation et vote : ces chiffres décrivent la commune, sans en expliquer les causes."
+			description="Population, logement, revenus, éducation et vote."
 			icon="assign"
 		>
 			<DataSubSection
 				id="population-logement"
 				title="Population et logement"
-				description="Dynamique démographique, âge de la population et composition du parc au recensement."
+				description="Démographie, âges et parc de logements."
 				sources={[
 					{
 						label: "API Géo : communes et population",
@@ -357,7 +357,7 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 			<DataSubSection
 				id="revenus"
 				title="Revenus et emploi"
-				description="Niveau de vie et pauvreté des ménages fiscaux (Filosofi), chômage au sens du recensement."
+				description="Niveau de vie, pauvreté et chômage."
 				sources={[{ label: "INSEE : revenus et emploi", href: DATA_SOURCES.insee }]}
 			>
 				{available.incomeAndEmployment && (
@@ -371,7 +371,7 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 								metric: "income.median",
 								value: profile.income?.medianLivingStandard,
 							}}
-							hint={`Revenu disponible par unité de consommation. ${yearHint(profile.income?.year) ?? ""}`}
+							hint={`Par unité de consommation. ${yearHint(profile.income?.year) ?? ""}`.trim()}
 							icon="sparkle"
 							value={formatOptional(
 								profile.income?.medianLivingStandard,
@@ -384,7 +384,7 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 								metric: "income.poverty",
 								value: profile.income?.povertyRate,
 							}}
-							hint="Part sous 60 % du niveau de vie médian national."
+							hint="Sous 60 % du niveau de vie médian national."
 							icon="alertTriangle"
 							value={formatOptional(profile.income?.povertyRate, formatPercent)}
 						/>
@@ -394,7 +394,7 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 								metric: "unemployment",
 								value: profile.employment?.unemploymentRate,
 							}}
-							hint={`Part des actifs sans emploi au sens du recensement. ${yearHint(profile.employment?.year) ?? ""}`}
+							hint={`Au sens du recensement. ${yearHint(profile.employment?.year) ?? ""}`.trim()}
 							icon="assign"
 							value={formatOptional(
 								profile.employment?.unemploymentRate,
@@ -407,7 +407,7 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 			<DataSubSection
 				id="education"
 				title="Niveau d'éducation"
-				description="Diplôme le plus élevé obtenu par la population de 15 ans ou plus non scolarisée : cela décrit les diplômés, pas la qualité des écoles locales."
+				description="Plus haut diplôme des 15 ans et plus non scolarisés."
 				sources={[{ label: "INSEE : recensement", href: DATA_SOURCES.insee }]}
 			>
 				{profile.education && <Education education={profile.education} />}
@@ -422,13 +422,13 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 		<DataSection
 			id="services-mobilite"
 			title="Services et mobilité"
-			description="Écoles, équipements, accès aux médecins, transports et déplacements. Des nombres plus élevés peuvent indiquer une offre plus large, sans mesurer la proximité ni la capacité."
+			description="Écoles, équipements, médecins, transports et déplacements."
 			icon="bolt"
 		>
 			<DataSubSection
 				id="ecoles"
 				title="Écoles, collèges et lycées"
-				description="Établissements ouverts, publics et privés, situés sur la commune. Le nombre ne mesure ni les places disponibles ni les établissements voisins."
+				description="Établissements publics et privés de la commune."
 				sources={[{ label: "Annuaire de l'éducation", href: DATA_SOURCES.schools }]}
 			>
 				{profile.schools && (
@@ -445,7 +445,7 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 									profile.population,
 								),
 							}}
-							hint="Comparaison pour 10 000 habitants."
+							hint="Comparé pour 10 000 habitants."
 							icon="book"
 							value={formatInteger(profile.schools.primarySchools)}
 						/>
@@ -481,7 +481,7 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 			<DataSubSection
 				id="services"
 				title="Équipements et connectivité"
-				description="Équipements recensés dans la commune et éligibilité à la fibre."
+				description="Équipements de la commune et fibre."
 				sources={[
 					{ label: "INSEE : équipements", href: DATA_SOURCES.services },
 					{ label: "Arcep : fibre", href: DATA_SOURCES.broadband },
@@ -565,12 +565,12 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 				gap={4}
 				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 			>
-				{PERSONA_SCORES.map(({ label, focus, icon, persona }) => {
+				{PERSONA_SCORES.map(({ label, icon, persona }) => {
 					return (
 						<ScoreFigure
 							key={persona}
 							label={label}
-							hint={getScoreHint(profile, persona, focus)}
+							hint={getScoreHint(profile, persona)}
 							icon={icon}
 							score={profile.benchmark.scores[persona].score}
 						/>
@@ -604,7 +604,7 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 					hint={
 						profile.landPrices === undefined
 							? undefined
-							: `Terrains à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}`
+							: `Terrain à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}.`
 					}
 					icon="grid"
 
@@ -624,7 +624,7 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 					hint={
 						profile.localTaxes === undefined
 							? undefined
-							: `Taux global voté en ${profile.localTaxes.year}. Un taux inférieur réduit la taxe à valeur locative égale.`
+							: `Taux global voté en ${profile.localTaxes.year}.`
 					}
 					icon="calendar"
 
@@ -632,7 +632,7 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 				/>
 			</Grid>
 			<Card
-				description="Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne sont pas nécessairement représentatifs."
+				description="Avis volontaires et subjectifs, pas forcément représentatifs."
 				eyebrow="Avis des habitants"
 				footer={
 					<Link
@@ -651,19 +651,16 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 const PERSONA_SCORES = [
 	{
 		label: "Score acheteur",
-		focus: "coût de la propriété (taxe foncière, prix), sécurité, santé, famille et risques",
 		icon: "box",
 		persona: "buyer",
 	},
 	{
 		label: "Score locataire",
-		focus: "emploi, prix, sécurité, transports, commerces et logement social",
 		icon: "heart",
 		persona: "tenant",
 	},
 	{
 		label: "Score investisseur",
-		focus: "demande (tension, population, vacance), solvabilité des habitants et prix d'entrée",
 		icon: "sparkle",
 		persona: "investor",
 	},
@@ -672,14 +669,13 @@ const PERSONA_SCORES = [
 const getScoreHint = (
 	profile: CityProfileOutput,
 	persona: (typeof PERSONA_SCORES)[number]["persona"],
-	focus: string,
 ) => {
 	const { coverage, score } = profile.benchmark.scores[persona];
-	const base = `Indice comparatif indicatif sur 100 (${focus}) ; plus élevé est favorable.`;
+	const base = "Indice indicatif ; plus élevé est favorable.";
 
 	return score === undefined || coverage === undefined || coverage >= 100
 		? base
-		: `${base} Calculé sur les indicateurs disponibles (${coverage} % de la pondération).`;
+		: `${base} ${coverage} % de la pondération disponible.`;
 };
 
 const getBurglaryHint = (profile: CityProfileOutput) => {
@@ -781,14 +777,12 @@ const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 				rows={rows}
 			/>
 			<Typography variant="caption">
-				Le taux de taxe foncière affiché est le taux global, qui additionne les parts de la
-				commune, de l’intercommunalité, des syndicats et des taxes spéciales : c’est lui qui
-				s’applique sur l’avis d’imposition. Certains sites n’affichent que la part
-				communale.
+				Taux global (commune, intercommunalité, syndicats et taxes spéciales), celui de
+				l’avis d’imposition.
 			</Typography>
 			{estimate.propertyTax !== undefined && (
 				<Callout title="Estimation pour une maison">
-					{`Pour une valeur locative cadastrale de ${formatEuros(estimate.rentalValue)} par an (ordre de grandeur d'une maison récente d'environ 100 m²), la taxe foncière s'élèverait à environ ${formatEuros(estimate.propertyTax)} par an${estimate.wasteCollectionTax === undefined ? "" : `, plus ${formatEuros(estimate.wasteCollectionTax)} de taxe d'ordures ménagères`}. Une construction neuve peut être exonérée de taxe foncière pendant deux ans, totalement ou partiellement selon la délibération de la commune.`}
+					{`Pour une valeur locative de ${formatEuros(estimate.rentalValue)} par an (maison récente d'environ 100 m²) : environ ${formatEuros(estimate.propertyTax)} de taxe foncière par an${estimate.wasteCollectionTax === undefined ? "" : `, plus ${formatEuros(estimate.wasteCollectionTax)} d'ordures ménagères`}. Une construction neuve peut en être exonérée deux ans.`}
 				</Callout>
 			)}
 		</Stack>
@@ -797,12 +791,12 @@ const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 
 const getRentHint = (rents: RentsOutput, market: RentsOutput["apartments"]) => {
 	if (market === undefined) {
-		return `Loyers d'annonce ${rents.year}`;
+		return `Loyers d'annonce ${rents.year}.`;
 	}
 
 	return market.isEstimated
-		? `Estimé à partir des communes voisines (${formatInteger(market.listingCount)} annonces dans la commune), charges comprises, ${rents.year}`
-		: `${formatInteger(market.listingCount)} annonces en ${rents.year}, charges comprises`;
+		? `Estimé depuis les communes voisines, ${rents.year}.`
+		: `${formatInteger(market.listingCount)} annonces, ${rents.year}.`;
 };
 
 const RealEstate = ({
@@ -877,7 +871,7 @@ const RealEstate = ({
 					<KeyFigure
 						label="Rendement locatif brut"
 						compare={{ metric: "rent.yield", value: rents.grossYield }}
-						hint="Loyer annuel d'annonce rapporté au prix d'achat médian, avant vacance, charges et impôts. Indicatif : les loyers d'annonce dépassent souvent les loyers signés."
+						hint="Loyer annuel d'annonce sur prix d'achat, avant charges et impôts."
 						icon="star"
 
 						value={formatOptional(rents.grossYield, formatPercent)}
@@ -970,7 +964,7 @@ const PriceHistory = ({
 							hint={
 								evolution === undefined
 									? undefined
-									: `Entre ${evolution.firstYear} et ${evolution.lastYear}. Un prix ou un loyer en hausse renchérit l'achat ou la location ; une baisse peut aider un acquéreur mais signaler un marché moins demandé.`
+									: `Entre ${evolution.firstYear} et ${evolution.lastYear}.`
 							}
 							icon={icon}
 							value={formatEvolution(evolution)}
@@ -1037,9 +1031,8 @@ const PriceHistory = ({
 				/>
 			)}
 			<Typography variant="caption">
-				Prix : médiane des ventes de l&apos;année (DVF), un millésime peut être masqué quand
-				les ventes sont trop peu nombreuses. Loyers : loyers d&apos;annonce prédits par la
-				carte des loyers de chaque édition, comparables d&apos;une année à l&apos;autre.
+				Prix : médiane des ventes de l&apos;année, masquée si trop peu de ventes. Loyers :
+				annonces, comparables d&apos;une année à l&apos;autre.
 			</Typography>
 		</Stack>
 	);
@@ -1085,7 +1078,7 @@ const Education = ({ education }: { education: EducationOutput }) => {
 								label={label}
 								value={Math.round(share)}
 							/>
-							<ComparisonLine comparison={comparison} />
+							<ComparisonChips comparison={comparison} />
 						</Stack>
 					);
 				})}
@@ -1176,7 +1169,7 @@ const NaturalRisks = ({
 							/>
 						)
 					}
-					hint="Zonage sismique réglementaire, de 1 à 5 : il fixe les règles de construction parasismique."
+					hint="Zone de 1 à 5 : règles parasismiques."
 					icon="alertTriangle"
 					value={formatOptional(naturalRisks.seismicZone, (zone) => {
 						return `Zone ${zone}`;
@@ -1192,7 +1185,7 @@ const NaturalRisks = ({
 							/>
 						)
 					}
-					hint="Un sol argileux se rétracte à la sécheresse et gonfle à la pluie, ce qui peut fissurer les fondations."
+					hint="Sol argileux : fissures possibles des fondations."
 					icon="droplet"
 					value={clay === undefined ? undefined : capitalize(clay.label)}
 				/>
@@ -1206,7 +1199,7 @@ const NaturalRisks = ({
 							/>
 						)
 					}
-					hint="Catégorie de 1 à 3 selon l'émission de radon du sol, un gaz à prendre en compte pour la ventilation."
+					hint="Catégorie de 1 à 3 : gaz du sol, à ventiler."
 					icon="bolt"
 					value={formatOptional(naturalRisks.radonPotential, (category) => {
 						return `Catégorie ${category}`;
@@ -1220,7 +1213,7 @@ const NaturalRisks = ({
 				<KeyFigure
 					label="Catastrophes naturelles"
 					compare={{ metric: "disasters", value: naturalRisks.naturalDisasterCount }}
-					hint={`Reconnaissances CatNat recensées depuis la création du régime en 1982${naturalRisks.naturalDisasterEvents?.at(-1) === undefined ? "" : ` ; premier événement recensé ici : ${naturalRisks.naturalDisasterEvents.at(-1)?.date}`}. Un nombre élevé traduit davantage de reconnaissances passées ; plusieurs peuvent concerner un même événement. Ce n'est pas un risque par parcelle.`}
+					hint="Reconnaissances CatNat depuis 1982 : plusieurs peuvent viser un même événement."
 					icon="alertOctagon"
 					value={formatOptional(naturalRisks.naturalDisasterCount, formatInteger)}
 				/>
@@ -1283,13 +1276,11 @@ const NaturalRisks = ({
 				title="Avant de construire"
 				variant="warning"
 			>
-				Consultez l’état des risques de votre future parcelle sur Géorisques et le plan
-				local d’urbanisme (PLU) en mairie. Dans les zones exposées au retrait-gonflement des
-				argiles, une étude géotechnique est obligatoire lors de la vente d’un terrain
-				constructible.
+				Vérifiez la parcelle sur Géorisques et le PLU en mairie. Sur sol argileux, une étude
+				géotechnique est obligatoire à la vente d’un terrain constructible.
 			</Callout>
 			<Card
-				description="Situez les risques recensés sur la carte interactive de Géorisques, centrée sur la commune."
+				description="Carte interactive de Géorisques, centrée sur la commune."
 				eyebrow="Carte des risques"
 				footer={
 					<Link
