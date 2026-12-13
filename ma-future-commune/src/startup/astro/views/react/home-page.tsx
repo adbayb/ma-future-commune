@@ -73,7 +73,7 @@ const STEPS = [
 	},
 ] as const;
 
-const POPULAR_CITIES_COUNT = 8;
+const POPULAR_CITIES_COUNT = 5;
 
 export const HomePage = ({
 	children,
@@ -119,44 +119,46 @@ export const HomePage = ({
 					>
 						<Stack
 							alignItems="stretch"
-							gap={4}
+							gap={5}
 						>
 							{children}
-							<Stack
-								alignItems="stretch"
-								gap={2}
+							<Box
+								as="ul"
+								alignItems="center"
+								display="flex"
+								flexWrap="wrap"
+								gap={4}
+								unsafe_style={{ listStyle: "none", margin: 0, padding: 0 }}
 							>
-								<Typography variant="body">Les plus peuplées</Typography>
-								<Box
-									as="ul"
-									display="flex"
-									flexWrap="wrap"
-									gap={4}
-									unsafe_style={{ listStyle: "none", margin: 0, padding: 0 }}
-								>
-									{popularCities.map((city) => {
-										return (
-											<Box
-												as="li"
-												key={city.code}
-											>
-												<Link
-													hasTrailingIcon={false}
-													href={getCityHref(baseUrl, city.slug)}
-												>
-													{city.name}
-												</Link>
-											</Box>
-										);
-									})}
+								<Box as="li">
+									<Typography
+										color="foregroundSecondary"
+										variant="body"
+									>
+										Populaires :
+									</Typography>
 								</Box>
-							</Stack>
-							<Link
-								href={toHref(baseUrl, "villes/")}
-								icon="list"
-							>
-								Parcourir toutes les communes par département
-							</Link>
+								{popularCities.map((city) => {
+									return (
+										<Box
+											as="li"
+											key={city.code}
+										>
+											<Link
+												hasTrailingIcon={false}
+												href={getCityHref(baseUrl, city.slug)}
+											>
+												{city.name}
+											</Link>
+										</Box>
+									);
+								})}
+								<Box as="li">
+									<Link href={toHref(baseUrl, "villes/")}>
+										Toutes les communes
+									</Link>
+								</Box>
+							</Box>
 						</Stack>
 					</Card>
 				</Stack>

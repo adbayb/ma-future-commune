@@ -21,6 +21,16 @@ import {
 	SAMPLE_RENTS,
 	SAMPLE_SCHOOL_OFFER,
 } from "../../adapters/fake/samples";
+import { SAMPLE_AIR_QUALITY } from "../../adapters/fake/samples-air-quality";
+import { SAMPLE_AIRCRAFT_NOISE } from "../../adapters/fake/samples-aircraft-noise";
+import { SAMPLE_BUILDING_PERMITS } from "../../adapters/fake/samples-building-permits";
+import { SAMPLE_CLIMATE } from "../../adapters/fake/samples-climate";
+import { SAMPLE_COMMUTING } from "../../adapters/fake/samples-commuting";
+import { SAMPLE_ENERGY_PERFORMANCE } from "../../adapters/fake/samples-energy-performance";
+import { SAMPLE_LAND_COVER } from "../../adapters/fake/samples-land-cover";
+import { SAMPLE_MEDICAL_ACCESS } from "../../adapters/fake/samples-medical-access";
+import { SAMPLE_MUNICIPAL_FINANCES } from "../../adapters/fake/samples-municipal-finances";
+import { SAMPLE_PRESIDENTIAL_ELECTION } from "../../adapters/fake/samples-presidential-election";
 import type { City } from "../domain/city";
 import type { CrimeStatistics } from "../domain/crime-statistics";
 import { GetCityProfiles } from "./get-city-profiles";
@@ -51,21 +61,31 @@ const toCrime = (rate: number, count: number): CrimeStatistics => {
 const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> = {}) => {
 	return new GetCityProfiles({
 		ageStructure: new FakeCityDataLookupAdapter(SAMPLE_AGE_STRUCTURE),
+		aircraftNoise: new FakeCityDataLookupAdapter(SAMPLE_AIRCRAFT_NOISE),
+		airQuality: new FakeCityDataLookupAdapter(SAMPLE_AIR_QUALITY),
 		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
+		buildingPermits: new FakeCityDataLookupAdapter(SAMPLE_BUILDING_PERMITS),
 		cityDirectory: new FakeCityDirectoryAdapter(),
+		climate: new FakeCityDataLookupAdapter(SAMPLE_CLIMATE),
+		commuting: new FakeCityDataLookupAdapter(SAMPLE_COMMUTING),
 		crimeStatistics: new FakeCityDataLookupAdapter(SAMPLE_CRIME_STATISTICS),
 		developmentTax: new FakeCityDataLookupAdapter(SAMPLE_DEVELOPMENT_TAX),
 		educationStatistics: new FakeCityDataLookupAdapter(SAMPLE_EDUCATION_STATISTICS),
 		employmentStatistics: new FakeCityDataLookupAdapter(SAMPLE_EMPLOYMENT_STATISTICS),
+		energyPerformance: new FakeCityDataLookupAdapter(SAMPLE_ENERGY_PERFORMANCE),
 		housingStock: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_STOCK),
 		housingZoning: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_ZONES),
 		incomeStatistics: new FakeCityDataLookupAdapter(SAMPLE_INCOME_STATISTICS),
+		landCover: new FakeCityDataLookupAdapter(SAMPLE_LAND_COVER),
 		landSales: new FakeCityDataLookupAdapter(SAMPLE_LAND_SALES),
 		localServices: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_SERVICES),
 		localTaxRates: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_TAX_RATES),
+		medicalAccess: new FakeCityDataLookupAdapter(SAMPLE_MEDICAL_ACCESS),
+		municipalFinances: new FakeCityDataLookupAdapter(SAMPLE_MUNICIPAL_FINANCES),
 		naturalRisks: new FakeCityDataLookupAdapter(SAMPLE_NATURAL_RISKS),
 		planningDocument: new FakeCityDataLookupAdapter(SAMPLE_PLANNING_DOCUMENTS),
 		populationHistory: new FakeCityDataLookupAdapter(SAMPLE_POPULATION_HISTORY),
+		presidentialElection: new FakeCityDataLookupAdapter(SAMPLE_PRESIDENTIAL_ELECTION),
 		realEstatePrices: new FakeCityDataLookupAdapter(SAMPLE_REAL_ESTATE_PRICES),
 		rents: new FakeCityDataLookupAdapter(SAMPLE_RENTS),
 		schoolOffer: new FakeCityDataLookupAdapter(SAMPLE_SCHOOL_OFFER),
@@ -276,5 +296,47 @@ describe("getCityProfiles with fake adapters", () => {
 			vacancyShare: 8.2,
 			year: 2022,
 		});
+	});
+});
+
+describe("getCityProfiles with the living-conditions sources", () => {
+	test("should expose the derived sections of a commune that has every source", async () => {
+		const profile = await getProfile("nantes-44109");
+
+		expect(profile?.municipalFinances?.debtRepaymentYears).toBeGreaterThanOrEqual(0);
+		expect(profile?.medicalAccess?.isDesert).toBe(false);
+		expect(profile?.energyPerformance?.diagnosticCount).toBeGreaterThan(0);
+		expect(profile?.commuting?.carShare).toBeLessThan(100);
+		expect(profile?.landCover?.artificialisedShare).toBeGreaterThan(0);
+		expect(profile?.buildingPermits?.averagePerYear).toBeGreaterThan(0);
+		expect(profile?.presidentialElection?.rounds).toHaveLength(2);
+	});
+
+	test("should keep a commune without any of these sources", async () => {
+		const profile = await getProfile("nantes-44109", {
+			airQuality: new FakeCityDataLookupAdapter({}),
+			climate: new FakeCityDataLookupAdapter({}),
+			municipalFinances: new FakeCityDataLookupAdapter({}),
+		});
+
+		expect(profile?.airQuality).toBeUndefined();
+		expect(profile?.climate).toBeUndefined();
+		expect(profile?.municipalFinances).toBeUndefined();
+	});
+});
+
+describe("getCityProfiles with aircraft noise", () => {
+	test("should expose the exposure level of a commune under a noise exposure plan", async () => {
+		const profile = await getProfile("nantes-44109");
+
+		expect(profile?.aircraftNoise).toMatchObject({ level: 1, zone: "C" });
+	});
+
+	test("should leave a commune without plan unexposed", async () => {
+		const profile = await getProfile("nantes-44109", {
+			aircraftNoise: new FakeCityDataLookupAdapter({}),
+		});
+
+		expect(profile?.aircraftNoise).toBeUndefined();
 	});
 });

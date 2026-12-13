@@ -182,32 +182,145 @@ const transport = z.object({
 	source: z.enum(["ile-de-france-mobilites", "sncf"]),
 });
 
+const aircraftNoise = z.object({
+	airports: z.array(text),
+	exposedAreaPercentage: number,
+	level: number,
+	year: number,
+	zone: z.enum(["A", "B", "C", "D"]),
+});
+
+const airQuality = z.object({
+	badDaysShare: optionalNumber,
+	goodDaysShare: optionalNumber,
+	meanIndex: number,
+	observedDays: number,
+	year: number,
+});
+
+const buildingPermits = z.object({
+	averagePerYear: number,
+	fromYear: number,
+	perThousandDwellings: optionalNumber,
+	toYear: number,
+});
+
+const climate = z.object({
+	annualRainfallMm: number,
+	frostDaysPerYear: optionalNumber,
+	hotDaysPerYear: optionalNumber,
+	meanTemperatureCelsius: number,
+	period: text,
+	stationAltitudeM: optionalNumber,
+	stationDistanceKm: number,
+	stationName: text,
+	sunshineHoursPerYear: optionalNumber,
+	sunshineStationDistanceKm: optionalNumber,
+});
+
+const commuting = z.object({
+	activeModesShare: optionalNumber,
+	carShare: optionalNumber,
+	employedResidents: number,
+	localWorkShare: optionalNumber,
+	publicTransportShare: optionalNumber,
+	year: number,
+});
+
+const energyClasses = z.object({
+	A: number,
+	B: number,
+	C: number,
+	D: number,
+	E: number,
+	F: number,
+	G: number,
+});
+
+const energyPerformance = z.object({
+	diagnosticCount: number,
+	dwellingsByClass: energyClasses,
+	thermalSieveShare: optionalNumber,
+	year: number,
+});
+
+const landCover = z.object({
+	agriculturalShare: number,
+	artificialisedShare: number,
+	consumedHectares: optionalNumber,
+	consumedShare: optionalNumber,
+	consumptionPeriod: optional(z.object({ firstYear: number, lastYear: number })),
+	naturalShare: number,
+	waterShare: number,
+	year: number,
+});
+
+const medicalAccess = z.object({
+	apl: number,
+	aplUnder65: number,
+	isDesert: z.boolean(),
+	year: number,
+});
+
+const municipalFinances = z.object({
+	annuityPerResident: number,
+	debtPerResident: number,
+	debtRepaymentYears: optionalNumber,
+	grossSavingsPerResident: number,
+	investmentPerResident: number,
+	operatingExpensePerResident: number,
+	operatingIncomePerResident: number,
+	population: number,
+	year: number,
+});
+
+const electionCandidate = z.object({ name: text, share: number, votes: number });
+
+const electionRound = z.object({
+	blankOrNullShare: number,
+	candidates: z.array(electionCandidate),
+	round: z.union([z.literal(1), z.literal(2)]),
+	turnout: number,
+});
+
+const presidentialElection = z.object({ rounds: z.array(electionRound), year: number });
+
 const profileSchema = z.object({
 	name: text,
 	age: optional(age),
+	aircraftNoise: optional(aircraftNoise),
+	airQuality: optional(airQuality),
 	areaKm2: optionalNumber,
 	benchmark,
 	broadband: optional(broadband),
+	buildingPermits: optional(buildingPermits),
 	center: optional(z.object({ latitude: number, longitude: number })),
+	climate: optional(climate),
 	code: text,
+	commuting: optional(commuting),
 	crime: optional(crime),
 	density: optionalNumber,
 	department: territory,
 	developmentTax: optional(developmentTax),
 	education: optional(education),
 	employment: optional(employment),
+	energyPerformance: optional(energyPerformance),
 	housing: optional(housing),
 	housingZone: optional(housingZone),
 	income: optional(income),
 	intercommunality: optional(territory),
+	landCover: optional(landCover),
 	landPrices: optional(landPrices),
 	localServices: optional(localServices),
 	localTaxes: optional(localTaxes),
+	medicalAccess: optional(medicalAccess),
+	municipalFinances: optional(municipalFinances),
 	naturalRisks: optional(naturalRisks),
 	planningDocument: optional(planningDocument),
 	population: number,
 	populationTrend: optional(populationTrend),
 	postalCodes: z.array(text),
+	presidentialElection: optional(presidentialElection),
 	realEstate: optional(realEstate),
 	region: optional(territory),
 	rents: optional(rents),

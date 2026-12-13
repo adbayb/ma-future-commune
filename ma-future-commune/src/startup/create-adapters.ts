@@ -1,11 +1,16 @@
+import { AdemeEnergyPerformanceAdapter } from "../adapters/ademe/energy-performance-adapter";
 import { ArcepBroadbandCoverageAdapter } from "../adapters/arcep/broadband-coverage-adapter";
+import { AtmoFranceAirQualityAdapter } from "../adapters/atmo-france/air-quality-adapter";
 import { CeremaDv3fRealEstatePricesAdapter } from "../adapters/cerema-dv3f/real-estate-prices-adapter";
 import { DataEconomieGouvDevelopmentTaxAdapter } from "../adapters/data-economie-gouv/development-tax-adapter";
 import { DataEconomieGouvLocalTaxRatesAdapter } from "../adapters/data-economie-gouv/local-tax-rates-adapter";
+import { DataEconomieGouvMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/municipal-finances-adapter";
 import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/school-offer-adapter";
 import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/crime-statistics-adapter";
 import { DataGouvHousingZoningAdapter } from "../adapters/data-gouv-tabular/housing-zoning-adapter";
 import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/rents-adapter";
+import { DgacPebAircraftNoiseAdapter } from "../adapters/dgac-peb/aircraft-noise-adapter";
+import { DreesMedicalAccessAdapter } from "../adapters/drees/medical-access-adapter";
 import { FakeCityDataLookupAdapter } from "../adapters/fake/city-data-lookup";
 import { FakeCityDirectoryAdapter } from "../adapters/fake/city-directory-adapter";
 import {
@@ -29,6 +34,16 @@ import {
 	SAMPLE_SCHOOL_OFFER,
 	SAMPLE_TRANSPORT,
 } from "../adapters/fake/samples";
+import { SAMPLE_AIR_QUALITY } from "../adapters/fake/samples-air-quality";
+import { SAMPLE_AIRCRAFT_NOISE } from "../adapters/fake/samples-aircraft-noise";
+import { SAMPLE_BUILDING_PERMITS } from "../adapters/fake/samples-building-permits";
+import { SAMPLE_CLIMATE } from "../adapters/fake/samples-climate";
+import { SAMPLE_COMMUTING } from "../adapters/fake/samples-commuting";
+import { SAMPLE_ENERGY_PERFORMANCE } from "../adapters/fake/samples-energy-performance";
+import { SAMPLE_LAND_COVER } from "../adapters/fake/samples-land-cover";
+import { SAMPLE_MEDICAL_ACCESS } from "../adapters/fake/samples-medical-access";
+import { SAMPLE_MUNICIPAL_FINANCES } from "../adapters/fake/samples-municipal-finances";
+import { SAMPLE_PRESIDENTIAL_ELECTION } from "../adapters/fake/samples-presidential-election";
 import { GeoApiGouvCityDirectoryAdapter } from "../adapters/geo-api-gouv/city-directory-adapter";
 import { GeoDvfLandSalesAdapter } from "../adapters/geo-dvf/land-sales-adapter";
 import { GeoportailUrbanismePlanningDocumentAdapter } from "../adapters/geoportail-urbanisme/planning-document-adapter";
@@ -42,6 +57,7 @@ import {
 import type { HttpClientOptions } from "../adapters/http";
 import { IleDeFranceMobilitesTransportAdapter } from "../adapters/ile-de-france-mobilites/transport-adapter";
 import { InseeMelodiAgeStructureAdapter } from "../adapters/insee-melodi/age-structure-adapter";
+import { InseeMelodiCommutingAdapter } from "../adapters/insee-melodi/commuting-adapter";
 import { InseeMelodiEducationStatisticsAdapter } from "../adapters/insee-melodi/education-statistics-adapter";
 import { InseeMelodiEmploymentStatisticsAdapter } from "../adapters/insee-melodi/employment-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "../adapters/insee-melodi/housing-stock-adapter";
@@ -49,6 +65,10 @@ import { InseeMelodiIncomeStatisticsAdapter } from "../adapters/insee-melodi/inc
 import { InseeMelodiLocalServicesAdapter } from "../adapters/insee-melodi/local-services-adapter";
 import { createMelodiFileSource } from "../adapters/insee-melodi/melodi-file-source";
 import { InseeMelodiPopulationHistoryAdapter } from "../adapters/insee-melodi/population-history-adapter";
+import { MeteoFranceClimateAdapter } from "../adapters/meteo-france/climate-adapter";
+import { MinistereInterieurPresidentialElectionAdapter } from "../adapters/ministere-interieur/presidential-election-adapter";
+import { OfbCeremaLandCoverAdapter } from "../adapters/ofb-cerema/land-cover-adapter";
+import { SdesBuildingPermitsAdapter } from "../adapters/sdes-sitadel/building-permits-adapter";
 import { SncfTransportAdapter } from "../adapters/sncf/transport-adapter";
 import type { GetCityProfiles } from "../hexagon";
 
@@ -60,21 +80,31 @@ const LAND_SALES_YEAR_COUNT = 3;
 export const createFakeAdapters = (): GetCityProfilesDependencies => {
 	return {
 		ageStructure: new FakeCityDataLookupAdapter(SAMPLE_AGE_STRUCTURE),
+		aircraftNoise: new FakeCityDataLookupAdapter(SAMPLE_AIRCRAFT_NOISE),
+		airQuality: new FakeCityDataLookupAdapter(SAMPLE_AIR_QUALITY),
 		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
+		buildingPermits: new FakeCityDataLookupAdapter(SAMPLE_BUILDING_PERMITS),
 		cityDirectory: new FakeCityDirectoryAdapter(),
+		climate: new FakeCityDataLookupAdapter(SAMPLE_CLIMATE),
+		commuting: new FakeCityDataLookupAdapter(SAMPLE_COMMUTING),
 		crimeStatistics: new FakeCityDataLookupAdapter(SAMPLE_CRIME_STATISTICS),
 		developmentTax: new FakeCityDataLookupAdapter(SAMPLE_DEVELOPMENT_TAX),
 		educationStatistics: new FakeCityDataLookupAdapter(SAMPLE_EDUCATION_STATISTICS),
 		employmentStatistics: new FakeCityDataLookupAdapter(SAMPLE_EMPLOYMENT_STATISTICS),
+		energyPerformance: new FakeCityDataLookupAdapter(SAMPLE_ENERGY_PERFORMANCE),
 		housingStock: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_STOCK),
 		housingZoning: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_ZONES),
 		incomeStatistics: new FakeCityDataLookupAdapter(SAMPLE_INCOME_STATISTICS),
+		landCover: new FakeCityDataLookupAdapter(SAMPLE_LAND_COVER),
 		landSales: new FakeCityDataLookupAdapter(SAMPLE_LAND_SALES),
 		localServices: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_SERVICES),
 		localTaxRates: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_TAX_RATES),
+		medicalAccess: new FakeCityDataLookupAdapter(SAMPLE_MEDICAL_ACCESS),
+		municipalFinances: new FakeCityDataLookupAdapter(SAMPLE_MUNICIPAL_FINANCES),
 		naturalRisks: new FakeCityDataLookupAdapter(SAMPLE_NATURAL_RISKS),
 		planningDocument: new FakeCityDataLookupAdapter(SAMPLE_PLANNING_DOCUMENTS),
 		populationHistory: new FakeCityDataLookupAdapter(SAMPLE_POPULATION_HISTORY),
+		presidentialElection: new FakeCityDataLookupAdapter(SAMPLE_PRESIDENTIAL_ELECTION),
 		realEstatePrices: new FakeCityDataLookupAdapter(SAMPLE_REAL_ESTATE_PRICES),
 		rents: new FakeCityDataLookupAdapter(SAMPLE_RENTS),
 		schoolOffer: new FakeCityDataLookupAdapter(SAMPLE_SCHOOL_OFFER),
@@ -118,10 +148,20 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 
 	return {
 		ageStructure: new InseeMelodiAgeStructureAdapter(inseeMelodi),
+		aircraftNoise: new DgacPebAircraftNoiseAdapter(jsonClient({ timeoutMs: 120_000 })),
+		airQuality: new AtmoFranceAirQualityAdapter(createTextClient({ timeoutMs: 300_000 })),
 		broadbandCoverage: new ArcepBroadbandCoverageAdapter(
 			createTextClient({ timeoutMs: 120_000 }),
 		),
+		buildingPermits: new SdesBuildingPermitsAdapter(
+			createTextClient({ concurrency: 1, timeoutMs: 600_000 }),
+		),
 		cityDirectory: new GeoApiGouvCityDirectoryAdapter({ getJson: geoApi }),
+		climate: new MeteoFranceClimateAdapter({
+			getJson: jsonClient({ timeoutMs: 120_000 }),
+			getText: createTextClient({ concurrency: 8 }),
+		}),
+		commuting: new InseeMelodiCommutingAdapter(inseeMelodi),
 		crimeStatistics: new DataGouvCrimeStatisticsAdapter(dataGouvTabular),
 		developmentTax: new DataEconomieGouvDevelopmentTaxAdapter(
 			dataEconomie,
@@ -129,9 +169,11 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		),
 		educationStatistics: new InseeMelodiEducationStatisticsAdapter(inseeMelodi),
 		employmentStatistics: new InseeMelodiEmploymentStatisticsAdapter(inseeMelodi),
+		energyPerformance: new AdemeEnergyPerformanceAdapter(jsonClient({ concurrency: 4 })),
 		housingStock: new InseeMelodiHousingStockAdapter(inseeMelodi),
 		housingZoning: new DataGouvHousingZoningAdapter(dataGouvTabular),
 		incomeStatistics: new InseeMelodiIncomeStatisticsAdapter(inseeMelodi),
+		landCover: new OfbCeremaLandCoverAdapter(createTextClient({ timeoutMs: 120_000 })),
 		landSales: new GeoDvfLandSalesAdapter({
 			getBytes: createBytesClient({ concurrency: 2, timeoutMs: 120_000 }),
 			getText: createTextClient({ concurrency: 2 }),
@@ -141,12 +183,23 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		}),
 		localServices: new InseeMelodiLocalServicesAdapter(inseeMelodi),
 		localTaxRates: new DataEconomieGouvLocalTaxRatesAdapter(dataEconomie),
+		medicalAccess: new DreesMedicalAccessAdapter({
+			getBytes: createBytesClient({ timeoutMs: 120_000 }),
+			getJson: jsonClient({ concurrency: 2 }),
+		}),
+		municipalFinances: new DataEconomieGouvMunicipalFinancesAdapter(
+			dataEconomie,
+			createTextClient({ timeoutMs: 120_000 }),
+		),
 		naturalRisks: new GeorisquesNaturalRisksAdapter(jsonClient({ concurrency: 8, retries: 5 })),
 		planningDocument: new GeoportailUrbanismePlanningDocumentAdapter({
 			getGeoJson: geoApi,
 			getGpuJson: jsonClient({ concurrency: 4 }),
 		}),
 		populationHistory: new InseeMelodiPopulationHistoryAdapter(inseeMelodi),
+		presidentialElection: new MinistereInterieurPresidentialElectionAdapter(
+			createBytesClient({ concurrency: 2, retries: 3, timeoutMs: 120_000 }),
+		),
 		realEstatePrices: new CeremaDv3fRealEstatePricesAdapter(jsonClient({ concurrency: 4 })),
 		rents: new DataGouvRentsAdapter(dataGouvTabular),
 		schoolOffer: new DataEducationGouvSchoolOfferAdapter(jsonClient({ concurrency: 2 })),

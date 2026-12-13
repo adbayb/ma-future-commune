@@ -31,6 +31,15 @@ import {
 	toHref,
 	yearHint,
 } from "./format";
+import {
+	CommutingSection,
+	ElectionSection,
+	FinancesSection,
+	HealthSection,
+	HousingQualitySection,
+	LivingEnvironmentSection,
+	NoiseSection,
+} from "./living-sections";
 import { PageLayout } from "./page-layout";
 import { TransportSection } from "./transport-section";
 
@@ -306,6 +315,18 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 
 				<TransportSection transport={profile.transport} />
 
+				<CommutingSection profile={profile} />
+
+				<HealthSection profile={profile} />
+
+				<HousingQualitySection profile={profile} />
+
+				<FinancesSection profile={profile} />
+
+				<LivingEnvironmentSection profile={profile} />
+
+				<NoiseSection profile={profile} />
+
 				<DataSection
 					id="securite"
 					title="Sécurité"
@@ -332,6 +353,8 @@ export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: C
 						/>
 					)}
 				</DataSection>
+
+				<ElectionSection profile={profile} />
 			</Stack>
 		</PageLayout>
 	);

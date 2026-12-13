@@ -8,6 +8,19 @@ import type { SearchIndex } from "./search-index";
 const MAX_SUGGESTIONS = 30;
 const IDLE_LOAD_DELAY_MS = 1000;
 
+// The card eyebrow already names the field: keep the label for assistive technologies only.
+const VISUALLY_HIDDEN = {
+	border: 0,
+	clip: "rect(0 0 0 0)",
+	height: 1,
+	margin: -1,
+	overflow: "hidden",
+	padding: 0,
+	position: "absolute",
+	whiteSpace: "nowrap",
+	width: 1,
+} as const;
+
 type CitySearchProps = {
 	baseUrl: string;
 	options: { label: string; value: string }[];
@@ -60,7 +73,12 @@ export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps
 					void loadIndex();
 				}}
 			>
-				<label htmlFor="commune-select">Commune</label>
+				<label
+					htmlFor="commune-select"
+					style={VISUALLY_HIDDEN}
+				>
+					Rechercher une commune
+				</label>
 				<Combobox
 					id="commune-select"
 					maxVisibleOptions={MAX_SUGGESTIONS}
@@ -70,7 +88,7 @@ export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps
 						globalThis.location.assign(href);
 					}}
 					options={options}
-					placeholder="Rechercher une commune"
+					placeholder="Nom de la commune, par exemple Nantes"
 					value={selectedCity}
 				/>
 			</Box>

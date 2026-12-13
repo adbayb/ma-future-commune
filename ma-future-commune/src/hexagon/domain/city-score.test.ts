@@ -4,16 +4,23 @@ import type { ScoreInput } from "./city-score";
 
 const city = (index: number): ScoreInput => {
 	return {
+		aircraftNoise: { value: index, year: 0 },
 		burglary: { value: index, year: 2025 },
+		carShare: { value: index, year: 2025 },
 		childcare: { value: index, year: 2025 },
 		code: String(index),
+		debtYears: { value: index, year: 2025 },
 		dentists: { value: index, year: 2025 },
 		disasters: { value: index, year: 0 },
 		doctors: { value: index, year: 2025 },
 		fibre: { value: 100 - index, year: 2025 },
+		greenShare: { value: 100 - index, year: 2025 },
 		grossYield: { value: 100 - index, year: 2025 },
 		hazards: { value: index, year: 0 },
+		hotDays: { value: index, year: 2025 },
 		income: { value: 100 - index, year: 2021 },
+		medicalAccess: { value: 100 - index, year: 2025 },
+		newHomes: { value: 100 - index, year: 2025 },
 		pharmacies: { value: index, year: 2025 },
 		population: 1000,
 		populationTrend: { value: 100 - index, year: 0 },
@@ -23,9 +30,11 @@ const city = (index: number): ScoreInput => {
 		schools: { value: index, year: 0 },
 		socialHousing: { value: index, year: 2021 },
 		stations: { value: index, year: 2025 },
+		sunshine: { value: 100 - index, year: 2025 },
 		supermarkets: { value: index, year: 2025 },
 		tax: { value: index, year: 2025 },
 		tension: { value: 9 - index, year: 0 },
+		thermalSieve: { value: index, year: 2025 },
 		unemployment: { value: index, year: 2021 },
 		vacancy: { value: index, year: 2021 },
 	};
@@ -33,16 +42,23 @@ const city = (index: number): ScoreInput => {
 
 const empty = (code: string, population = 1000): ScoreInput => {
 	return {
+		aircraftNoise: undefined,
 		burglary: undefined,
+		carShare: undefined,
 		childcare: undefined,
 		code,
+		debtYears: undefined,
 		dentists: undefined,
 		disasters: undefined,
 		doctors: undefined,
 		fibre: undefined,
+		greenShare: undefined,
 		grossYield: undefined,
 		hazards: undefined,
+		hotDays: undefined,
 		income: undefined,
+		medicalAccess: undefined,
+		newHomes: undefined,
 		pharmacies: undefined,
 		population,
 		populationTrend: undefined,
@@ -52,9 +68,11 @@ const empty = (code: string, population = 1000): ScoreInput => {
 		schools: undefined,
 		socialHousing: undefined,
 		stations: undefined,
+		sunshine: undefined,
 		supermarkets: undefined,
 		tax: undefined,
 		tension: undefined,
+		thermalSieve: undefined,
 		unemployment: undefined,
 		vacancy: undefined,
 	};
@@ -131,24 +149,26 @@ describe(benchmarkCities, () => {
 			...cities(),
 			{
 				...empty("10"),
+				debtYears: { value: 5, year: 2025 },
 				disasters: { value: 1, year: 0 },
 				hazards: { value: 1, year: 0 },
 				populationTrend: { value: 50, year: 0 },
 				tax: { value: 5, year: 2025 },
 				tension: { value: 4, year: 0 },
+				thermalSieve: { value: 5, year: 2025 },
 				unemployment: { value: 5, year: 2021 },
 				vacancy: { value: 5, year: 2021 },
 			},
 		]);
 
-		expect(results.get("10")?.scores.investor.coverage).toBe(64);
+		expect(results.get("10")?.scores.investor.coverage).toBe(66);
 		expect(results.get("10")?.scores.investor.score).toBeDefined();
 	});
 
 	test("should rescale the weights when an indicator is missing", () => {
 		const results = benchmarkCities([...cities(), { ...city(10), burglary: undefined }]);
 
-		expect(results.get("10")?.scores.buyer.coverage).toBe(85);
+		expect(results.get("10")?.scores.buyer.coverage).toBe(89);
 		expect(results.get("10")?.burglaryComparison).toBeUndefined();
 		expect(results.get("10")?.scores.buyer.score).toBeDefined();
 	});
@@ -170,9 +190,46 @@ describe(benchmarkCities, () => {
 			},
 		]);
 
-		expect(results.get("10")?.scores.buyer).toStrictEqual({ coverage: 35, score: undefined });
-		expect(results.get("11")?.scores.buyer).toStrictEqual({ coverage: 40, score: undefined });
-		expect(results.get("11")?.scores.tenant).toStrictEqual({ coverage: 15, score: undefined });
+		expect(results.get("10")?.scores.buyer).toStrictEqual({ coverage: 25, score: undefined });
+		expect(results.get("11")?.scores.buyer).toStrictEqual({ coverage: 30, score: undefined });
+		expect(results.get("11")?.scores.tenant).toStrictEqual({ coverage: 12, score: undefined });
+	});
+
+	test("should penalise a commune whose municipal debt and thermal sieves are worse than its peers", () => {
+		const peers = cities();
+		const indebted = { ...city(5), debtYears: { value: 1000, year: 2025 } };
+		const sieve = { ...city(5), code: "sieve", thermalSieve: { value: 1000, year: 2025 } };
+		const unaffected = { ...city(5), code: "reference" };
+		const results = benchmarkCities([...peers, indebted, sieve, unaffected]);
+		const reference = results.get("reference")?.scores;
+
+		expect(reference?.buyer.score).toBeDefined();
+		expect(results.get("5")?.scores.buyer.score).toBeLessThan(reference?.buyer.score as number);
+
+		expect(results.get("sieve")?.scores.investor.score).toBeLessThan(
+			reference?.investor.score as number,
+		);
+	});
+
+	test("should penalise a commune exposed to aircraft noise compared to the unexposed ones", () => {
+		const unexposed = cities().map((input) => {
+			return Object.assign(input, {
+				aircraftNoise: {
+					value: 0,
+					year: 0,
+				},
+			});
+		});
+
+		const exposed = { ...city(5), aircraftNoise: { value: 3, year: 0 }, code: "exposed" };
+		const reference = { ...city(5), aircraftNoise: { value: 0, year: 0 }, code: "reference" };
+		const results = benchmarkCities([...unexposed, exposed, reference]);
+
+		for (const persona of ["buyer", "investor", "tenant"] as const) {
+			expect(results.get("exposed")?.scores[persona].score).toBeLessThan(
+				results.get("reference")?.scores[persona].score as number,
+			);
+		}
 	});
 
 	test("should rank facilities among communes of the same size", () => {

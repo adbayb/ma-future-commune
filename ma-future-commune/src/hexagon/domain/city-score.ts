@@ -23,21 +23,35 @@ export type CityBenchmark = {
 };
 
 export type ScoreInput = {
+	/** Aircraft noise exposure level, from 0 (none known) to 3 (zone A of a noise exposure plan). */
+	aircraftNoise: Measurement | undefined;
 	burglary: Measurement | undefined;
+	/** Share of employed residents commuting by car, in percent. */
+	carShare: Measurement | undefined;
 	childcare: Measurement | undefined;
 	code: string;
+	/** Years of gross savings needed to repay the municipal debt. */
+	debtYears: Measurement | undefined;
 	dentists: Measurement | undefined;
 	/** Natural disaster orders recorded for the commune. */
 	disasters: Measurement | undefined;
 	doctors: Measurement | undefined;
 	/** Share of premises eligible to fibre. */
 	fibre: Measurement | undefined;
+	/** Share of natural areas and water in the territory, in percent. */
+	greenShare: Measurement | undefined;
 	/** Yearly asking rent over the median sale price, in percent. */
 	grossYield: Measurement | undefined;
 	/** Physical hazard exposure (seismic zone and clay shrink-swell), from 0 (none) to 2. */
 	hazards: Measurement | undefined;
+	/** Days per year at 30 °C or more. */
+	hotDays: Measurement | undefined;
 	/** Median living standard per consumption unit, in euros per year. */
 	income: Measurement | undefined;
+	/** Accessibility to general practitioners (APL), in consultations per year and inhabitant. */
+	medicalAccess: Measurement | undefined;
+	/** Dwellings authorised per year per 1,000 existing dwellings. */
+	newHomes: Measurement | undefined;
 	pharmacies: Measurement | undefined;
 	population: number;
 	/** Annual population change rate, in percent. */
@@ -52,10 +66,14 @@ export type ScoreInput = {
 	/** Share of social rental homes among main residences, in percent. */
 	socialHousing: Measurement | undefined;
 	stations: Measurement | undefined;
+	/** Sunshine hours per year. */
+	sunshine: Measurement | undefined;
 	supermarkets: Measurement | undefined;
 	tax: Measurement | undefined;
 	/** Housing market tension, from 0 (zone C) to 4 (zone A bis). */
 	tension: Measurement | undefined;
+	/** Share of energy-performance diagnostics in class F or G, in percent. */
+	thermalSieve: Measurement | undefined;
 	unemployment: Measurement | undefined;
 	/** Share of vacant dwellings, in percent. */
 	vacancy: Measurement | undefined;
@@ -108,6 +126,15 @@ const METRICS: readonly {
 	{ key: "socialHousing", lowerIsBetter: false, rankedBySize: false },
 	{ key: "tension", lowerIsBetter: false, rankedBySize: false },
 	{ key: "vacancy", lowerIsBetter: true, rankedBySize: false },
+	{ key: "aircraftNoise", lowerIsBetter: true, rankedBySize: false },
+	{ key: "debtYears", lowerIsBetter: true, rankedBySize: false },
+	{ key: "thermalSieve", lowerIsBetter: true, rankedBySize: false },
+	{ key: "medicalAccess", lowerIsBetter: false, rankedBySize: false },
+	{ key: "newHomes", lowerIsBetter: false, rankedBySize: false },
+	{ key: "carShare", lowerIsBetter: true, rankedBySize: true },
+	{ key: "greenShare", lowerIsBetter: false, rankedBySize: false },
+	{ key: "hotDays", lowerIsBetter: true, rankedBySize: false },
+	{ key: "sunshine", lowerIsBetter: false, rankedBySize: false },
 	{ key: "doctors", lowerIsBetter: false, rankedBySize: true },
 	{ key: "pharmacies", lowerIsBetter: false, rankedBySize: true },
 	{ key: "dentists", lowerIsBetter: false, rankedBySize: true },
@@ -119,51 +146,71 @@ const METRICS: readonly {
 
 /**
  * Each persona weighs the same indicators differently (weights total 100). A buyer cares about the
- * cost of owning (property tax, price), safety, health, family and risks. A tenant does not pay
- * property tax but depends on rent, work, transport, daily shops and social housing. An investor
- * looks at the gross yield first, then at demand (market tension, population trend, vacancy) and
- * tenant solvency (income, poverty, unemployment) against the entry price and the tax.
+ * cost of owning (property tax, price, municipal debt, energy performance of the homes), safety,
+ * health, family, risks and comfort (green space, sun, heat). A tenant does not pay property tax
+ * but depends on rent, work, transport, commuting by car, daily shops, social housing, housing
+ * supply and energy-hungry homes. An investor looks at the gross yield first, then at demand
+ * (market tension, population trend, vacancy) and tenant solvency (income, poverty, unemployment)
+ * against the entry price and the tax, and weighs the renovation risk of thermal sieves (rental
+ * ban) and the municipal debt (future taxes).
  */
 const PERSONA_WEIGHTS: Record<Persona, Partial<Record<MetricKey, number>>> = {
 	buyer: {
-		burglary: 15,
-		childcare: 5,
-		dentists: 4,
-		disasters: 4,
-		doctors: 6,
-		fibre: 5,
-		hazards: 6,
-		pharmacies: 5,
-		price: 20,
-		schools: 5,
-		tax: 25,
+		aircraftNoise: 4,
+		burglary: 11,
+		carShare: 2,
+		childcare: 4,
+		debtYears: 6,
+		dentists: 3,
+		disasters: 3,
+		doctors: 5,
+		fibre: 3,
+		greenShare: 2,
+		hazards: 4,
+		hotDays: 1,
+		medicalAccess: 4,
+		pharmacies: 4,
+		price: 15,
+		schools: 4,
+		sunshine: 1,
+		tax: 19,
+		thermalSieve: 5,
 	},
 	investor: {
+		aircraftNoise: 4,
+		debtYears: 4,
 		disasters: 2,
-		grossYield: 20,
+		grossYield: 17,
 		hazards: 3,
-		income: 6,
-		populationTrend: 15,
-		poverty: 5,
-		price: 5,
-		tax: 10,
-		tension: 20,
+		income: 5,
+		populationTrend: 12,
+		poverty: 4,
+		price: 4,
+		tax: 9,
+		tension: 17,
+		thermalSieve: 6,
 		unemployment: 4,
-		vacancy: 10,
+		vacancy: 9,
 	},
 	tenant: {
-		burglary: 15,
+		aircraftNoise: 3,
+		burglary: 12,
+		carShare: 3,
 		childcare: 2,
-		dentists: 3,
-		doctors: 4,
-		fibre: 5,
+		dentists: 2,
+		doctors: 3,
+		fibre: 4,
+		hotDays: 2,
+		medicalAccess: 3,
+		newHomes: 3,
 		pharmacies: 3,
-		rent: 20,
+		rent: 16,
 		schools: 3,
-		socialHousing: 10,
-		stations: 8,
-		supermarkets: 7,
-		unemployment: 20,
+		socialHousing: 8,
+		stations: 7,
+		supermarkets: 6,
+		thermalSieve: 4,
+		unemployment: 16,
 	},
 };
 

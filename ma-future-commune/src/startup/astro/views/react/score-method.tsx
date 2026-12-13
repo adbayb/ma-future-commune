@@ -17,19 +17,27 @@ export const SCORE_PROFILES: readonly Profile[] = [
 		id: "acheteur",
 		title: "Score acheteur",
 		description:
-			"Pour qui veut acheter : le coût de la propriété pèse le plus, suivi de la sécurité, de la santé, de la famille et des risques.",
+			"Pour qui veut acheter : le coût de la propriété (taxe, prix, dette de la commune, performance énergétique) pèse le plus, suivi de la sécurité, de la santé, de la famille, des risques et du cadre de vie.",
 		criteria: [
-			["Taxe foncière bâtie", 25],
-			["Prix médian au mètre carré", 20],
-			["Cambriolages de logement", 15],
-			["Médecins généralistes", 6],
-			["Aléas physiques (séisme, retrait-gonflement des argiles)", 6],
-			["Pharmacies", 5],
-			["Crèches", 5],
-			["Établissements scolaires", 5],
-			["Couverture en fibre", 5],
-			["Dentistes", 4],
-			["Arrêtés de catastrophe naturelle", 4],
+			["Taxe foncière bâtie", 19],
+			["Prix médian au mètre carré", 15],
+			["Cambriolages de logement", 11],
+			["Capacité de désendettement de la commune", 6],
+			["Médecins généralistes", 5],
+			["Passoires thermiques (étiquettes F et G)", 5],
+			["Accès aux médecins (APL)", 4],
+			["Aléas physiques (séisme, retrait-gonflement des argiles)", 4],
+			["Bruit des avions (plans d'exposition au bruit)", 4],
+			["Crèches", 4],
+			["Pharmacies", 4],
+			["Établissements scolaires", 4],
+			["Arrêtés de catastrophe naturelle", 3],
+			["Couverture en fibre", 3],
+			["Dentistes", 3],
+			["Espaces naturels et eau", 2],
+			["Part de la voiture dans les trajets domicile-travail", 2],
+			["Ensoleillement", 1],
+			["Jours de forte chaleur", 1],
 		],
 		icon: "box",
 	},
@@ -37,20 +45,26 @@ export const SCORE_PROFILES: readonly Profile[] = [
 		id: "locataire",
 		title: "Score locataire",
 		description:
-			"Pour qui veut louer : pas de taxe foncière, mais le loyer, l'emploi, la sécurité, les transports et les commerces du quotidien.",
+			"Pour qui veut louer : pas de taxe foncière, mais le loyer, l'emploi, la sécurité, les transports, la voiture, les commerces du quotidien, la santé et la performance énergétique.",
 		criteria: [
-			["Loyer d'annonce au mètre carré", 20],
-			["Taux de chômage", 20],
-			["Cambriolages de logement", 15],
-			["Part de logements sociaux", 10],
-			["Gares", 8],
-			["Supermarchés", 7],
-			["Couverture en fibre", 5],
-			["Médecins généralistes", 4],
+			["Loyer d'annonce au mètre carré", 16],
+			["Taux de chômage", 16],
+			["Cambriolages de logement", 12],
+			["Part de logements sociaux", 8],
+			["Gares", 7],
+			["Supermarchés", 6],
+			["Couverture en fibre", 4],
+			["Passoires thermiques (étiquettes F et G)", 4],
+			["Accès aux médecins (APL)", 3],
+			["Bruit des avions (plans d'exposition au bruit)", 3],
+			["Construction neuve", 3],
+			["Médecins généralistes", 3],
+			["Part de la voiture dans les trajets domicile-travail", 3],
 			["Pharmacies", 3],
-			["Dentistes", 3],
 			["Établissements scolaires", 3],
 			["Crèches", 2],
+			["Dentistes", 2],
+			["Jours de forte chaleur", 2],
 		],
 		icon: "heart",
 	},
@@ -58,18 +72,21 @@ export const SCORE_PROFILES: readonly Profile[] = [
 		id: "investisseur",
 		title: "Score investisseur",
 		description:
-			"Pour qui veut investir : le rendement brut (loyer annuel d'annonce rapporté au prix d'achat, avant vacance, charges et impôts), puis la demande et la solvabilité des locataires.",
+			"Pour qui veut investir : le rendement brut (loyer annuel d'annonce rapporté au prix d'achat, avant vacance, charges et impôts), puis la demande, la solvabilité des locataires, le risque de rénovation des passoires thermiques (interdites à la location) et la dette de la commune (impôts futurs).",
 		criteria: [
-			["Rendement locatif brut", 20],
-			["Tension du marché du logement (zonage A bis à C)", 20],
-			["Évolution de la population sur dix ans", 15],
-			["Logements vacants", 10],
-			["Taxe foncière bâtie", 10],
-			["Niveau de vie médian", 6],
-			["Taux de pauvreté", 5],
-			["Prix d'entrée au mètre carré", 5],
+			["Rendement locatif brut", 17],
+			["Tension du marché du logement (zonage A bis à C)", 17],
+			["Évolution de la population sur dix ans", 12],
+			["Logements vacants", 9],
+			["Taxe foncière bâtie", 9],
+			["Passoires thermiques (étiquettes F et G)", 6],
+			["Niveau de vie médian", 5],
+			["Bruit des avions (plans d'exposition au bruit)", 4],
+			["Capacité de désendettement de la commune", 4],
+			["Prix d'entrée au mètre carré", 4],
 			["Taux de chômage", 4],
-			["Aléas physiques", 3],
+			["Taux de pauvreté", 4],
+			["Aléas physiques (séisme, retrait-gonflement des argiles)", 3],
 			["Arrêtés de catastrophe naturelle", 2],
 		],
 		icon: "sparkle",
@@ -177,6 +194,14 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 						et plus de 50 000 habitants). Les autres indicateurs sont comparés à
 						l&apos;ensemble des communes couvertes. Paris, Lyon et Marseille regroupent
 						leurs arrondissements.
+					</Typography>
+					<Typography variant="body">
+						Quelques informations s&apos;affichent sans entrer dans les scores : la
+						qualité de l&apos;air, dont la couverture est inégale, les chiffres de
+						consommation d&apos;espaces et les résultats de l&apos;élection
+						présidentielle. Le climat vient de la station météo la plus proche et
+						n&apos;est pris en compte que si elle se trouve à 25 km ou moins ; la
+						performance énergétique, seulement à partir de 30 diagnostics.
 					</Typography>
 					<Typography variant="body">
 						Quand un indicateur manque (par exemple les cambriolages, non publiés pour

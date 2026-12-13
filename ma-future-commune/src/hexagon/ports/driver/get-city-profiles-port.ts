@@ -1,8 +1,13 @@
+import type { AircraftNoise } from "../../domain/aircraft-noise";
 import type { CityBenchmark } from "../../domain/city-score";
+import type { Climate } from "../../domain/climate";
 import type { HousingZone } from "../../domain/housing-zoning";
 import type { LocalServices } from "../../domain/local-services";
+import type { MedicalAccess } from "../../domain/medical-access";
+import type { MunicipalFinances } from "../../domain/municipal-finances";
 import type { NaturalRisks } from "../../domain/natural-risks";
 import type { PlanningDocument } from "../../domain/planning-document";
+import type { PresidentialElection } from "../../domain/presidential-election";
 import type { Rents } from "../../domain/rents";
 import type { Transport } from "../../domain/transport";
 import type { ListCitiesPort } from "./list-cities-port";
@@ -30,6 +35,20 @@ type AgeOutput = {
 	youthIndex: number | undefined;
 };
 
+type AircraftNoiseOutput = AircraftNoise & {
+	/** 3 (zone A), 2 (zone B) or 1 (zone C or D). */
+	level: number;
+};
+
+/** Share of observed days with a bad or worse ATMO index, in percent. */
+type AirQualityOutput = {
+	badDaysShare: number | undefined;
+	goodDaysShare: number | undefined;
+	meanIndex: number;
+	observedDays: number;
+	year: number;
+};
+
 type BroadbandOutput = {
 	/** ISO date. */
 	date: string;
@@ -38,30 +57,51 @@ type BroadbandOutput = {
 	premises: number;
 };
 
+/** Dwellings authorised over the last full years. */
+type BuildingPermitsOutput = {
+	/** Dwellings authorised per year on average. */
+	averagePerYear: number;
+	fromYear: number;
+	/** Yearly average per 1,000 existing dwellings. */
+	perThousandDwellings: number | undefined;
+	toYear: number;
+};
+
 /** Each section is `undefined` when its source has no data for the commune. */
 type CityProfileOutput = CitySummaryOutput & {
 	age: AgeOutput | undefined;
+	/** `undefined`: no noise exposure plan known for the commune (or overseas, not covered). */
+	aircraftNoise: AircraftNoiseOutput | undefined;
+	airQuality: AirQualityOutput | undefined;
 	areaKm2: number | undefined;
 	benchmark: CityBenchmark;
 	broadband: BroadbandOutput | undefined;
+	buildingPermits: BuildingPermitsOutput | undefined;
 	/** Geographic center of the commune (WGS 84). */
 	center: undefined | { latitude: number; longitude: number };
+	climate: Climate | undefined;
+	commuting: CommutingOutput | undefined;
 	crime: CrimeOutput | undefined;
 	/** Inhabitants per km². */
 	density: number | undefined;
 	developmentTax: DevelopmentTaxOutput | undefined;
 	education: EducationOutput | undefined;
 	employment: EmploymentOutput | undefined;
+	energyPerformance: EnergyPerformanceOutput | undefined;
 	housing: HousingOutput | undefined;
 	housingZone: HousingZone | undefined;
 	income: IncomeOutput | undefined;
 	intercommunality: TerritoryOutput | undefined;
+	landCover: LandCoverOutput | undefined;
 	landPrices: LandPricesOutput | undefined;
 	localServices: LocalServicesOutput | undefined;
 	localTaxes: LocalTaxesOutput | undefined;
+	medicalAccess: MedicalAccessOutput | undefined;
+	municipalFinances: MunicipalFinancesOutput | undefined;
 	naturalRisks: NaturalRisksOutput | undefined;
 	planningDocument: PlanningDocumentOutput | undefined;
 	populationTrend: PopulationTrendOutput | undefined;
+	presidentialElection: PresidentialElection | undefined;
 	realEstate: RealEstateOutput | undefined;
 	region: TerritoryOutput | undefined;
 	rents: RentsOutput | undefined;
@@ -70,6 +110,16 @@ type CityProfileOutput = CitySummaryOutput & {
 };
 
 type CitySummaryOutput = Awaited<ReturnType<ListCitiesPort["listCities"]>>[number];
+
+/** Shares of the employed residents, in percent. */
+type CommutingOutput = {
+	activeModesShare: number | undefined;
+	carShare: number | undefined;
+	employedResidents: number;
+	localWorkShare: number | undefined;
+	publicTransportShare: number | undefined;
+	year: number;
+};
 
 type CrimeOutput = {
 	offences: readonly {
@@ -106,6 +156,15 @@ type EmploymentOutput = {
 	year: number;
 };
 
+/** Diagnostics (DPE) of existing homes; shares are in percent of the diagnostics. */
+type EnergyPerformanceOutput = {
+	diagnosticCount: number;
+	dwellingsByClass: Readonly<Record<"A" | "B" | "C" | "D" | "E" | "F" | "G", number>>;
+	/** Classes F and G (thermal sieves). */
+	thermalSieveShare: number | undefined;
+	year: number;
+};
+
 /** Profiles of every covered commune, sorted by name. */
 type GetCityProfilesOutput = readonly CityProfileOutput[];
 
@@ -127,6 +186,19 @@ type IncomeOutput = {
 	medianLivingStandard: number | undefined;
 	/** Percent. */
 	povertyRate: number | undefined;
+	year: number;
+};
+
+/** Shares of the territory, in percent. */
+type LandCoverOutput = {
+	agriculturalShare: number;
+	artificialisedShare: number;
+	consumedHectares: number | undefined;
+	/** Natural, agricultural and forest land turned into built land over `consumptionPeriod`. */
+	consumedShare: number | undefined;
+	consumptionPeriod: undefined | { firstYear: number; lastYear: number };
+	naturalShare: number;
+	waterShare: number;
 	year: number;
 };
 
@@ -161,6 +233,16 @@ type LocalTaxesOutput = {
 	undevelopedLandRate: number | undefined;
 	wasteCollectionRate: number | undefined;
 	year: number;
+};
+
+type MedicalAccessOutput = MedicalAccess & {
+	/** Below the official threshold of 2.5 consultations per year and standardised inhabitant. */
+	isDesert: boolean;
+};
+
+type MunicipalFinancesOutput = MunicipalFinances & {
+	/** Years needed to repay the debt with the gross savings; `undefined` when savings are negative. */
+	debtRepaymentYears: number | undefined;
 };
 
 type NaturalRisksOutput = {

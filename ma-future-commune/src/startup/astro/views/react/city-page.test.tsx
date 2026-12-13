@@ -291,7 +291,13 @@ describe(CityPage, () => {
 		for (const { id, linkCount, next, source } of [
 			{ id: "fiscalite", linkCount: 1, next: 'id="immobilier"', source: DATA_SOURCES.taxes },
 			{ id: "revenus", linkCount: 1, next: 'id="education"', source: DATA_SOURCES.insee },
-			{ id: "risques", linkCount: 2, next: "<footer", source: DATA_SOURCES.risks },
+			{ id: "risques", linkCount: 2, next: 'id="election"', source: DATA_SOURCES.risks },
+			{
+				id: "election",
+				linkCount: 1,
+				next: "<footer",
+				source: DATA_SOURCES.presidentialElection,
+			},
 		]) {
 			const start = html.indexOf(`id="${id}"`);
 			const end = html.indexOf(next, start);
@@ -317,6 +323,38 @@ describe(CityPage, () => {
 		);
 
 		expect(populationSection).toContain(`href="${DATA_SOURCES.cities}"`);
+	});
+
+	test("should show the living-conditions sections of a commune with data and drop the unpublished ones", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../index");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={{ ...profile, airQuality: undefined }}
+			/>,
+		);
+
+		for (const id of [
+			"deplacements",
+			"sante",
+			"energie-construction",
+			"finances",
+			"cadre-de-vie",
+			"bruit",
+			"election",
+		]) {
+			expect(html).toContain(`id="${id}"`);
+		}
+
+		expect(html).toContain("Capacité de désendettement");
+		expect(html).toContain("Passoires thermiques");
+		expect(html).toContain("Emmanuel MACRON");
+		expect(html).not.toContain("Jours d&#x27;air mauvais");
 	});
 
 	test("should retain the source when a section has no data", async () => {
