@@ -5,6 +5,20 @@ const format = (value: number) => {
 	return `${value} %`;
 };
 
+describe("a zero median", () => {
+	test("should not be compared with", () => {
+		expect(
+			compareWithMedian({
+				difference: "relative",
+				format,
+				median: 0,
+				reading: "bad",
+				value: 3,
+			}),
+		).toBeUndefined();
+	});
+});
+
 describe(compareWithMedian, () => {
 	test("should judge a value against the median according to its reading", () => {
 		expect(

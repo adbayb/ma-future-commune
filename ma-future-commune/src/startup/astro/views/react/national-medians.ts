@@ -554,6 +554,7 @@ const FACILITY_PREFIX = "facility.";
 /** Offences compared by their rate per 1 000 inhabitants (or dwellings). */
 const OFFENCE_PREFIX = "offence.";
 const MEDIAN_INDEX = 0.5;
+const COUNT_METRIC = /^(?:facility\.|offence\.|school\.)/u;
 
 const getMedian = (values: number[]) => {
 	if (values.length === 0) {
@@ -607,6 +608,14 @@ export const computeNationalMedians = (profiles: readonly CityProfileOutput[]): 
 
 	const add = (metric: string, value: number | undefined) => {
 		if (value === undefined || !Number.isFinite(value)) {
+			return;
+		}
+
+		/*
+		 * The counts are zero in most communes, so the median of all of them would be 0: compare with the
+		 * communes that have at least one.
+		 */
+		if (COUNT_METRIC.test(metric) && value <= 0) {
 			return;
 		}
 
@@ -673,7 +682,8 @@ export const compareWithMedian = ({
 	reading: Reading;
 	value: number | undefined;
 }): Comparison | undefined => {
-	if (value === undefined || median === undefined) {
+	// A zero median compares with nothing: the figure is shown without comparison.
+	if (value === undefined || median === undefined || median === 0) {
 		return undefined;
 	}
 

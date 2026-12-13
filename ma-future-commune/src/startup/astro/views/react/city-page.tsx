@@ -445,7 +445,7 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 									profile.population,
 								),
 							}}
-							hint="Comparé pour 10 000 habitants."
+							hint="Pour 10 000 habitants, médiane des communes en comptant."
 							icon="book"
 							value={formatInteger(profile.schools.primarySchools)}
 						/>

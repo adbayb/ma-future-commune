@@ -212,39 +212,50 @@ export const Services = ({ broadband, localServices, population }: ServicesProps
 					Équipements : {UNAVAILABLE_LABEL.toLowerCase()}
 				</Typography>
 			) : (
-				<ScrollableTable
-					columns={[
-						{
-							key: "label",
-							label: `Équipement (${localServices.year})`,
-							render: (row) => {
-								return row.label;
+				<>
+					<ScrollableTable
+						columns={[
+							{
+								key: "label",
+								label: `Équipement (${localServices.year})`,
+								render: (row) => {
+									return row.label;
+								},
 							},
-						},
-						{
-							key: "count",
-							label: "Nombre",
-							render: (row) => {
-								return (
-									<>
-										{row.count}
-										<CellComparison comparison={row.comparison} />
-									</>
-								);
+							{
+								key: "count",
+								label: "Nombre",
+								render: (row) => {
+									return (
+										<>
+											{row.count}
+											<CellComparison comparison={row.comparison} />
+										</>
+									);
+								},
 							},
-						},
-					]}
-					rows={Object.entries(FACILITY_LABELS).map(([kind, label]) => {
-						const count = localServices.facilityCounts[kind as FacilityKind];
-						const comparison = getFacilityComparison(kind, count, population, medians);
+						]}
+						rows={Object.entries(FACILITY_LABELS).map(([kind, label]) => {
+							const count = localServices.facilityCounts[kind as FacilityKind];
 
-						return {
-							label,
-							comparison,
-							count: formatInteger(count),
-						};
-					})}
-				/>
+							const comparison = getFacilityComparison(
+								kind,
+								count,
+								population,
+								medians,
+							);
+
+							return {
+								label,
+								comparison,
+								count: formatInteger(count),
+							};
+						})}
+					/>
+					<Typography variant="caption">
+						Pour 10 000 habitants ; médiane des communes disposant de cet équipement.
+					</Typography>
+				</>
 			)}
 		</Stack>
 	);
