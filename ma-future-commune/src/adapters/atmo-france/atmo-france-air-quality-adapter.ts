@@ -75,10 +75,16 @@ export class AtmoFranceAirQualityAdapter implements AirQualityPort {
 				const indexes = new Map<string, Uint8Array>();
 
 				for (let month = 1; month <= MONTHS; month += 1) {
-					for (const row of iterateCsv(
-						await getText(AtmoFranceAirQualityAdapter.toMonthUrl(year, month)),
-						",",
-					)) {
+					const text = await getText(AtmoFranceAirQualityAdapter.toMonthUrl(year, month));
+
+					// The WFS can answer 200 with an error page or an empty body: fail loudly, never publish zero.
+					if (!text.startsWith("FID,") || !text.includes("\n")) {
+						throw new Error(
+							`Atmo France returned no data for ${year}-${String(month).padStart(2, "0")}: ${text.slice(0, 200)}`,
+						);
+					}
+
+					for (const row of iterateCsv(text, ",")) {
 						const cityCode = row.code_zone ?? "";
 						const index = toNumber(row.code_qual);
 						const day = AtmoFranceAirQualityAdapter.getDayOfYear(row.date_ech ?? "");
