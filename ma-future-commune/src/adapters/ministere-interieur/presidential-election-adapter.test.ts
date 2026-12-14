@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { PresidentialElection } from "../../hexagon/domain/presidential-election";
 import { MinistereInterieurPresidentialElectionAdapter } from "./presidential-election-adapter";
 
 const HEADER =
@@ -38,30 +39,32 @@ describe(MinistereInterieurPresidentialElectionAdapter, () => {
 			getBytes,
 		).findByCityCodes(["01001", "97411", "99999"]);
 
-		expect(result.get("01001")).toStrictEqual({
-			rounds: [
-				{
-					blankOrNullShare: 3.2,
-					candidates: [
-						{ name: "Emmanuel MACRON", share: 28.8, votes: 150 },
-						{ name: "Marine LE PEN", share: 19.2, votes: 100 },
-						{ name: "Jean-Luc MÉLENCHON", share: 12.7, votes: 66 },
-					],
-					round: 1,
-					turnout: 83.3,
-				},
-				{
-					blankOrNullShare: 9.5,
-					candidates: [
-						{ name: "Emmanuel MACRON", share: 52.7, votes: 237 },
-						{ name: "Marine LE PEN", share: 47.3, votes: 213 },
-					],
-					round: 2,
-					turnout: 77.3,
-				},
-			],
-			year: 2022,
-		});
+		expect(result.get("01001")).toStrictEqual(
+			new PresidentialElection({
+				rounds: [
+					{
+						blankOrNullShare: 3.2,
+						candidates: [
+							{ name: "Emmanuel MACRON", share: 28.8, votes: 150 },
+							{ name: "Marine LE PEN", share: 19.2, votes: 100 },
+							{ name: "Jean-Luc MÉLENCHON", share: 12.7, votes: 66 },
+						],
+						round: 1,
+						turnout: 83.3,
+					},
+					{
+						blankOrNullShare: 9.5,
+						candidates: [
+							{ name: "Emmanuel MACRON", share: 52.7, votes: 237 },
+							{ name: "Marine LE PEN", share: 47.3, votes: 213 },
+						],
+						round: 2,
+						turnout: 77.3,
+					},
+				],
+				year: 2022,
+			}),
+		);
 
 		// No second-round row: the commune is omitted rather than half filled.
 		expect(result.has("97411")).toBe(false);

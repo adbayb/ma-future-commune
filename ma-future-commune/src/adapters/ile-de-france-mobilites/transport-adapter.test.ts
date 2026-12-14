@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { Transport } from "../../hexagon/domain/transport";
 import { IleDeFranceMobilitesTransportAdapter } from "./transport-adapter";
 
 describe("ileDeFranceMobilitesTransport", () => {
@@ -44,17 +45,19 @@ describe("ileDeFranceMobilitesTransport", () => {
 			getTransportJson,
 		}).findByCityCodes(["78490", "44109"]);
 
-		expect(result.get("78490")).toStrictEqual({
-			lines: [
-				{
-					name: "N",
-					mode: "LocalTrain",
-					stations: ["Plaisir - Grignon", "Plaisir - Les Clayes"],
-				},
-			],
-			planned: [{ name: "Métro 15", station: "Gare", status: "Travaux" }],
-			source: "ile-de-france-mobilites",
-		});
+		expect(result.get("78490")).toStrictEqual(
+			new Transport({
+				lines: [
+					{
+						name: "N",
+						mode: "LocalTrain",
+						stations: ["Plaisir - Grignon", "Plaisir - Les Clayes"],
+					},
+				],
+				planned: [{ name: "Métro 15", station: "Gare", status: "Travaux" }],
+				source: "ile-de-france-mobilites",
+			}),
+		);
 
 		expect(result.has("44109")).toBe(false);
 	});

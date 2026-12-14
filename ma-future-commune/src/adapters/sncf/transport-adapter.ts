@@ -1,5 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
-import type { Transport, TransportPort } from "../../hexagon";
+import type { TransportPort } from "../../hexagon";
+import { Transport } from "../../hexagon";
 import type { GetBytes, GetJson } from "../http";
 import { iterateCsv, lookupInBatches, toRecord, toText } from "../http";
 
@@ -240,7 +241,10 @@ export class SncfTransportAdapter implements TransportPort {
 					return left.name.localeCompare(right.name, "fr");
 				});
 
-				return [city, { lines: trainLines, planned: undefined, source: "sncf" }];
+				return [
+					city,
+					new Transport({ lines: trainLines, planned: undefined, source: "sncf" }),
+				];
 			}),
 		);
 	}

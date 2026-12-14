@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { EducationStatistics } from "../../hexagon/domain/education-statistics";
+import { IncomeStatistics } from "../../hexagon/domain/income-statistics";
 import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
 import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
@@ -47,7 +48,11 @@ describe("inseeMelodiIncomeStatistics", () => {
 		]);
 
 		expect(Object.fromEntries(result)).toStrictEqual({
-			"44109": { medianLivingStandard: 23_500, povertyRate: 17, year: 2021 },
+			"44109": new IncomeStatistics({
+				medianLivingStandard: 23_500,
+				povertyRate: 17,
+				year: 2021,
+			}),
 		});
 	});
 });

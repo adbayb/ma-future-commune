@@ -1,8 +1,8 @@
-import type { Climate } from "../../hexagon/domain/climate";
+import { Climate } from "../../hexagon/domain/climate";
 
 // Real values from the Météo-France climatological sheets (fiches climatologiques), nearest stations.
 export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
-	"2A004": {
+	"2A004": new Climate({
 		annualRainfallMm: 807.2,
 		frostDaysPerYear: 6.2,
 		hotDaysPerYear: 70.1,
@@ -13,8 +13,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "AJACCIO-MILELLI_SAPC (20)",
 		sunshineHoursPerYear: 2801.7,
 		sunshineStationDistanceKm: 7.2,
-	},
-	"01001": {
+	}),
+	"01001": new Climate({
 		annualRainfallMm: 880.2,
 		frostDaysPerYear: 48.2,
 		hotDaysPerYear: 35.6,
@@ -25,8 +25,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "BANEINS (01)",
 		sunshineHoursPerYear: 1943,
 		sunshineStationDistanceKm: 19,
-	},
-	"02001": {
+	}),
+	"02001": new Climate({
 		annualRainfallMm: 709.9,
 		frostDaysPerYear: 44.3,
 		hotDaysPerYear: 8.7,
@@ -37,8 +37,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "CHAUNY (02)",
 		sunshineHoursPerYear: 1695.8,
 		sunshineStationDistanceKm: 24.4,
-	},
-	"13055": {
+	}),
+	"13055": new Climate({
 		annualRainfallMm: 614.6,
 		frostDaysPerYear: 7.8,
 		hotDaysPerYear: 27.9,
@@ -49,8 +49,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "CASSIS (13)",
 		sunshineHoursPerYear: 2897.6,
 		sunshineStationDistanceKm: 22.1,
-	},
-	"21010": {
+	}),
+	"21010": new Climate({
 		annualRainfallMm: 752.9,
 		frostDaysPerYear: 49,
 		hotDaysPerYear: 21.1,
@@ -61,8 +61,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "SAVIGNY LES BEA (21)",
 		sunshineHoursPerYear: 1890,
 		sunshineStationDistanceKm: 28,
-	},
-	"21011": {
+	}),
+	"21011": new Climate({
 		annualRainfallMm: 853.5,
 		frostDaysPerYear: 64.5,
 		hotDaysPerYear: 20.9,
@@ -73,8 +73,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "MONTBARD_SAPC (21)",
 		sunshineHoursPerYear: 1792.2,
 		sunshineStationDistanceKm: 23.5,
-	},
-	"44109": {
+	}),
+	"44109": new Climate({
 		annualRainfallMm: 819.5,
 		frostDaysPerYear: 29.1,
 		hotDaysPerYear: 11.8,
@@ -85,8 +85,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "NANTES-BOUGUENAIS (44)",
 		sunshineHoursPerYear: 1873.3,
 		sunshineStationDistanceKm: 10.5,
-	},
-	"55050": {
+	}),
+	"55050": new Climate({
 		annualRainfallMm: 668.3,
 		frostDaysPerYear: 63,
 		hotDaysPerYear: 14.7,
@@ -97,8 +97,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "ROUVRES-EN-WOEVRE (55)",
 		sunshineHoursPerYear: 1753,
 		sunshineStationDistanceKm: 39,
-	},
-	"69123": {
+	}),
+	"69123": new Climate({
 		annualRainfallMm: 782.6,
 		frostDaysPerYear: 43.5,
 		hotDaysPerYear: 32.8,
@@ -109,8 +109,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "ST-GENIS-LAVAL (69)",
 		sunshineHoursPerYear: 2049.5,
 		sunshineStationDistanceKm: 9.7,
-	},
-	"74010": {
+	}),
+	"74010": new Climate({
 		annualRainfallMm: 1211.2,
 		frostDaysPerYear: 74.4,
 		hotDaysPerYear: 17.4,
@@ -121,8 +121,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "MEYTHET (74)",
 		sunshineHoursPerYear: 2069.2,
 		sunshineStationDistanceKm: 3.8,
-	},
-	"75056": {
+	}),
+	"75056": new Climate({
 		annualRainfallMm: 667.4,
 		frostDaysPerYear: 22.3,
 		hotDaysPerYear: 20.5,
@@ -133,8 +133,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "LUXEMBOURG (75)",
 		sunshineHoursPerYear: 1717,
 		sunshineStationDistanceKm: 4.2,
-	},
-	"78490": {
+	}),
+	"78490": new Climate({
 		annualRainfallMm: 686.3,
 		frostDaysPerYear: 39,
 		hotDaysPerYear: 9,
@@ -145,9 +145,9 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "TRAPPES (78)",
 		sunshineHoursPerYear: 1713.8,
 		sunshineStationDistanceKm: 6.2,
-	},
+	}),
 	// Demo value (plausible, not published).
-	"78646": {
+	"78646": new Climate({
 		annualRainfallMm: 640,
 		frostDaysPerYear: 41,
 		hotDaysPerYear: 12.5,
@@ -158,8 +158,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "TRAPPES (78)",
 		sunshineHoursPerYear: 1690,
 		sunshineStationDistanceKm: 9.8,
-	},
-	"97411": {
+	}),
+	"97411": new Climate({
 		annualRainfallMm: 1554,
 		frostDaysPerYear: 0,
 		hotDaysPerYear: 90.8,
@@ -170,8 +170,8 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "LA MARE - CIRAD (974)",
 		sunshineHoursPerYear: 2567.1,
 		sunshineStationDistanceKm: 10.4,
-	},
-	"97608": {
+	}),
+	"97608": new Climate({
 		annualRainfallMm: 1201.8,
 		frostDaysPerYear: 0,
 		hotDaysPerYear: 194.2,
@@ -182,5 +182,5 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		stationName: "PAMANDZI (985)",
 		sunshineHoursPerYear: 2786.6,
 		sunshineStationDistanceKm: 3.3,
-	},
+	}),
 };

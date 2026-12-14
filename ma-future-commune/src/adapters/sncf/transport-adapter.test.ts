@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
+import { Transport } from "../../hexagon/domain/transport";
 import { SncfTransportAdapter } from "./transport-adapter";
 
 describe(SncfTransportAdapter, () => {
@@ -33,11 +34,13 @@ describe(SncfTransportAdapter, () => {
 
 		const result = await adapter.findByCityCodes(["44109", "74010"]);
 
-		expect(result.get("44109")).toStrictEqual({
-			lines: [{ name: "Nantes - La Rochelle", mode: "Train", stations: ["Nantes"] }],
-			planned: undefined,
-			source: "sncf",
-		});
+		expect(result.get("44109")).toStrictEqual(
+			new Transport({
+				lines: [{ name: "Nantes - La Rochelle", mode: "Train", stations: ["Nantes"] }],
+				planned: undefined,
+				source: "sncf",
+			}),
+		);
 
 		expect(result.has("74010")).toBe(false);
 	});

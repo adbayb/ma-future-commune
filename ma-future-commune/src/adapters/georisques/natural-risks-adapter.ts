@@ -1,4 +1,5 @@
-import type { NaturalRisks, NaturalRisksPort } from "../../hexagon";
+import type { NaturalRisksPort } from "../../hexagon";
+import { NaturalRisks } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
 
@@ -142,23 +143,23 @@ export class GeorisquesNaturalRisksAdapter implements NaturalRisksPort {
 					},
 				);
 
-				const risks: NaturalRisks = {
+				const clayShrinkSwell = toRecord(
+					toRecord(report.response.risquesNaturels).retraitGonflementArgile,
+				);
+
+				const zone = DIGIT_PATTERN.exec(toText(seismicity.firstItem.zone_sismicite) ?? "");
+
+				const risks = new NaturalRisks({
 					clayShrinkSwellExposure:
-						GeorisquesNaturalRisksAdapter.toClayShrinkSwellExposure(
-							toRecord(
-								toRecord(report.response.risquesNaturels).retraitGonflementArgile,
-							),
-						),
+						GeorisquesNaturalRisksAdapter.toClayShrinkSwellExposure(clayShrinkSwell),
 					hazards: GeorisquesNaturalRisksAdapter.toHazards(
 						hazards.firstItem.risques_detail,
 					),
 					naturalDisasterCount: toNumber(disasters.response.results),
 					naturalDisasterEvents: disasterEvents,
 					radonPotential: toNumber(radon.firstItem.classe_potentiel),
-					seismicZone: toNumber(
-						DIGIT_PATTERN.exec(toText(seismicity.firstItem.zone_sismicite) ?? "")?.[0],
-					),
-				};
+					seismicZone: toNumber(zone?.[0]),
+				});
 
 				return [[cityCode, risks] as const];
 			},

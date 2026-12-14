@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { FakeCityDirectoryAdapter } from "../../adapters/fake/city-directory-adapter";
 import { SAMPLE_CITIES } from "../../adapters/fake/samples";
-import type { City } from "../domain/city";
+import { City } from "../domain/city";
 import { ListCities } from "./list-cities";
 
 describe("listCities with a fake directory", () => {
 	test("should list communes by name with unique slugs", async () => {
-		const homonym: City = {
+		const homonym = new City({
 			name: "Nantes",
 			areaKm2: 1.1,
 			center: undefined,
@@ -16,7 +16,7 @@ describe("listCities with a fake directory", () => {
 			population: 100,
 			postalCodes: ["85000"],
 			region: { name: "Pays de la Loire", code: "52" },
-		};
+		});
 
 		const samples = SAMPLE_CITIES.filter((city) => {
 			return ["44109", "56260", "74010"].includes(city.code);

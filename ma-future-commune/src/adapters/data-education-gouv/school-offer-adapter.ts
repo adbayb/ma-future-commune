@@ -1,4 +1,5 @@
-import type { SchoolOffer, SchoolOfferPort } from "../../hexagon";
+import type { SchoolOfferPort } from "../../hexagon";
+import { SchoolOffer } from "../../hexagon";
 import type { GetJson } from "../http";
 import {
 	lookupInBatches,
@@ -101,16 +102,16 @@ export class DataEducationGouvSchoolOfferAdapter implements SchoolOfferPort {
 					const field = FIELD_BY_TYPE[toText(record.type_etablissement) ?? ""];
 
 					if (cityCode !== undefined && field !== undefined) {
-						offers.set(cityCode, {
-							...(offers.get(cityCode) ?? {
-								highSchools: 0,
-								middleSchools: 0,
-								primarySchools: 0,
-							}),
-							[field]:
-								(offers.get(cityCode)?.[field] ?? 0) +
-								(toNumber(record.total) ?? 0),
-						});
+						const current = offers.get(cityCode);
+
+						const counts = {
+							highSchools: current?.highSchools ?? 0,
+							middleSchools: current?.middleSchools ?? 0,
+							primarySchools: current?.primarySchools ?? 0,
+						};
+
+						counts[field] += toNumber(record.total) ?? 0;
+						offers.set(cityCode, new SchoolOffer(counts));
 					}
 				}
 

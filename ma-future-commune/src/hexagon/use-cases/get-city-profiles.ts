@@ -3,8 +3,7 @@ import type { AirQuality } from "../domain/air-quality";
 import type { AircraftNoise } from "../domain/aircraft-noise";
 import type { BroadbandCoverage } from "../domain/broadband-coverage";
 import type { BuildingPermits } from "../domain/building-permits";
-import type { City } from "../domain/city";
-import { compareCitiesByName, getPopulationDensity, summarizeCity } from "../domain/city";
+import { City } from "../domain/city";
 import { benchmarkCities } from "../domain/city-score";
 import type { ScoreInput } from "../domain/city-score";
 import type { Climate } from "../domain/climate";
@@ -521,6 +520,17 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	}
 
 	/**
+	 * Output sections are plain data (they are serialized to the snapshot): entities lose their
+	 * prototype.
+	 *
+	 * @param entity - A data entity.
+	 * @returns A plain copy of the entity, or `undefined`.
+	 */
+	private static toPlain<Entity extends object>(entity: Entity | undefined) {
+		return entity === undefined ? undefined : structuredClone(entity);
+	}
+
+	/**
 	 * @param prices - Real estate prices of the commune.
 	 * @returns The median price per square meter of its markets, weighted by their number of sales.
 	 */
@@ -630,7 +640,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		const allCities = await cityDirectory.findAll();
 
 		const cities = allCities.toSorted((left, right) => {
-			return compareCitiesByName(left, right);
+			return City.compareByName(left, right);
 		});
 
 		const cityCodes = cities.map((city) => {
@@ -705,7 +715,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			const realEstate = realEstatePricesByCode.get(city.code);
 			const rents = rentsByCode.get(city.code);
 
-			return Object.assign(summarizeCity(city), {
+			return Object.assign(city.summarize(), {
 				age: GetCityProfiles.toAgeOutput(ageByCode.get(city.code)),
 				aircraftNoise: GetCityProfiles.toAircraftNoiseOutput(
 					aircraftNoiseByCode.get(city.code),
@@ -718,10 +728,10 @@ export class GetCityProfiles implements GetCityProfilesPort {
 					housingStockByCode.get(city.code),
 				),
 				center: city.center,
-				climate: climateByCode.get(city.code),
+				climate: GetCityProfiles.toPlain(climateByCode.get(city.code)),
 				commuting: GetCityProfiles.toCommutingOutput(commutingByCode.get(city.code)),
-				crime: crimeByCode.get(city.code),
-				density: getPopulationDensity(city),
+				crime: GetCityProfiles.toPlain(crimeByCode.get(city.code)),
+				density: city.getPopulationDensity(),
 				developmentTax: GetCityProfiles.toDevelopmentTaxOutput(
 					developmentTaxByCode.get(city.code),
 					city,
@@ -733,11 +743,11 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				),
 				housing: GetCityProfiles.toHousingOutput(housingStockByCode.get(city.code)),
 				housingZone: housingZoneByCode.get(city.code),
-				income: incomeByCode.get(city.code),
+				income: GetCityProfiles.toPlain(incomeByCode.get(city.code)),
 				intercommunality: city.intercommunality,
 				landCover: GetCityProfiles.toLandCoverOutput(landCoverByCode.get(city.code)),
 				landPrices: landSales === undefined ? undefined : landSales.summarize(),
-				localServices: localServicesByCode.get(city.code),
+				localServices: GetCityProfiles.toPlain(localServicesByCode.get(city.code)),
 				localTaxes: GetCityProfiles.toLocalTaxesOutput(localTaxRatesByCode.get(city.code)),
 				medicalAccess: GetCityProfiles.toMedicalAccessOutput(
 					medicalAccessByCode.get(city.code),
@@ -745,12 +755,14 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				municipalFinances: GetCityProfiles.toMunicipalFinancesOutput(
 					municipalFinancesByCode.get(city.code),
 				),
-				naturalRisks: naturalRisksByCode.get(city.code),
-				planningDocument: planningDocumentByCode.get(city.code),
+				naturalRisks: GetCityProfiles.toPlain(naturalRisksByCode.get(city.code)),
+				planningDocument: GetCityProfiles.toPlain(planningDocumentByCode.get(city.code)),
 				populationTrend:
 					populationHistory === undefined ? undefined : populationHistory.getTrend(),
-				presidentialElection: presidentialElectionByCode.get(city.code),
-				realEstate,
+				presidentialElection: GetCityProfiles.toPlain(
+					presidentialElectionByCode.get(city.code),
+				),
+				realEstate: GetCityProfiles.toPlain(realEstate),
 				region: city.region,
 				rents:
 					rents === undefined
@@ -765,8 +777,8 @@ export class GetCityProfiles implements GetCityProfilesPort {
 								houses: rents.houses,
 								year: rents.year,
 							},
-				schools: schoolOfferByCode.get(city.code),
-				transport: transportByCode.get(city.code),
+				schools: GetCityProfiles.toPlain(schoolOfferByCode.get(city.code)),
+				transport: GetCityProfiles.toPlain(transportByCode.get(city.code)),
 			});
 		});
 

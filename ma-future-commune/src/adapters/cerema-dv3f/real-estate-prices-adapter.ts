@@ -1,4 +1,5 @@
-import type { RealEstatePrices, RealEstatePricesPort } from "../../hexagon";
+import type { RealEstatePricesPort } from "../../hexagon";
+import { RealEstatePrices } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord } from "../http";
 
@@ -90,7 +91,7 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 					: [
 							[
 								cityCode,
-								{
+								new RealEstatePrices({
 									...prices,
 									history: yearlyPrices.map(({ apartments, houses, year }) => {
 										return {
@@ -99,7 +100,7 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 											year,
 										};
 									}),
-								},
+								}),
 							] as const,
 						];
 			},

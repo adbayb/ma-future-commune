@@ -1,4 +1,5 @@
-import type { CrimeStatistics, CrimeStatisticsPort } from "../../hexagon";
+import type { CrimeStatisticsPort } from "../../hexagon";
+import { CrimeStatistics } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toNumber, toText } from "../http";
 import { fetchTabularFirstRow, fetchTabularRows, findColumn } from "./tabular";
@@ -51,7 +52,7 @@ export class DataGouvCrimeStatisticsAdapter implements CrimeStatisticsPort {
 				});
 
 				return Array.from(rowsByCity, ([cityCode, cityRows]) => {
-					const statistics: CrimeStatistics = {
+					const statistics = new CrimeStatistics({
 						offences: cityRows.flatMap((row): RecordedOffence[] => {
 							const label = toText(row.indicateur);
 							const isPublished = row.est_diffuse === PUBLISHED;
@@ -69,7 +70,7 @@ export class DataGouvCrimeStatisticsAdapter implements CrimeStatisticsPort {
 									];
 						}),
 						year,
-					};
+					});
 
 					return [cityCode, statistics] as const;
 				});

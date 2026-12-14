@@ -88,6 +88,28 @@ describe("source snapshots", () => {
 		);
 	});
 
+	test.each(["climate", "naturalRisks", "presidentialElection", "transport"] as const)(
+		"should round-trip the %s entities, including nested arrays and absent fields",
+		async (source) => {
+			const snapshot = await createSourceSnapshot(createFakeAdapters(), source, now);
+
+			await writeSourceSnapshot(directory, snapshot);
+
+			const read = (await readSourceSnapshot(directory, source)) as SourceSnapshot;
+			const previous = await createAllSourceSnapshots();
+			const { lookups } = createSnapshotLookups(new Map([[source, read]]), previous, NOW);
+
+			const found = await lookups[source].findByCityCodes(
+				snapshot.entries.map(([code]) => {
+					return code;
+				}),
+			);
+
+			expect(found.size).toBeGreaterThan(0);
+			expect([...found]).toStrictEqual(snapshot.entries);
+		},
+	);
+
 	test("should report a missing source snapshot as absent", async () => {
 		await expect(readSourceSnapshot(directory, "transport")).resolves.toBeUndefined();
 	});

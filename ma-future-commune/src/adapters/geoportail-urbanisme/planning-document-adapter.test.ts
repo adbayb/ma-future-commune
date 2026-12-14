@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { PlanningDocument } from "../../hexagon/domain/planning-document";
 import { createJsonClient, HttpError } from "../http";
 import { GeoportailUrbanismePlanningDocumentAdapter } from "./planning-document-adapter";
 
@@ -73,10 +74,12 @@ describe("géoportail planning documents", () => {
 
 		const result = await adapter.findByCityCodes(["02001"]);
 
-		expect(result.get("02001")).toStrictEqual({
-			approvalDate: "2025-01-01",
-			kind: "PLUi",
-		});
+		expect(result.get("02001")).toStrictEqual(
+			new PlanningDocument({
+				approvalDate: "2025-01-01",
+				kind: "PLUi",
+			}),
+		);
 	});
 
 	test.each([

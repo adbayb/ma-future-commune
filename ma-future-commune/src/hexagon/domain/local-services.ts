@@ -1,9 +1,3 @@
-/** Facilities of the everyday life of a household, from the permanent facilities database (BPE). */
-export type LocalServices = {
-	readonly facilityCounts: Readonly<Record<FacilityKind, number>>;
-	readonly year: number;
-};
-
 type FacilityKind =
 	| "bakery"
 	| "childcare"
@@ -17,3 +11,15 @@ type FacilityKind =
 	| "supermarket"
 	| "swimmingPool"
 	| "trainStation";
+
+/** Facilities of the everyday life of a household, from the permanent facilities database (BPE). */
+export class LocalServices {
+	public readonly facilityCounts: Readonly<Record<FacilityKind, number>>;
+
+	public readonly year: number;
+
+	public constructor(properties: Pick<LocalServices, "facilityCounts" | "year">) {
+		this.facilityCounts = properties.facilityCounts;
+		this.year = properties.year;
+	}
+}

@@ -1,4 +1,5 @@
-import type { IncomeStatistics, IncomeStatisticsPort } from "../../hexagon";
+import type { IncomeStatisticsPort } from "../../hexagon";
+import { IncomeStatistics } from "../../hexagon";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 import type { MelodiSource } from "./melodi";
@@ -26,11 +27,11 @@ export class InseeMelodiIncomeStatisticsAdapter implements IncomeStatisticsPort 
 				});
 
 				return latestValues.map(([cityCode, { valuesByKey, year }]) => {
-					const statistics: IncomeStatistics = {
+					const statistics = new IncomeStatistics({
 						medianLivingStandard: valuesByKey.get("MED_SL"),
 						povertyRate: valuesByKey.get("PR_MD60"),
 						year,
-					};
+					});
 
 					return [cityCode, statistics] as const;
 				});

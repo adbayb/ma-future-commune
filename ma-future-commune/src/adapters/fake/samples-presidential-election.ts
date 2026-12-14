@@ -1,11 +1,11 @@
-import type { PresidentialElection } from "../../hexagon/domain/presidential-election";
+import { PresidentialElection } from "../../hexagon/domain/presidential-election";
 
 /*
  * Final results of the 2022 presidential election (Ministère de l'Intérieur). Round 1 only lists
  * the four leading candidates of each commune.
  */
 export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialElection>> = {
-	"2A004": {
+	"2A004": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 2.7,
@@ -29,8 +29,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"01001": {
+	}),
+	"01001": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 3.2,
@@ -54,8 +54,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"02001": {
+	}),
+	"02001": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.8,
@@ -79,8 +79,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"13055": {
+	}),
+	"13055": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.6,
@@ -104,8 +104,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"21010": {
+	}),
+	"21010": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 0,
@@ -129,8 +129,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"21011": {
+	}),
+	"21011": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 2.1,
@@ -154,8 +154,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"44109": {
+	}),
+	"44109": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.6,
@@ -179,8 +179,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"69123": {
+	}),
+	"69123": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.5,
@@ -204,8 +204,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"74010": {
+	}),
+	"74010": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.9,
@@ -229,8 +229,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"75056": {
+	}),
+	"75056": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.5,
@@ -254,8 +254,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"78490": {
+	}),
+	"78490": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.9,
@@ -279,9 +279,9 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
+	}),
 	// Demo value (plausible, not published).
-	"78646": {
+	"78646": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 1.2,
@@ -305,8 +305,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"97411": {
+	}),
+	"97411": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 3.6,
@@ -330,8 +330,8 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
-	"97608": {
+	}),
+	"97608": new PresidentialElection({
 		rounds: [
 			{
 				blankOrNullShare: 6.7,
@@ -355,5 +355,5 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 			},
 		],
 		year: 2022,
-	},
+	}),
 };

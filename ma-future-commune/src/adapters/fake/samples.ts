@@ -1,7 +1,7 @@
-import type {
+import type { HousingZone } from "../../hexagon";
+import {
 	City,
 	CrimeStatistics,
-	HousingZone,
 	IncomeStatistics,
 	LocalServices,
 	NaturalRisks,
@@ -9,8 +9,6 @@ import type {
 	RealEstatePrices,
 	SchoolOffer,
 	Transport,
-} from "../../hexagon";
-import {
 	AgeStructure,
 	BroadbandCoverage,
 	DevelopmentTax,
@@ -94,7 +92,7 @@ const DEMO_COMPARISON_CITIES = [
 ] as const;
 
 export const SAMPLE_CITIES: readonly City[] = [
-	{
+	new City({
 		name: "Nantes",
 		areaKm2: 65.2,
 		center: { latitude: 47.2173, longitude: -1.5534 },
@@ -104,8 +102,8 @@ export const SAMPLE_CITIES: readonly City[] = [
 		population: 323_000,
 		postalCodes: ["44000", "44100", "44200", "44300"],
 		region: { name: "Pays de la Loire", code: "52" },
-	},
-	{
+	}),
+	new City({
 		name: "Annecy",
 		areaKm2: 66.9,
 		center: { latitude: 45.8992, longitude: 6.1294 },
@@ -115,8 +113,8 @@ export const SAMPLE_CITIES: readonly City[] = [
 		population: 131_000,
 		postalCodes: ["74000", "74370", "74600", "74940", "74960"],
 		region: { name: "Auvergne-Rhône-Alpes", code: "84" },
-	},
-	{
+	}),
+	new City({
 		name: "Vannes",
 		areaKm2: 32.3,
 		center: { latitude: 47.6559, longitude: -2.7603 },
@@ -126,9 +124,9 @@ export const SAMPLE_CITIES: readonly City[] = [
 		population: 55_000,
 		postalCodes: ["56000"],
 		region: { name: "Bretagne", code: "53" },
-	},
-	...DEMO_COMPARISON_CITIES.map((city): City => {
-		return {
+	}),
+	...DEMO_COMPARISON_CITIES.map((city) => {
+		return new City({
 			name: city.name,
 			areaKm2: city.area,
 			center: undefined,
@@ -141,24 +139,24 @@ export const SAMPLE_CITIES: readonly City[] = [
 			population: city.population,
 			postalCodes: [city.postalCode],
 			region: { name: "Île-de-France", code: "11" },
-		};
+		});
 	}),
 ];
 
 export const SAMPLE_TRANSPORT: Readonly<Record<string, Transport>> = {
-	"44109": {
+	"44109": new Transport({
 		lines: [{ name: "Nantes - La Rochelle", mode: "Train", stations: ["Nantes"] }],
 		planned: undefined,
 		source: "sncf",
-	},
-	"78646": {
+	}),
+	"78646": new Transport({
 		lines: [
 			{ name: "C", mode: "RER", stations: ["Versailles Château Rive Gauche"] },
 			{ name: "L", mode: "Train", stations: ["Versailles Rive Droite"] },
 		],
 		planned: [{ name: "Projet de liaison", station: "Versailles", status: "À l'étude" }],
 		source: "ile-de-france-mobilites",
-	},
+	}),
 };
 
 export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
@@ -212,18 +210,18 @@ export const SAMPLE_INCOME_STATISTICS: Readonly<Record<string, IncomeStatistics>
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
 				city.code,
-				{
+				new IncomeStatistics({
 					medianLivingStandard: 21_500 + index * 1300,
 					povertyRate: 15 - index * 0.9,
 					year: 2021,
-				} satisfies IncomeStatistics,
+				}),
 			];
 		}),
 	),
-	"44109": { medianLivingStandard: 23_500, povertyRate: 17, year: 2021 },
-	"56260": { medianLivingStandard: 22_900, povertyRate: 13.5, year: 2021 },
-	"74010": { medianLivingStandard: 28_700, povertyRate: 10.2, year: 2021 },
-	"78646": { medianLivingStandard: 30_000, povertyRate: 9, year: 2021 },
+	"44109": new IncomeStatistics({ medianLivingStandard: 23_500, povertyRate: 17, year: 2021 }),
+	"56260": new IncomeStatistics({ medianLivingStandard: 22_900, povertyRate: 13.5, year: 2021 }),
+	"74010": new IncomeStatistics({ medianLivingStandard: 28_700, povertyRate: 10.2, year: 2021 }),
+	"78646": new IncomeStatistics({ medianLivingStandard: 30_000, povertyRate: 9, year: 2021 }),
 };
 
 export const SAMPLE_AGE_STRUCTURE: Readonly<Record<string, AgeStructure>> = {
@@ -382,7 +380,7 @@ const withPriceHistory = (
 				};
 			});
 
-			return [code, { ...current, history }];
+			return [code, new RealEstatePrices({ ...current, history })];
 		}),
 	);
 };
@@ -504,42 +502,42 @@ export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
 				city.code,
-				{
+				new NaturalRisks({
 					clayShrinkSwellExposure: "low",
 					hazards: ["Inondation"],
 					naturalDisasterCount: 3 + index,
 					naturalDisasterEvents: undefined,
 					radonPotential: 1,
 					seismicZone: 1,
-				} satisfies NaturalRisks,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new NaturalRisks({
 		clayShrinkSwellExposure: "medium",
 		hazards: ["Inondation", "Mouvement de terrain", "Phénomène lié à l'atmosphère"],
 		naturalDisasterCount: 12,
 		naturalDisasterEvents: undefined,
 		radonPotential: 3,
 		seismicZone: 3,
-	},
-	"56260": {
+	}),
+	"56260": new NaturalRisks({
 		clayShrinkSwellExposure: "low",
 		hazards: ["Inondation", "Submersion marine", "Phénomène lié à l'atmosphère"],
 		naturalDisasterCount: 8,
 		naturalDisasterEvents: undefined,
 		radonPotential: 3,
 		seismicZone: 2,
-	},
-	"74010": {
+	}),
+	"74010": new NaturalRisks({
 		clayShrinkSwellExposure: "none",
 		hazards: ["Inondation", "Mouvement de terrain", "Séisme", "Avalanche"],
 		naturalDisasterCount: 15,
 		naturalDisasterEvents: undefined,
 		radonPotential: 2,
 		seismicZone: 4,
-	},
-	"78646": {
+	}),
+	"78646": new NaturalRisks({
 		clayShrinkSwellExposure: "medium",
 		hazards: ["Inondation", "Mouvement de terrain"],
 		naturalDisasterCount: 2,
@@ -549,7 +547,7 @@ export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 		],
 		radonPotential: 1,
 		seismicZone: 1,
-	},
+	}),
 };
 
 export const SAMPLE_SCHOOL_OFFER: Readonly<Record<string, SchoolOffer>> = {
@@ -557,17 +555,17 @@ export const SAMPLE_SCHOOL_OFFER: Readonly<Record<string, SchoolOffer>> = {
 		DEMO_COMPARISON_CITIES.map((city) => {
 			return [
 				city.code,
-				{
+				new SchoolOffer({
 					highSchools: Math.round(city.population / 10_000),
 					middleSchools: Math.round(city.population / 9000),
 					primarySchools: Math.round(city.population / 3000),
-				} satisfies SchoolOffer,
+				}),
 			];
 		}),
 	),
-	"44109": { highSchools: 30, middleSchools: 35, primarySchools: 140 },
-	"56260": { highSchools: 8, middleSchools: 7, primarySchools: 25 },
-	"74010": { highSchools: 12, middleSchools: 12, primarySchools: 55 },
+	"44109": new SchoolOffer({ highSchools: 30, middleSchools: 35, primarySchools: 140 }),
+	"56260": new SchoolOffer({ highSchools: 8, middleSchools: 7, primarySchools: 25 }),
+	"74010": new SchoolOffer({ highSchools: 12, middleSchools: 12, primarySchools: 55 }),
 };
 
 export const SAMPLE_LAND_SALES: Readonly<Record<string, LandSales>> = {
@@ -607,10 +605,10 @@ export const SAMPLE_DEVELOPMENT_TAX: Readonly<Record<string, DevelopmentTax>> = 
 };
 
 export const SAMPLE_PLANNING_DOCUMENTS: Readonly<Record<string, PlanningDocument>> = {
-	"44109": { approvalDate: "2026-05-18", kind: "PLUi" },
-	"56260": { approvalDate: "2024-02-02", kind: "PLU" },
-	"74010": { approvalDate: "2026-03-26", kind: "PLUi" },
-	"78646": { approvalDate: "2024-01-15", kind: "PLU" },
+	"44109": new PlanningDocument({ approvalDate: "2026-05-18", kind: "PLUi" }),
+	"56260": new PlanningDocument({ approvalDate: "2024-02-02", kind: "PLU" }),
+	"74010": new PlanningDocument({ approvalDate: "2026-03-26", kind: "PLUi" }),
+	"78646": new PlanningDocument({ approvalDate: "2024-01-15", kind: "PLU" }),
 };
 
 export const SAMPLE_HOUSING_ZONES: Readonly<Record<string, HousingZone>> = {
@@ -675,7 +673,7 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 		DEMO_COMPARISON_CITIES.map((city) => {
 			return [
 				city.code,
-				{
+				new LocalServices({
 					facilityCounts: {
 						bakery: Math.round(city.population / 1800),
 						childcare: Math.round(city.population / 2500),
@@ -691,11 +689,11 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 						trainStation: city.code === "78646" ? 3 : 1,
 					},
 					year: 2025,
-				} satisfies LocalServices,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new LocalServices({
 		facilityCounts: {
 			bakery: 190,
 			childcare: 160,
@@ -711,8 +709,8 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 			trainStation: 3,
 		},
 		year: 2025,
-	},
-	"56260": {
+	}),
+	"56260": new LocalServices({
 		facilityCounts: {
 			bakery: 40,
 			childcare: 25,
@@ -728,8 +726,8 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 			trainStation: 1,
 		},
 		year: 2025,
-	},
-	"74010": {
+	}),
+	"74010": new LocalServices({
 		facilityCounts: {
 			bakery: 80,
 			childcare: 55,
@@ -745,7 +743,7 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 			trainStation: 2,
 		},
 		year: 2025,
-	},
+	}),
 };
 
 export const SAMPLE_POPULATION_HISTORY: Readonly<Record<string, PopulationHistory>> = {
@@ -797,7 +795,7 @@ export const SAMPLE_CRIME_STATISTICS: Readonly<Record<string, CrimeStatistics>> 
 		DEMO_COMPARISON_CITIES.map((city) => {
 			return [
 				city.code,
-				{
+				new CrimeStatistics({
 					offences: [
 						{
 							label: "Cambriolages de logement",
@@ -814,29 +812,29 @@ export const SAMPLE_CRIME_STATISTICS: Readonly<Record<string, CrimeStatistics>> 
 						},
 					],
 					year: 2025,
-				} satisfies CrimeStatistics,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new CrimeStatistics({
 		offences: [
 			{ label: "Cambriolages de logement", count: 1227, ratePerThousand: 6.3 },
 			{ label: "Violences physiques hors cadre familial", count: 1457, ratePerThousand: 4.4 },
 			{ label: "Vols avec armes", count: 72, ratePerThousand: 0.2 },
 		],
 		year: 2025,
-	},
-	"56260": {
+	}),
+	"56260": new CrimeStatistics({
 		offences: [
 			{ label: "Cambriolages de logement", count: 160, ratePerThousand: 4.2 },
 			{ label: "Vols avec armes", count: undefined, ratePerThousand: undefined },
 		],
 		year: 2025,
-	},
-	"74010": {
+	}),
+	"74010": new CrimeStatistics({
 		offences: [{ label: "Cambriolages de logement", count: 260, ratePerThousand: 4 }],
 		year: 2025,
-	},
+	}),
 };
 
 export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {

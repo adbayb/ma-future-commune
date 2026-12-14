@@ -1,68 +1,105 @@
-/** A French commune, identified by its INSEE code (code officiel géographique). */
-export type City = {
-	readonly name: string;
-	readonly areaKm2: number | undefined;
-	/** Geographic center of the commune (WGS 84), used to open maps on it. */
-	readonly center: undefined | { readonly latitude: number; readonly longitude: number };
-	readonly code: string;
-	readonly department: Territory;
-	readonly intercommunality: Territory | undefined;
-	readonly population: number;
-	readonly postalCodes: readonly string[];
-	readonly region: Territory | undefined;
-};
-
 type Territory = {
 	readonly name: string;
 	readonly code: string;
 };
 
-/**
- * The INSEE code suffix keeps slugs unique across homonym communes (e.g. two Saint-Denis).
- *
- * @param city - The commune.
- * @returns The URL-safe slug, e.g. `nantes-44109`.
- */
-export const getCitySlug = (city: Pick<City, "code" | "name">) => {
-	return `${toKebabCase(city.name)}-${city.code.toLowerCase()}`;
-};
+/** A French commune, identified by its INSEE code (code officiel géographique). */
+export class City {
+	public readonly areaKm2: number | undefined;
 
-/**
- * Identity of a commune, enough to list it and link to its page.
- *
- * @param city - The commune.
- * @returns Its name, codes, department, population, and slug.
- */
-export const summarizeCity = (city: City) => {
-	return {
-		name: city.name,
-		code: city.code,
-		department: city.department,
-		population: city.population,
-		postalCodes: city.postalCodes,
-		slug: getCitySlug(city),
-	};
-};
+	/** Geographic center of the commune (WGS 84), used to open maps on it. */
+	public readonly center: undefined | { readonly latitude: number; readonly longitude: number };
 
-export const getPopulationDensity = (city: Pick<City, "areaKm2" | "population">) => {
-	if (city.areaKm2 === undefined || city.areaKm2 <= 0) {
-		return undefined;
+	public readonly code: string;
+
+	public readonly department: Territory;
+
+	public readonly intercommunality: Territory | undefined;
+
+	public readonly name: string;
+
+	public readonly population: number;
+
+	public readonly postalCodes: readonly string[];
+
+	public readonly region: Territory | undefined;
+
+	public constructor(
+		properties: Pick<
+			City,
+			| "areaKm2"
+			| "center"
+			| "code"
+			| "department"
+			| "intercommunality"
+			| "name"
+			| "population"
+			| "postalCodes"
+			| "region"
+		>,
+	) {
+		this.areaKm2 = properties.areaKm2;
+		this.center = properties.center;
+		this.code = properties.code;
+		this.department = properties.department;
+		this.intercommunality = properties.intercommunality;
+		this.name = properties.name;
+		this.population = properties.population;
+		this.postalCodes = properties.postalCodes;
+		this.region = properties.region;
 	}
 
-	return Math.round(city.population / city.areaKm2);
-};
+	/**
+	 * @param left - The first commune.
+	 * @param right - The second commune.
+	 * @returns The French alphabetical order of their names, usable to sort communes.
+	 */
+	public static compareByName(left: Pick<City, "name">, right: Pick<City, "name">) {
+		return left.name.localeCompare(right.name, "fr");
+	}
 
-export const compareCitiesByName = (left: Pick<City, "name">, right: Pick<City, "name">) => {
-	return left.name.localeCompare(right.name, "fr");
-};
+	private static toKebabCase(value: string) {
+		return value
+			.toLowerCase()
+			.replaceAll("œ", "oe")
+			.replaceAll("æ", "ae")
+			.normalize("NFD")
+			.replaceAll(/[̀-ͯ]/gu, "")
+			.replaceAll(/[^a-z0-9]+/gu, "-")
+			.replaceAll(/^-|-$/gu, "");
+	}
 
-const toKebabCase = (value: string) => {
-	return value
-		.toLowerCase()
-		.replaceAll("œ", "oe")
-		.replaceAll("æ", "ae")
-		.normalize("NFD")
-		.replaceAll(/[\u0300-\u036F]/gu, "")
-		.replaceAll(/[^a-z0-9]+/gu, "-")
-		.replaceAll(/^-|-$/gu, "");
-};
+	/** @returns The inhabitants per km², or `undefined` when the area is unknown. */
+	public getPopulationDensity() {
+		if (this.areaKm2 === undefined || this.areaKm2 <= 0) {
+			return undefined;
+		}
+
+		return Math.round(this.population / this.areaKm2);
+	}
+
+	/**
+	 * The INSEE code suffix keeps slugs unique across homonym communes (e.g. two Saint-Denis).
+	 *
+	 * @returns The URL-safe slug, e.g. `nantes-44109`.
+	 */
+	public getSlug() {
+		return `${City.toKebabCase(this.name)}-${this.code.toLowerCase()}`;
+	}
+
+	/**
+	 * Identity of a commune, enough to list it and link to its page.
+	 *
+	 * @returns Its name, codes, department, population, and slug.
+	 */
+	public summarize() {
+		return {
+			name: this.name,
+			code: this.code,
+			department: this.department,
+			population: this.population,
+			postalCodes: this.postalCodes,
+			slug: this.getSlug(),
+		};
+	}
+}

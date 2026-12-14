@@ -1,4 +1,5 @@
-import type { Transport, TransportPort } from "../../hexagon";
+import type { TransportPort } from "../../hexagon";
+import { Transport } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
 
@@ -185,11 +186,11 @@ export class IleDeFranceMobilitesTransportAdapter implements TransportPort {
 				return batch.map((code) => {
 					return [
 						code,
-						{
+						new Transport({
 							lines: currentByCity.get(code) ?? [],
 							planned: planned.get(code) ?? [],
 							source: "ile-de-france-mobilites",
-						},
+						}),
 					] as const;
 				});
 			},

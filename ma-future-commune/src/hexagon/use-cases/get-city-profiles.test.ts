@@ -31,14 +31,14 @@ import { SAMPLE_LAND_COVER } from "../../adapters/fake/samples-land-cover";
 import { SAMPLE_MEDICAL_ACCESS } from "../../adapters/fake/samples-medical-access";
 import { SAMPLE_MUNICIPAL_FINANCES } from "../../adapters/fake/samples-municipal-finances";
 import { SAMPLE_PRESIDENTIAL_ELECTION } from "../../adapters/fake/samples-presidential-election";
-import type { City } from "../domain/city";
-import type { CrimeStatistics } from "../domain/crime-statistics";
+import { City } from "../domain/city";
+import { CrimeStatistics } from "../domain/crime-statistics";
 import { GetCityProfiles } from "./get-city-profiles";
 
 type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];
 
-const toCity = (code: string, population: number): City => {
-	return {
+const toCity = (code: string, population: number) => {
+	return new City({
 		name: `Commune ${code}`,
 		areaKm2: 10,
 		center: undefined,
@@ -48,14 +48,14 @@ const toCity = (code: string, population: number): City => {
 		population,
 		postalCodes: [],
 		region: undefined,
-	};
+	});
 };
 
-const toCrime = (rate: number, count: number): CrimeStatistics => {
-	return {
+const toCrime = (rate: number, count: number) => {
+	return new CrimeStatistics({
 		offences: [{ label: "Cambriolages de logement", count, ratePerThousand: rate }],
 		year: 2025,
-	};
+	});
 };
 
 const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> = {}) => {

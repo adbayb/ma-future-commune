@@ -1,4 +1,5 @@
-import type { LocalServices, LocalServicesPort } from "../../hexagon";
+import type { LocalServicesPort } from "../../hexagon";
+import { LocalServices } from "../../hexagon";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 import type { MelodiSource } from "./melodi";
@@ -55,14 +56,14 @@ export class InseeMelodiLocalServicesAdapter implements LocalServicesPort {
 						}, 0);
 					};
 
-					const services: LocalServices = {
+					const services = new LocalServices({
 						facilityCounts: Object.fromEntries(
 							Object.entries(FACILITY_TYPES).map(([kind, types]) => {
 								return [kind, countFacilities(types)];
 							}),
 						) as Record<FacilityKind, number>,
 						year,
-					};
+					});
 
 					return [cityCode, services] as const;
 				});

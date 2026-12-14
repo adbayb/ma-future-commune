@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { Climate } from "../../hexagon/domain/climate";
 import type { GetJson, GetText } from "../http";
 import { MeteoFranceClimateAdapter } from "./climate-adapter";
 
@@ -89,18 +90,20 @@ describe("météo-france climate", () => {
 	test("should map each commune to its nearest station and add the nearest sunshine station", async () => {
 		const result = await createAdapter().findByCityCodes(["75056", "01001", "97411"]);
 
-		expect(result.get("75056")).toStrictEqual({
-			annualRainfallMm: 634.3,
-			frostDaysPerYear: 20.8,
-			hotDaysPerYear: 14,
-			meanTemperatureCelsius: 12.8,
-			period: "1991-2020",
-			stationAltitudeM: 75,
-			stationDistanceKm: 3.6,
-			stationName: "PARIS-MONTSOURIS (75)",
-			sunshineHoursPerYear: 1717,
-			sunshineStationDistanceKm: 3.6,
-		});
+		expect(result.get("75056")).toStrictEqual(
+			new Climate({
+				annualRainfallMm: 634.3,
+				frostDaysPerYear: 20.8,
+				hotDaysPerYear: 14,
+				meanTemperatureCelsius: 12.8,
+				period: "1991-2020",
+				stationAltitudeM: 75,
+				stationDistanceKm: 3.6,
+				stationName: "PARIS-MONTSOURIS (75)",
+				sunshineHoursPerYear: 1717,
+				sunshineStationDistanceKm: 3.6,
+			}),
+		);
 	});
 
 	test("should keep the station period and leave the sunshine to a farther station", async () => {

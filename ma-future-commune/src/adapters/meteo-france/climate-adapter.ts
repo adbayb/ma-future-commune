@@ -1,4 +1,4 @@
-import type { Climate } from "../../hexagon/domain/climate";
+import { Climate } from "../../hexagon/domain/climate";
 import type { ClimatePort } from "../../hexagon/ports/driven/climate-port";
 import type { GetJson, GetText } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
@@ -243,7 +243,7 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 			MAX_SUNSHINE_STATION_DISTANCE_KM,
 		);
 
-		return {
+		return new Climate({
 			annualRainfallMm: station.annualRainfallMm,
 			frostDaysPerYear: station.frostDaysPerYear,
 			hotDaysPerYear: station.hotDaysPerYear,
@@ -257,7 +257,7 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 				sunshine === undefined
 					? undefined
 					: MeteoFranceClimateAdapter.roundKm(sunshine.distanceKm),
-		};
+		});
 	}
 
 	private static toPoint(value: unknown): Point | undefined {

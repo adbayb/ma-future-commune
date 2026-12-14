@@ -1,4 +1,4 @@
-import type { PresidentialElection } from "../../hexagon/domain/presidential-election";
+import { PresidentialElection } from "../../hexagon/domain/presidential-election";
 import type { PresidentialElectionPort } from "../../hexagon/ports/driven/presidential-election-port";
 import type { GetBytes } from "../http";
 import { iterateCsvRows, lookupInBatches, toNumber } from "../http";
@@ -191,7 +191,7 @@ export class MinistereInterieurPresidentialElectionAdapter implements Presidenti
 
 					// Both rounds are needed: a commune without a second-round result has no data.
 					return rounds.length === ROUNDS.length
-						? [[cityCode, { rounds, year: YEAR }] as const]
+						? [[cityCode, new PresidentialElection({ rounds, year: YEAR })] as const]
 						: [];
 				});
 			},

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { City } from "../../hexagon/domain/city";
 import { GeoApiGouvCityDirectoryAdapter } from "./city-directory-adapter";
 
 describe("geoApiGouvCityDirectory with a stubbed API", () => {
@@ -60,7 +61,7 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 		await directory.findAll();
 
 		await expect(directory.findAll()).resolves.toStrictEqual([
-			{
+			new City({
 				name: "Nantes",
 				areaKm2: 65.19,
 				center: { latitude: 47.2173, longitude: -1.5534 },
@@ -70,8 +71,8 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 				population: 323_000,
 				postalCodes: ["44000", "44100"],
 				region: { name: "Pays de la Loire", code: "52" },
-			},
-			{
+			}),
+			new City({
 				name: "Abbaretz",
 				areaKm2: undefined,
 				center: undefined,
@@ -81,8 +82,8 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 				population: 2000,
 				postalCodes: [],
 				region: undefined,
-			},
-			{
+			}),
+			new City({
 				name: "Ablis",
 				areaKm2: undefined,
 				center: undefined,
@@ -92,8 +93,8 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 				population: 3500,
 				postalCodes: [],
 				region: { name: "Île-de-France", code: "11" },
-			},
-			{
+			}),
+			new City({
 				name: "Saint-Denis",
 				areaKm2: undefined,
 				center: undefined,
@@ -103,7 +104,7 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 				population: 150_000,
 				postalCodes: [],
 				region: undefined,
-			},
+			}),
 		]);
 
 		expect(callCount).toBe(1);

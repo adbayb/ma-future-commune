@@ -1,13 +1,3 @@
-export type PresidentialElection = {
-	/**
-	 * Both rounds of the latest presidential election, aggregated over the commune's polling
-	 * stations.
-	 */
-	readonly rounds: readonly ElectionRound[];
-	/** Year of the election. */
-	readonly year: number;
-};
-
 type ElectionRound = {
 	/** Blank and null ballots as a share of the voters, in percent with one decimal. */
 	readonly blankOrNullShare: number;
@@ -24,3 +14,19 @@ type ElectionRound = {
 	/** Voters as a share of the registered voters, in percent with one decimal. */
 	readonly turnout: number;
 };
+
+export class PresidentialElection {
+	/**
+	 * Both rounds of the latest presidential election, aggregated over the commune's polling
+	 * stations.
+	 */
+	public readonly rounds: readonly ElectionRound[];
+
+	/** Year of the election. */
+	public readonly year: number;
+
+	public constructor(properties: Pick<PresidentialElection, "rounds" | "year">) {
+		this.rounds = properties.rounds;
+		this.year = properties.year;
+	}
+}

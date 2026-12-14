@@ -1,4 +1,5 @@
-import type { PlanningDocument, PlanningDocumentPort } from "../../hexagon";
+import type { PlanningDocumentPort } from "../../hexagon";
+import { PlanningDocument } from "../../hexagon";
 import type { GetJson } from "../http";
 import { HttpError, lookupInBatches, toArray, toRecord, toText } from "../http";
 
@@ -77,13 +78,13 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 				)?.groups;
 
 				return [
-					{
+					new PlanningDocument({
 						approvalDate:
 							date === undefined
 								? undefined
 								: `${date.year}-${date.month}-${date.day}`,
 						kind: kind as PlanningDocumentKind,
-					},
+					}),
 				];
 			})
 			.toSorted((left, right) => {
@@ -122,7 +123,12 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 				});
 
 				if (isRnu) {
-					return [[cityCode, { approvalDate: undefined, kind: "RNU" }] as const];
+					return [
+						[
+							cityCode,
+							new PlanningDocument({ approvalDate: undefined, kind: "RNU" }),
+						] as const,
+					];
 				}
 
 				let document =

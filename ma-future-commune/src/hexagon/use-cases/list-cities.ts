@@ -1,4 +1,4 @@
-import { compareCitiesByName, summarizeCity } from "../domain/city";
+import { City } from "../domain/city";
 import type { CityDirectoryPort } from "../ports/driven/city-directory-port";
 import type { ListCitiesPort } from "../ports/driver/list-cities-port";
 
@@ -14,10 +14,10 @@ export class ListCities implements ListCitiesPort {
 
 		return cities
 			.toSorted((left, right) => {
-				return compareCitiesByName(left, right);
+				return City.compareByName(left, right);
 			})
 			.map((city) => {
-				return summarizeCity(city);
+				return city.summarize();
 			});
 	}
 }

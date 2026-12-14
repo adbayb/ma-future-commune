@@ -1,7 +1,17 @@
-export type IncomeStatistics = {
+export class IncomeStatistics {
 	/** Median disposable income per consumption unit (niveau de vie médian), in euros per year. */
-	readonly medianLivingStandard: number | undefined;
+	public readonly medianLivingStandard: number | undefined;
+
 	/** Share of people below 60% of the national median living standard, in percent. */
-	readonly povertyRate: number | undefined;
-	readonly year: number;
-};
+	public readonly povertyRate: number | undefined;
+
+	public readonly year: number;
+
+	public constructor(
+		properties: Pick<IncomeStatistics, "medianLivingStandard" | "povertyRate" | "year">,
+	) {
+		this.medianLivingStandard = properties.medianLivingStandard;
+		this.povertyRate = properties.povertyRate;
+		this.year = properties.year;
+	}
+}

@@ -1,4 +1,5 @@
-import type { City, CityDirectoryPort } from "../../hexagon";
+import type { CityDirectoryPort } from "../../hexagon";
+import { City } from "../../hexagon";
 import type { GetJson } from "../http";
 import { toArray, toNumber, toRecord, toText } from "../http";
 
@@ -60,7 +61,7 @@ export class GeoApiGouvCityDirectoryAdapter implements CityDirectoryPort {
 			return undefined;
 		}
 
-		return {
+		return new City({
 			name,
 			areaKm2: surface === undefined ? undefined : surface / HECTARES_PER_KM2,
 			center: GeoApiGouvCityDirectoryAdapter.toCenter(commune.centre),
@@ -72,7 +73,7 @@ export class GeoApiGouvCityDirectoryAdapter implements CityDirectoryPort {
 				return typeof postalCode === "string";
 			}),
 			region: GeoApiGouvCityDirectoryAdapter.toTerritory(commune.region),
-		};
+		});
 	}
 
 	private static toTerritory(value: unknown): Territory | undefined {
