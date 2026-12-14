@@ -28,7 +28,7 @@ export const TransportSection = ({ transport }: { transport: Transport | undefin
 		<DataSubSection
 			id="transports"
 			title="Transports ferroviaires"
-			description="Lignes et stations situées dans la commune. La desserte des communes voisines n'est pas incluse."
+			description="Lignes et stations dans la commune (hors communes voisines)."
 			sources={sources}
 		>
 			{transport === undefined ? (

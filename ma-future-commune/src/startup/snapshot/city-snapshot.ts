@@ -152,11 +152,14 @@ const populationTrend = z.object({
 
 const propertyMarket = z.object({ medianPricePerSquareMeter: number, salesCount: optionalNumber });
 
+// Snapshots published before the price evolution have no history.
+const yearlyValues = z
+	.array(z.object({ apartments: optionalNumber, houses: optionalNumber, year: number }))
+	.default([]);
+
 const realEstate = z.object({
 	apartments: optional(propertyMarket),
-	history: z.array(
-		z.object({ apartments: optionalNumber, houses: optionalNumber, year: number }),
-	),
+	history: yearlyValues,
 	houses: optional(propertyMarket),
 	year: number,
 });
@@ -170,9 +173,7 @@ const rentMarket = z.object({
 const rents = z.object({
 	apartments: optional(rentMarket),
 	grossYield: optionalNumber,
-	history: z.array(
-		z.object({ apartments: optionalNumber, houses: optionalNumber, year: number }),
-	),
+	history: yearlyValues,
 	houses: optional(rentMarket),
 	year: number,
 });

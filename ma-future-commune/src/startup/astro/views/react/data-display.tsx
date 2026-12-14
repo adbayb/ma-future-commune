@@ -19,22 +19,40 @@ import { SCORE_BANDS } from "./score-bands";
 /** Medians of every commune, to place a figure against the country. Empty outside a city page. */
 export const NationalMediansContext = createContext<NationalMedians>({});
 
-const TONE_VARIANTS = { favorable: "success", neutral: "note", unfavorable: "warning" } as const;
+/*
+ * The gap takes the color of its reading. The median is a neutral outlined chip, the same on every card and
+ * unlike any badge variant (note and accent are both violet), to spot it at a glance.
+ */
+const TONE_VARIANTS = { favorable: "success", neutral: "accent", unfavorable: "warning" } as const;
 
-export const ComparisonLine = ({ comparison }: { comparison: Comparison | undefined }) => {
+export const ComparisonChips = ({ comparison }: { comparison: Comparison | undefined }) => {
 	if (comparison === undefined) {
 		return;
 	}
 
 	return (
 		<Stack
-			alignItems="stretch"
+			flexWrap="wrap"
 			gap={2}
+			orientation="horizontal"
 		>
-			<Stack orientation="horizontal">
-				<Badge variant={TONE_VARIANTS[comparison.tone]}>{comparison.gap}</Badge>
-			</Stack>
-			<Typography variant="caption">{`Médiane nationale : ${comparison.median}`}</Typography>
+			<Badge variant={TONE_VARIANTS[comparison.tone]}>{comparison.gap}</Badge>
+			<Box
+				as="span"
+				borderColor="borderStrong"
+				borderRadius="md"
+				borderStyle="solid"
+				borderWidth={1}
+				color="foregroundSecondary"
+				display="inline-flex"
+				fontSize="xs"
+				fontWeight="medium"
+				lineHeight="normal"
+				paddingHorizontal={2}
+				paddingVertical={0.5}
+			>
+				{`Médiane : ${comparison.median}`}
+			</Box>
 		</Stack>
 	);
 };
@@ -82,18 +100,20 @@ export const KeyFigure = ({
 			title={value}
 			description={hint}
 			eyebrow={label}
-			footer={footer}
+			footer={
+				footer === undefined && comparison === undefined ? undefined : (
+					<Stack
+						alignItems="stretch"
+						gap={2}
+					>
+						{footer}
+						<ComparisonChips comparison={comparison} />
+					</Stack>
+				)
+			}
 			icon={icon}
 		>
-			{(children !== undefined || comparison !== undefined) && (
-				<Stack
-					alignItems="stretch"
-					gap={4}
-				>
-					{children}
-					<ComparisonLine comparison={comparison} />
-				</Stack>
-			)}
+			{children}
 		</Card>
 	);
 };

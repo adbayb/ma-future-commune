@@ -15,7 +15,7 @@ describe(compareWithMedian, () => {
 				reading: "bad",
 				value: 12,
 			}),
-		).toStrictEqual({ gap: "+4 pt · moins favorable", median: "8 %", tone: "unfavorable" });
+		).toStrictEqual({ gap: "+4 pt · défavorable", median: "8 %", tone: "unfavorable" });
 
 		expect(
 			compareWithMedian({

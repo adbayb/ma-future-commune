@@ -89,7 +89,7 @@ describe(CityPage, () => {
 		expect(html).toContain("Consulter les avis sur Ville Idéale");
 
 		expect(html).toMatch(
-			/Les avis sur Ville Idéale[\s\S]*?Consulter les avis sur Ville Idéale/u,
+			/Avis volontaires et subjectifs[\s\S]*?Consulter les avis sur Ville Idéale/u,
 		);
 	});
 
@@ -179,7 +179,7 @@ describe(CityPage, () => {
 		expect(overview).not.toContain("Taux de chômage");
 		expect(population).toContain("Population");
 		expect(population).toContain("Densité");
-		expect(population).toContain("Superficie");
+		expect(population).toContain("km²");
 	});
 
 	test("should hide the score link when no score is available", async () => {
@@ -528,8 +528,8 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		expect(html).toContain("Médiane nationale");
-		expect(html).toMatch(/(plus|moins) favorable/u);
+		expect(html).toContain("Médiane : ");
+		expect(html).toMatch(/(favorable|défavorable)/u);
 	});
 
 	test("should show the evolution of prices and rents", async () => {

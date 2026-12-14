@@ -91,14 +91,8 @@ export const Building = ({
 			)}
 			{developmentTax?.estimate !== undefined && (
 				<Callout title="Estimation de la taxe d'aménagement">
-					{`Pour une maison de ${formatInteger(developmentTax.estimate.floorArea)} m² de surface taxable en résidence principale, la part communale de la taxe d'aménagement s'élèverait à environ ${formatEuros(developmentTax.estimate.amount)}, payable une fois après l'achèvement des travaux. S'y ajoutent la part départementale, la redevance d'archéologie préventive et, en Île-de-France, la part régionale.`}
+					{`Pour une maison de ${formatInteger(developmentTax.estimate.floorArea)} m² taxables en résidence principale : environ ${formatEuros(developmentTax.estimate.amount)} (part communale), payables une fois les travaux achevés. S'y ajoutent les parts départementale et régionale (Île-de-France) et la redevance d'archéologie.`}
 				</Callout>
-			)}
-			{housingZone !== undefined && (
-				<Typography variant="caption">
-					La zone ABC détermine les plafonds de ressources et le montant du prêt à taux
-					zéro (PTZ) pour une construction neuve.
-				</Typography>
 			)}
 		</Stack>
 	);
@@ -127,8 +121,8 @@ const BuildingFigures = ({
 				}}
 				hint={
 					landPrices === undefined
-						? "Données indisponibles ou moins de 3 ventes de terrains récentes."
-						: `${formatInteger(landPrices.salesCount)} ventes de ${landPrices.fromYear} à ${landPrices.toYear}`
+						? "Moins de 3 ventes récentes."
+						: `${formatInteger(landPrices.salesCount)} ventes, ${landPrices.fromYear}-${landPrices.toYear}`
 				}
 				icon="grid"
 
@@ -142,7 +136,7 @@ const BuildingFigures = ({
 					metric: "landPrice.plotArea",
 					value: landPrices?.medianPlotArea,
 				}}
-				hint="Parcelles de 150 à 3 000 m² : une surface élevée indique des terrains vendus généralement plus grands."
+				hint="Parcelles de 150 à 3 000 m²."
 				icon="box"
 
 				value={formatOptional(landPrices?.medianPlotArea, (value) => {
@@ -154,8 +148,8 @@ const BuildingFigures = ({
 				compare={{ metric: "tax.development", value: developmentTax?.baseRate }}
 				hint={
 					developmentTax?.maxSectorRate === undefined
-						? `${yearHint(developmentTax?.year) ?? ""} Un taux plus élevé augmente la part communale de la taxe.`
-						: `Jusqu'à ${formatPercent(developmentTax.maxSectorRate)} dans certains secteurs ; un taux plus élevé augmente la taxe.`
+						? `Part communale. ${yearHint(developmentTax?.year) ?? ""}`.trim()
+						: `Part communale ; jusqu'à ${formatPercent(developmentTax.maxSectorRate)} selon le secteur.`
 				}
 				icon="pencil"
 
@@ -163,7 +157,7 @@ const BuildingFigures = ({
 			/>
 			<KeyFigure
 				label="Zone ABC"
-				hint="Tension du marché du logement, de A bis (très tendu) à C"
+				hint="De A bis (très tendu) à C ; fixe plafonds de ressources et prêt à taux zéro."
 				icon="star"
 
 				value={housingZone === undefined ? undefined : `Zone ${toZoneLabel(housingZone)}`}
@@ -207,7 +201,7 @@ export const Services = ({ broadband, localServices, population }: ServicesProps
 				hint={
 					broadband === undefined
 						? undefined
-						: `${formatInteger(broadband.premises)} locaux, au ${formatDate(broadband.date)}. Une part élevée indique une couverture plus large, sans garantir l'éligibilité d'une adresse.`
+						: `${formatInteger(broadband.premises)} locaux, au ${formatDate(broadband.date)}.`
 				}
 				icon="bolt"
 
@@ -288,7 +282,7 @@ export const PopulationAndHousing = ({
 				<KeyFigure
 					label="Densité"
 					compare={{ metric: "density", value: density }}
-					hint={areaKm2 === undefined ? undefined : `Superficie : ${formatArea(areaKm2)}`}
+					hint={areaKm2 === undefined ? undefined : formatArea(areaKm2)}
 					icon="grid"
 					value={density === undefined ? undefined : `${formatInteger(density)} hab./km²`}
 				/>
@@ -310,7 +304,7 @@ export const PopulationAndHousing = ({
 					hint={
 						housing === undefined
 							? undefined
-							: `${formatInteger(housing.dwellings)} logements en ${housing.year}. Une part élevée indique davantage de maisons dans le parc.`
+							: `Sur ${formatInteger(housing.dwellings)} logements (${housing.year}).`
 					}
 					icon="box"
 
@@ -322,7 +316,7 @@ export const PopulationAndHousing = ({
 						metric: "housing.ownerOccupied",
 						value: housing?.ownerOccupiedShare,
 					}}
-					hint="Part des résidences principales occupées par leur propriétaire ; une part élevée indique une propriété occupante plus fréquente."
+					hint="Part des résidences principales."
 					icon="check"
 
 					value={formatOptional(housing?.ownerOccupiedShare, formatPercent)}
@@ -330,7 +324,7 @@ export const PopulationAndHousing = ({
 				<KeyFigure
 					label="Logements vacants"
 					compare={{ metric: "housing.vacancy", value: housing?.vacancyShare }}
-					hint="Part de logements inoccupés ; peut refléter un marché moins tendu, sans le démontrer à elle seule."
+					hint="Part des logements inoccupés."
 					icon="minus"
 
 					value={formatOptional(housing?.vacancyShare, formatPercent)}
@@ -341,7 +335,7 @@ export const PopulationAndHousing = ({
 						metric: "housing.secondaryResidence",
 						value: housing?.secondaryResidenceShare,
 					}}
-					hint={`Part du parc réservée aux séjours occasionnels ; une part élevée indique davantage de résidences secondaires. ${yearHint(housing?.year) ?? ""}`}
+					hint="Part du parc, séjours occasionnels."
 					icon="calendar"
 
 					value={formatOptional(housing?.secondaryResidenceShare, formatPercent)}
@@ -349,7 +343,7 @@ export const PopulationAndHousing = ({
 				<KeyFigure
 					label="Locations dans le parc social"
 					compare={{ metric: "housing.socialRental", value: housing?.socialRentalShare }}
-					hint="Part des résidences principales louées vides dans le parc social : une part élevée indique que ce mode d'occupation est plus fréquent. Ce n'est pas le total du parc social."
+					hint="Part des résidences principales."
 					icon="box"
 
 					value={formatOptional(housing?.socialRentalShare, formatPercent)}
@@ -415,21 +409,21 @@ const AgeStructure = ({ age }: { age: AgeOutput }) => {
 				<KeyFigure
 					label="Moins de 20 ans"
 					compare={{ metric: "age.under20", value: age.under20Share }}
-					hint={`Part des jeunes dans la population. ${yearHint(age.year) ?? ""}`}
+					hint={`Part de la population. ${yearHint(age.year) ?? ""}`.trim()}
 					icon="heart"
 					value={formatPercent(age.under20Share)}
 				/>
 				<KeyFigure
 					label="65 ans et plus"
 					compare={{ metric: "age.senior", value: age.seniorShare }}
-					hint="Part des seniors dans la population."
+					hint="Part de la population."
 					icon="heart"
 					value={formatPercent(age.seniorShare)}
 				/>
 				<KeyFigure
 					label="Indice de jeunesse"
 					compare={{ metric: "age.youthIndex", value: age.youthIndex }}
-					hint="Nombre de personnes de moins de 20 ans pour 100 personnes de 65 ans ou plus : au-dessus de 100, les jeunes sont plus nombreux que les seniors."
+					hint="Jeunes pour 100 seniors : au-dessus de 100, les jeunes dominent."
 					icon="sparkle"
 					value={formatOptional(age.youthIndex, (index) => {
 						return `${formatInteger(index)} pour 100`;
@@ -437,7 +431,7 @@ const AgeStructure = ({ age }: { age: AgeOutput }) => {
 				/>
 			</Grid>
 			<Card
-				description="Part de chaque tranche d'âge dans la population, au recensement."
+				description="Part de chaque tranche d'âge."
 				eyebrow="Répartition par âge"
 				icon="assign"
 			>
@@ -516,8 +510,8 @@ export const Safety = ({ crime }: { crime: CrimeOutput }) => {
 				})}
 			/>
 			<Typography variant="caption">
-				Taux pour 1 000 habitants, ou pour 1 000 logements pour les cambriolages. Les petits
-				effectifs ne sont pas diffusés afin de préserver le secret statistique.
+				Pour 1 000 habitants (1 000 logements pour les cambriolages). Petits effectifs non
+				diffusés.
 			</Typography>
 		</Stack>
 	);

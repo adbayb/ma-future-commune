@@ -17,6 +17,16 @@ const omitNulls = (_key: string, value: unknown) => {
 	return value === null ? undefined : value;
 };
 
+const omitHistory = (key: string, value: unknown) => {
+	return key === "history" ? undefined : value;
+};
+
+const getHistories = (snapshot: CitySnapshot) => {
+	return snapshot.profiles.flatMap(({ realEstate, rents }) => {
+		return [...(realEstate?.history ?? []), ...(rents?.history ?? [])];
+	});
+};
+
 describe("city snapshot", () => {
 	test("should round-trip full and incomplete profiles", async () => {
 		const snapshot = await createSnapshot();
@@ -31,6 +41,20 @@ describe("city snapshot", () => {
 		expect(() => {
 			return parseCitySnapshot(withoutNulls);
 		}).not.toThrow();
+	});
+
+	test("should read a snapshot published before the price and rent history", async () => {
+		const snapshot = await createSnapshot();
+
+		const withoutHistory = JSON.stringify(
+			JSON.parse(serializeCitySnapshot(snapshot)),
+			omitHistory,
+		);
+
+		const parsed = parseCitySnapshot(withoutHistory);
+
+		expect(parsed.profiles).toHaveLength(snapshot.profiles.length);
+		expect(getHistories(parsed)).toStrictEqual([]);
 	});
 
 	test("should reject incompatible, truncated, and duplicate snapshots", async () => {
