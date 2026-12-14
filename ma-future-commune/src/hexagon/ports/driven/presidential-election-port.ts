@@ -1,4 +1,4 @@
 import type { PresidentialElection } from "../../domain/presidential-election";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type PresidentialElectionPort = CityDataLookup<PresidentialElection>;
+export type PresidentialElectionPort = CityDataLookupPort<PresidentialElection>;

@@ -1,4 +1,4 @@
 import type { PopulationHistory } from "../../domain/population-history";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type PopulationHistoryPort = CityDataLookup<PopulationHistory>;
+export type PopulationHistoryPort = CityDataLookupPort<PopulationHistory>;

@@ -1,4 +1,4 @@
 import type { PlanningDocument } from "../../domain/planning-document";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type PlanningDocumentPort = CityDataLookup<PlanningDocument>;
+export type PlanningDocumentPort = CityDataLookupPort<PlanningDocument>;

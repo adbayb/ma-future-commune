@@ -1,4 +1,4 @@
 import type { EnergyPerformance } from "../../domain/energy-performance";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type EnergyPerformancePort = CityDataLookup<EnergyPerformance>;
+export type EnergyPerformancePort = CityDataLookupPort<EnergyPerformance>;

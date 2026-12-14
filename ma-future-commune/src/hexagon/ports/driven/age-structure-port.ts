@@ -1,4 +1,4 @@
 import type { AgeStructure } from "../../domain/age-structure";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type AgeStructurePort = CityDataLookup<AgeStructure>;
+export type AgeStructurePort = CityDataLookupPort<AgeStructure>;

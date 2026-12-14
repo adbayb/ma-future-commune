@@ -1,4 +1,4 @@
 import type { AircraftNoise } from "../../domain/aircraft-noise";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type AircraftNoisePort = CityDataLookup<AircraftNoise>;
+export type AircraftNoisePort = CityDataLookupPort<AircraftNoise>;

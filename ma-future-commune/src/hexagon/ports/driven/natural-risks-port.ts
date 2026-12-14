@@ -1,4 +1,4 @@
 import type { NaturalRisks } from "../../domain/natural-risks";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type NaturalRisksPort = CityDataLookup<NaturalRisks>;
+export type NaturalRisksPort = CityDataLookupPort<NaturalRisks>;

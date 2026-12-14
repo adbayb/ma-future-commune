@@ -1,4 +1,4 @@
 import type { Rents } from "../../domain/rents";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type RentsPort = CityDataLookup<Rents>;
+export type RentsPort = CityDataLookupPort<Rents>;

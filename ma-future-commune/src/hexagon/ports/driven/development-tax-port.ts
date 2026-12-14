@@ -1,4 +1,4 @@
 import type { DevelopmentTax } from "../../domain/development-tax";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type DevelopmentTaxPort = CityDataLookup<DevelopmentTax>;
+export type DevelopmentTaxPort = CityDataLookupPort<DevelopmentTax>;

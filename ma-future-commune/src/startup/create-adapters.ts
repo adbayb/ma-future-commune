@@ -7,7 +7,7 @@ import { DataEconomieGouvLocalTaxRatesAdapter } from "../adapters/data-economie-
 import { DataEconomieGouvMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-municipal-finances-adapter";
 import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/data-education-gouv-school-offer-adapter";
 import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/data-gouv-crime-statistics-adapter";
-import { DataGouvHousingZoningAdapter } from "../adapters/data-gouv-tabular/data-gouv-housing-zoning-adapter";
+import { DataGouvHousingZoneAdapter } from "../adapters/data-gouv-tabular/data-gouv-housing-zone-adapter";
 import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/data-gouv-rents-adapter";
 import { DgacPebAircraftNoiseAdapter } from "../adapters/dgac-peb/dgac-peb-aircraft-noise-adapter";
 import { DreesMedicalAccessAdapter } from "../adapters/drees/drees-medical-access-adapter";
@@ -173,7 +173,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		employmentStatistics: new InseeMelodiEmploymentStatisticsAdapter(inseeMelodi),
 		energyPerformance: new AdemeEnergyPerformanceAdapter(jsonClient({ concurrency: 4 })),
 		housingStock: new InseeMelodiHousingStockAdapter(inseeMelodi),
-		housingZoning: new DataGouvHousingZoningAdapter(dataGouvTabular),
+		housingZoning: new DataGouvHousingZoneAdapter(dataGouvTabular),
 		incomeStatistics: new InseeMelodiIncomeStatisticsAdapter(inseeMelodi),
 		landCover: new OfbCeremaLandCoverAdapter(
 			createTextClient({ retries: 5, timeoutMs: 600_000 }),

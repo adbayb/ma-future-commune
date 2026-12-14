@@ -1,4 +1,4 @@
 import type { MunicipalFinances } from "../../domain/municipal-finances";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type MunicipalFinancesPort = CityDataLookup<MunicipalFinances>;
+export type MunicipalFinancesPort = CityDataLookupPort<MunicipalFinances>;

@@ -1,4 +1,4 @@
 import type { Climate } from "../../domain/climate";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type ClimatePort = CityDataLookup<Climate>;
+export type ClimatePort = CityDataLookupPort<Climate>;

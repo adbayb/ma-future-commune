@@ -31,7 +31,7 @@ import type { EducationStatisticsPort } from "../ports/driven/education-statisti
 import type { EmploymentStatisticsPort } from "../ports/driven/employment-statistics-port";
 import type { EnergyPerformancePort } from "../ports/driven/energy-performance-port";
 import type { HousingStockPort } from "../ports/driven/housing-stock-port";
-import type { HousingZoningPort } from "../ports/driven/housing-zoning-port";
+import type { HousingZonePort } from "../ports/driven/housing-zone-port";
 import type { IncomeStatisticsPort } from "../ports/driven/income-statistics-port";
 import type { LandCoverPort } from "../ports/driven/land-cover-port";
 import type { LandSalesPort } from "../ports/driven/land-sales-port";
@@ -86,7 +86,7 @@ type GetCityProfilesDependencies = {
 	employmentStatistics: EmploymentStatisticsPort;
 	energyPerformance: EnergyPerformancePort;
 	housingStock: HousingStockPort;
-	housingZoning: HousingZoningPort;
+	housingZoning: HousingZonePort;
 	incomeStatistics: IncomeStatisticsPort;
 	landCover: LandCoverPort;
 	landSales: LandSalesPort;

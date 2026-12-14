@@ -42,7 +42,7 @@ export type { EducationStatisticsPort } from "./ports/driven/education-statistic
 export type { EmploymentStatisticsPort } from "./ports/driven/employment-statistics-port";
 export type { EnergyPerformancePort } from "./ports/driven/energy-performance-port";
 export type { HousingStockPort } from "./ports/driven/housing-stock-port";
-export type { HousingZoningPort } from "./ports/driven/housing-zoning-port";
+export type { HousingZonePort } from "./ports/driven/housing-zone-port";
 export type { IncomeStatisticsPort } from "./ports/driven/income-statistics-port";
 export type { LandCoverPort } from "./ports/driven/land-cover-port";
 export type { LandSalesPort } from "./ports/driven/land-sales-port";

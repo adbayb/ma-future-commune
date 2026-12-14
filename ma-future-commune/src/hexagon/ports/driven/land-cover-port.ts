@@ -1,4 +1,4 @@
 import type { LandCover } from "../../domain/land-cover";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type LandCoverPort = CityDataLookup<LandCover>;
+export type LandCoverPort = CityDataLookupPort<LandCover>;

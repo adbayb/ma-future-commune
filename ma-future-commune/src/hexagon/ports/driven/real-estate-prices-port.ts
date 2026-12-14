@@ -1,4 +1,4 @@
 import type { RealEstatePrices } from "../../domain/real-estate-prices";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type RealEstatePricesPort = CityDataLookup<RealEstatePrices>;
+export type RealEstatePricesPort = CityDataLookupPort<RealEstatePrices>;

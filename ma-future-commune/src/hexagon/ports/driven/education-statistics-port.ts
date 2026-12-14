@@ -1,4 +1,4 @@
 import type { EducationStatistics } from "../../domain/education-statistics";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type EducationStatisticsPort = CityDataLookup<EducationStatistics>;
+export type EducationStatisticsPort = CityDataLookupPort<EducationStatistics>;

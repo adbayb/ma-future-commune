@@ -1,4 +1,4 @@
 import type { BroadbandCoverage } from "../../domain/broadband-coverage";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type BroadbandCoveragePort = CityDataLookup<BroadbandCoverage>;
+export type BroadbandCoveragePort = CityDataLookupPort<BroadbandCoverage>;

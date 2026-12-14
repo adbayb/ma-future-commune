@@ -1,4 +1,4 @@
 import type { AirQuality } from "../../domain/air-quality";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type AirQualityPort = CityDataLookup<AirQuality>;
+export type AirQualityPort = CityDataLookupPort<AirQuality>;

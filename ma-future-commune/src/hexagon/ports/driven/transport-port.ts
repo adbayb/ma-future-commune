@@ -1,4 +1,4 @@
 import type { Transport } from "../../domain/transport";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type TransportPort = CityDataLookup<Transport>;
+export type TransportPort = CityDataLookupPort<Transport>;

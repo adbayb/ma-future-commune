@@ -1,4 +1,4 @@
 import type { MedicalAccess } from "../../domain/medical-access";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type MedicalAccessPort = CityDataLookup<MedicalAccess>;
+export type MedicalAccessPort = CityDataLookupPort<MedicalAccess>;

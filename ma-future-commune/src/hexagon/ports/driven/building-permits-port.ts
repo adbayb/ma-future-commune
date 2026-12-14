@@ -1,4 +1,4 @@
 import type { BuildingPermits } from "../../domain/building-permits";
-import type { CityDataLookup } from "./city-data-lookup";
+import type { CityDataLookupPort } from "./city-data-lookup-port";
 
-export type BuildingPermitsPort = CityDataLookup<BuildingPermits>;
+export type BuildingPermitsPort = CityDataLookupPort<BuildingPermits>;
