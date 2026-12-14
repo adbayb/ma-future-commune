@@ -79,6 +79,21 @@ export const iterateCsv = function* iterateCsv(
 	}
 };
 
+/**
+ * Iterates over the raw cells of every CSV row, header included, for files whose rows are longer
+ * than their header (repeated column groups published with a single header).
+ *
+ * @param text - The file content.
+ * @param separator - The field separator.
+ * @yields {string[]} The cells of one row.
+ */
+export const iterateCsvRows = function* iterateCsvRows(
+	text: string,
+	separator: string,
+): Generator<string[], void> {
+	yield* parseCsvRows(text, separator);
+};
+
 const parseCsvRows = function* parseCsvRows(
 	text: string,
 	separator: string,

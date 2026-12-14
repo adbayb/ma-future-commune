@@ -41,6 +41,39 @@ const inlineStyleSheets = import.meta.env.DEV
 			content="width=device-width, initial-scale=1"
 		/>
 		<title>{title}</title>
+		<meta name="theme-color" content="#eef1fb" />
+		<style is:global>
+			/* Anchored sections stop below the sticky table of contents. */
+			html {
+				scroll-padding-top: 4.5rem;
+			}
+
+			/* Stacked tables share equal column widths, so that their columns line up. */
+			[data-fixed-table] table {
+				table-layout: fixed;
+			}
+
+			/* Table of contents of the city page: a menu on narrow screens, a row of links on wide ones. */
+			[data-toc-inline] {
+				display: none !important;
+			}
+
+			@media (min-width: 48rem) {
+				[data-toc-inline] {
+					display: flex !important;
+				}
+
+				[data-toc-menu] {
+					display: none !important;
+				}
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				html {
+					scroll-behavior: smooth;
+				}
+			}
+		</style>
 		<meta name="version" content={BUILD_VERSION} />
 		<meta
 			name="description"

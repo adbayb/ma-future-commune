@@ -3,7 +3,17 @@ import type { RealEstatePrices } from "./real-estate-prices";
 /** Asking rents of listings, predicted per commune by the national rent map. */
 export type Rents = {
 	readonly apartments: RentMarket | undefined;
+	/** Predicted rent per square meter of each published year, oldest first. */
+	readonly history: readonly RentHistoryPoint[];
 	readonly houses: RentMarket | undefined;
+	readonly year: number;
+};
+
+type RentHistoryPoint = {
+	/** Predicted monthly asking rent per square meter of apartments, in euros. */
+	readonly apartments: number | undefined;
+	/** Predicted monthly asking rent per square meter of houses, in euros. */
+	readonly houses: number | undefined;
 	readonly year: number;
 };
 

@@ -7,14 +7,14 @@ const HEADER =
 const CANDIDATE_HEADER = "N°Panneau;Sexe;Nom;Prénom;Voix;% Voix/Ins;% Voix/Exp";
 
 const ROUND_1 = [
-	`${HEADER};${CANDIDATE_HEADER};${CANDIDATE_HEADER}`,
-	"01;Ain;001;L'Abergement-Clémenciat;Complet;645;108;16,74;537;83,26;16;2,48;2,98;1;0,16;0,19;520;80,62;96,83;1;M;MÉLENCHON;Jean-Luc;66;10,23;12,69;3;M;MACRON;Emmanuel;150;23,26;28,85",
+	`${HEADER};${CANDIDATE_HEADER}`,
+	"01;Ain;001;L'Abergement-Clémenciat;Complet;645;108;16,74;537;83,26;16;2,48;2,98;1;0,16;0,19;520;80,62;96,83;1;M;MÉLENCHON;Jean-Luc;66;10,23;12,69;3;M;MACRON;Emmanuel;150;23,26;28,85;5;F;LE PEN;Marine;100;15,5;19,2",
 	"ZD;La Réunion;411;Saint-Denis;Complet;107461;47800;44,48;59661;55,52;1500;1,4;2,51;650;0,6;1,09;57511;53,5;96,39;1;M;MÉLENCHON;Jean-Luc;21581;20,1;37,53;3;M;MACRON;Emmanuel;12134;11,3;21,10",
 	"ZZ;Français établis hors de France;001;Afghanistan;Complet;10;5;50;5;50;0;0;0;0;0;0;5;50;100;1;M;MACRON;Emmanuel;5;50;100;3;M;MÉLENCHON;Jean-Luc;0;0;0",
 ].join("\r\n");
 
 const ROUND_2 = [
-	`${HEADER};${CANDIDATE_HEADER};${CANDIDATE_HEADER}`,
+	`${HEADER};${CANDIDATE_HEADER}`,
 	"01;Ain;001;L'Abergement-Clémenciat;Complet;643;146;22,71;497;77,29;42;6,53;8,45;5;0,78;1,01;450;69,98;90,54;1;M;MACRON;Emmanuel;237;36,86;52,67;2;F;LE PEN;Marine;213;33,13;47,33",
 ].join("\r\n");
 
@@ -44,6 +44,7 @@ describe(MinistereInterieurPresidentialElectionAdapter, () => {
 					blankOrNullShare: 3.2,
 					candidates: [
 						{ name: "Emmanuel MACRON", share: 28.8, votes: 150 },
+						{ name: "Marine LE PEN", share: 19.2, votes: 100 },
 						{ name: "Jean-Luc MÉLENCHON", share: 12.7, votes: 66 },
 					],
 					round: 1,

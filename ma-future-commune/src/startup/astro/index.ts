@@ -3,6 +3,8 @@ import { GetCityProfiles, ListCities } from "../../hexagon";
 import type { GetCityProfilesPort, ListCitiesPort } from "../../hexagon";
 import { createFakeAdapters } from "../create-adapters";
 import { parseCitySnapshot } from "../snapshot/city-snapshot";
+import { computeNationalMedians } from "./views/react/national-medians";
+import type { NationalMedians } from "./views/react/national-medians";
 
 type GetCityProfilesOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>;
 
@@ -45,4 +47,21 @@ export const getCityProfiles = async (): Promise<GetCityProfilesOutput> => {
 			: Promise.resolve(snapshot.profiles);
 
 	return cityProfiles;
+};
+
+let nationalMedians: Promise<NationalMedians> | undefined;
+
+/**
+ * Medians of the figures of every commune, which city pages compare their own figures with.
+ *
+ * @returns The national medians, computed once per build.
+ */
+export const getNationalMedians = async (): Promise<NationalMedians> => {
+	nationalMedians ??= computeMedians();
+
+	return nationalMedians;
+};
+
+const computeMedians = async () => {
+	return computeNationalMedians(await getCityProfiles());
 };

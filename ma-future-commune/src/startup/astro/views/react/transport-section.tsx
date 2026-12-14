@@ -1,6 +1,6 @@
-import { Stack, Table, Typography } from "@adbayb/design-system";
+import { Stack, Typography } from "@adbayb/design-system";
 import type { Transport } from "../../../../hexagon";
-import { DataSection, UNAVAILABLE_LABEL } from "./data-display";
+import { DataSubSection, UNAVAILABLE_LABEL, ScrollableTable } from "./data-display";
 
 const CURRENT_SOURCE = "https://data.iledefrance-mobilites.fr/explore/dataset/arrets-lignes/";
 const PLANNED_SOURCE = "https://data.iledefrance-mobilites.fr/explore/dataset/projets_arrets_idf/";
@@ -25,11 +25,10 @@ export const TransportSection = ({ transport }: { transport: Transport | undefin
 	}
 
 	return (
-		<DataSection
+		<DataSubSection
 			id="transports"
 			title="Transports ferroviaires"
 			description="Lignes et stations situées dans la commune. La desserte des communes voisines n'est pas incluse."
-			icon="list"
 			sources={sources}
 		>
 			{transport === undefined ? (
@@ -40,7 +39,7 @@ export const TransportSection = ({ transport }: { transport: Transport | undefin
 			) : (
 				<TransportData transport={transport} />
 			)}
-		</DataSection>
+		</DataSubSection>
 	);
 };
 
@@ -57,7 +56,7 @@ const TransportData = ({ transport }: { transport: Transport }) => {
 					Aucune station ferroviaire recensée dans la commune.
 				</Typography>
 			) : (
-				<Table
+				<ScrollableTable
 					columns={[
 						{
 							key: "line",
@@ -119,7 +118,7 @@ const PlannedStations = ({ planned }: { planned: Transport["planned"] }) => {
 	}
 
 	return (
-		<Table
+		<ScrollableTable
 			columns={[
 				{
 					key: "project",

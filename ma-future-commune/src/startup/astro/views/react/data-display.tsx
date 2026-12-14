@@ -1,13 +1,53 @@
-import { Badge, Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
-import type { IconName } from "@adbayb/design-system";
+import {
+	Badge,
+	Box,
+	Card,
+	Icon,
+	Link,
+	Section,
+	Stack,
+	Table,
+	Typography,
+} from "@adbayb/design-system";
+import type { IconName, TableProps } from "@adbayb/design-system";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
+import { getMetricComparison } from "./national-medians";
+import type { Comparison, MetricId, NationalMedians } from "./national-medians";
 import { SCORE_BANDS } from "./score-bands";
+
+/** Medians of every commune, to place a figure against the country. Empty outside a city page. */
+export const NationalMediansContext = createContext<NationalMedians>({});
+
+const TONE_VARIANTS = { favorable: "success", neutral: "note", unfavorable: "warning" } as const;
+
+export const ComparisonLine = ({ comparison }: { comparison: Comparison | undefined }) => {
+	if (comparison === undefined) {
+		return;
+	}
+
+	return (
+		<Stack
+			alignItems="stretch"
+			gap={2}
+		>
+			<Stack orientation="horizontal">
+				<Badge variant={TONE_VARIANTS[comparison.tone]}>{comparison.gap}</Badge>
+			</Stack>
+			<Typography variant="caption">{`Médiane nationale : ${comparison.median}`}</Typography>
+		</Stack>
+	);
+};
 
 export const UNAVAILABLE_LABEL = "Donnée indisponible";
 
 type KeyFigureProps = {
 	children?: ReactNode;
 	label: string;
+	/** Compares the figure with the national median of `metric`; `value` is the figure as a number. */
+	compare?: undefined | { metric: MetricId; value: number | undefined };
+	/** A comparison computed by the caller, for metrics without a fixed identifier. */
+	comparison?: Comparison | undefined;
 	/** Pinned to the bottom edge of the card, so that it lines up across a row of cards. */
 	footer?: ReactNode;
 	hint?: string | undefined;
@@ -15,10 +55,27 @@ type KeyFigureProps = {
 	value: string | undefined;
 };
 
-export const KeyFigure = ({ children, label, footer, hint, icon, value }: KeyFigureProps) => {
+export const KeyFigure = ({
+	children,
+	label,
+	compare,
+	comparison: givenComparison,
+	footer,
+	hint,
+	icon,
+	value,
+}: KeyFigureProps) => {
+	const medians = useContext(NationalMediansContext);
+
 	if (value === undefined) {
 		return;
 	}
+
+	const comparison =
+		givenComparison ??
+		(compare === undefined
+			? undefined
+			: getMetricComparison(compare.metric, compare.value, medians));
 
 	return (
 		<Card
@@ -28,7 +85,15 @@ export const KeyFigure = ({ children, label, footer, hint, icon, value }: KeyFig
 			footer={footer}
 			icon={icon}
 		>
-			{children}
+			{(children !== undefined || comparison !== undefined) && (
+				<Stack
+					alignItems="stretch"
+					gap={4}
+				>
+					{children}
+					<ComparisonLine comparison={comparison} />
+				</Stack>
+			)}
 		</Card>
 	);
 };
@@ -122,14 +187,30 @@ type DataSectionProps = {
 	sources?: readonly { label: string; href: string }[];
 };
 
+const getContent = (children: ReactNode | undefined, sources: DataSectionProps["sources"]) => {
+	return (
+		<Stack
+			alignItems="stretch"
+			gap={8}
+		>
+			{children === undefined || children === null || children === false ? (
+				<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
+			) : (
+				children
+			)}
+			{sources !== undefined && <SourceLinks sources={sources} />}
+		</Stack>
+	);
+};
+
+// A theme of the page: one anchored section grouping several sub-sections.
 export const DataSection = ({
 	children,
 	id,
 	title,
 	description,
 	icon,
-	sources,
-}: DataSectionProps) => {
+}: Omit<DataSectionProps, "sources">) => {
 	return (
 		<Section
 			id={id}
@@ -139,16 +220,47 @@ export const DataSection = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={8}
+				gap={14}
 			>
-				{children === undefined || children === null || children === false ? (
-					<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
-				) : (
-					children
-				)}
-				{sources !== undefined && <SourceLinks sources={sources} />}
+				{children}
 			</Stack>
 		</Section>
+	);
+};
+
+// A topic of a theme: its heading, a one-line reading guide, its data and its sources.
+export const DataSubSection = ({
+	children,
+	id,
+	title,
+	description,
+	sources,
+}: Omit<DataSectionProps, "icon">) => {
+	return (
+		<Stack
+			alignItems="stretch"
+			gap={6}
+		>
+			<Stack
+				alignItems="stretch"
+				gap={2}
+			>
+				<Box
+					as="h3"
+					id={id}
+					color="foregroundPrimary"
+					fontFamily="display"
+					fontSize="xl"
+					fontWeight="semibold"
+					letterSpacing="-0.01em"
+					lineHeight="tight"
+				>
+					{title}
+				</Box>
+				<Typography variant="caption">{description}</Typography>
+			</Stack>
+			{getContent(children, sources)}
+		</Stack>
 	);
 };
 
@@ -172,5 +284,43 @@ const SourceLinks = ({ sources }: { sources: readonly { label: string; href: str
 				);
 			})}
 		</Stack>
+	);
+};
+
+/*
+ * A table wider than the screen scrolls on its own instead of widening the whole page. `isFixedLayout`
+ * gives every column the same width, so that stacked tables line up.
+ */
+export const ScrollableTable = <Row extends Record<string, unknown>>({
+	isFixedLayout = false,
+	...props
+}: TableProps<Row> & { isFixedLayout?: boolean }) => {
+	return (
+		<Box
+			data-fixed-table={isFixedLayout ? "" : undefined}
+			maxWidth="100%"
+			minWidth={0}
+			unsafe_style={{ overflowX: "auto" }}
+		>
+			<Table {...props} />
+		</Box>
+	);
+};
+
+// The comparison of a table cell, under its value: the gap, then the median it refers to.
+export const CellComparison = ({ comparison }: { comparison: Comparison | undefined }) => {
+	if (comparison === undefined) {
+		return;
+	}
+
+	return (
+		<Box
+			as="span"
+			color="foregroundSecondary"
+			display="block"
+			fontSize="xs"
+		>
+			{`${comparison.gap} · médiane ${comparison.median}`}
+		</Box>
 	);
 };

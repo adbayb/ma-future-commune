@@ -4,6 +4,7 @@ import type { Rents } from "./rents";
 
 const rents: Rents = {
 	apartments: { isEstimated: false, listingCount: 100, rentPerSquareMeter: 15 },
+	history: [],
 	houses: { isEstimated: false, listingCount: 10, rentPerSquareMeter: 10 },
 	year: 2025,
 };
@@ -15,6 +16,7 @@ describe(getGrossYield, () => {
 				{ ...rents, houses: undefined },
 				{
 					apartments: { medianPricePerSquareMeter: 3600, salesCount: 10 },
+					history: [],
 					houses: undefined,
 					year: 2024,
 				},
@@ -25,6 +27,7 @@ describe(getGrossYield, () => {
 	test("should weigh each market by its number of sales", () => {
 		const result = getGrossYield(rents, {
 			apartments: { medianPricePerSquareMeter: 3600, salesCount: 3 },
+			history: [],
 			houses: { medianPricePerSquareMeter: 4000, salesCount: 1 },
 			year: 2024,
 		});
@@ -39,6 +42,7 @@ describe(getGrossYield, () => {
 				{ ...rents, apartments: undefined },
 				{
 					apartments: { medianPricePerSquareMeter: 3600, salesCount: 5 },
+					history: [],
 					houses: { medianPricePerSquareMeter: 4000, salesCount: undefined },
 					year: 2024,
 				},
@@ -50,7 +54,7 @@ describe(getGrossYield, () => {
 		expect(
 			getGrossYield(
 				{ ...rents, houses: undefined },
-				{ apartments: undefined, houses: undefined, year: 2024 },
+				{ apartments: undefined, history: [], houses: undefined, year: 2024 },
 			),
 		).toBeUndefined();
 	});

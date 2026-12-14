@@ -154,6 +154,9 @@ const propertyMarket = z.object({ medianPricePerSquareMeter: number, salesCount:
 
 const realEstate = z.object({
 	apartments: optional(propertyMarket),
+	history: z.array(
+		z.object({ apartments: optionalNumber, houses: optionalNumber, year: number }),
+	),
 	houses: optional(propertyMarket),
 	year: number,
 });
@@ -167,6 +170,9 @@ const rentMarket = z.object({
 const rents = z.object({
 	apartments: optional(rentMarket),
 	grossYield: optionalNumber,
+	history: z.array(
+		z.object({ apartments: optionalNumber, houses: optionalNumber, year: number }),
+	),
 	houses: optional(rentMarket),
 	year: number,
 });

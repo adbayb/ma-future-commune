@@ -280,6 +280,8 @@ type PropertyMarketOutput = {
 
 type RealEstateOutput = {
 	apartments: PropertyMarketOutput | undefined;
+	/** Median price per square meter of each year, oldest first. */
+	history: readonly YearlyValuesOutput[];
 	houses: PropertyMarketOutput | undefined;
 	year: number;
 };
@@ -296,3 +298,9 @@ type SchoolsOutput = {
 };
 
 type TerritoryOutput = CitySummaryOutput["department"];
+
+type YearlyValuesOutput = {
+	apartments: number | undefined;
+	houses: number | undefined;
+	year: number;
+};
