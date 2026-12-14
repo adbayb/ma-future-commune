@@ -1,13 +1,7 @@
 import { describe, expect, test } from "vitest";
-import type { Commuting } from "./commuting";
-import {
-	getActiveModesShare,
-	getCarShare,
-	getLocalWorkShare,
-	getPublicTransportShare,
-} from "./commuting";
+import { Commuting } from "./commuting";
 
-const COMMUTING: Commuting = {
+const PROPERTIES = {
 	car: 62_164,
 	cycling: 21_832,
 	employedResidents: 151_064,
@@ -22,15 +16,19 @@ const COMMUTING: Commuting = {
 	year: 2023,
 };
 
+const COMMUTING = new Commuting(PROPERTIES);
+
 describe("commuting", () => {
 	test("should compute the shares of the employed residents", () => {
-		expect(getCarShare(COMMUTING)).toBe(41.2);
-		expect(getPublicTransportShare(COMMUTING)).toBe(28.7);
-		expect(getActiveModesShare(COMMUTING)).toBe(24.4);
-		expect(getLocalWorkShare(COMMUTING)).toBe(68.6);
+		expect(COMMUTING.getCarShare()).toBe(41.2);
+		expect(COMMUTING.getPublicTransportShare()).toBe(28.7);
+		expect(COMMUTING.getActiveModesShare()).toBe(24.4);
+		expect(COMMUTING.getLocalWorkShare()).toBe(68.6);
 	});
 
 	test("should return nothing without employed residents", () => {
-		expect(getCarShare({ ...COMMUTING, employedResidents: 0 })).toBeUndefined();
+		expect(
+			new Commuting({ ...PROPERTIES, employedResidents: 0 }).getCarShare(),
+		).toBeUndefined();
 	});
 });

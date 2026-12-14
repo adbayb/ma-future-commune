@@ -1,4 +1,5 @@
-import type { HousingStock, HousingStockPort } from "../../hexagon";
+import type { HousingStockPort } from "../../hexagon";
+import { HousingStock } from "../../hexagon/domain/housing-stock";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 import type { MelodiSource } from "./melodi";
@@ -62,7 +63,7 @@ export class InseeMelodiHousingStockAdapter implements HousingStockPort {
 						return [];
 					}
 
-					const stock: HousingStock = {
+					const stock = new HousingStock({
 						dwellings,
 						houses:
 							dwellingType.get(cityCode)?.year === year
@@ -80,7 +81,7 @@ export class InseeMelodiHousingStockAdapter implements HousingStockPort {
 								: undefined,
 						vacantDwellings: valuesByKey.get(VACANT),
 						year,
-					};
+					});
 
 					return [[cityCode, stock] as const];
 				});

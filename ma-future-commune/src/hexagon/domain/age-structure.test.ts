@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { getAgeProfile } from "./age-structure";
-import type { AgeStructure } from "./age-structure";
+import { AgeStructure } from "./age-structure";
 
-const structure: AgeStructure = {
+const properties = {
 	from15to24: 100,
 	from25to39: 200,
 	from40to54: 150,
@@ -14,9 +13,9 @@ const structure: AgeStructure = {
 	year: 2023,
 };
 
-describe(getAgeProfile, () => {
+describe(AgeStructure, () => {
 	test("should share the population between the age groups", () => {
-		expect(getAgeProfile(structure)).toStrictEqual({
+		expect(new AgeStructure(properties).getProfile()).toStrictEqual({
 			from15to24Share: 10,
 			from25to39Share: 20,
 			from40to54Share: 15,
@@ -32,14 +31,14 @@ describe(getAgeProfile, () => {
 
 	test("should leave the youth index out without any senior", () => {
 		expect(
-			getAgeProfile({ ...structure, from65to79: 0, from80: 0 })?.youthIndex,
+			new AgeStructure({ ...properties, from65to79: 0, from80: 0 }).getProfile()?.youthIndex,
 		).toBeUndefined();
 	});
 
 	test("should ignore an empty population", () => {
 		expect(
-			getAgeProfile({
-				...structure,
+			new AgeStructure({
+				...properties,
 				from15to24: 0,
 				from25to39: 0,
 				from40to54: 0,
@@ -47,7 +46,7 @@ describe(getAgeProfile, () => {
 				from65to79: 0,
 				from80: 0,
 				under15: 0,
-			}),
+			}).getProfile(),
 		).toBeUndefined();
 	});
 });

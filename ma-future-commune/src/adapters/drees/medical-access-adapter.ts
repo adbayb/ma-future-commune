@@ -1,5 +1,5 @@
 import { strFromU8, unzipSync } from "fflate";
-import type { MedicalAccess } from "../../hexagon/domain/medical-access";
+import { MedicalAccess } from "../../hexagon/domain/medical-access";
 import type { MedicalAccessPort } from "../../hexagon/ports/driven/medical-access-port";
 import type { GetBytes, GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
@@ -220,13 +220,13 @@ export class DreesMedicalAccessAdapter implements MedicalAccessPort {
 			.map(([code, total]): readonly [string, MedicalAccess] => {
 				return [
 					code,
-					{
+					new MedicalAccess({
 						apl: DreesMedicalAccessAdapter.round(total.apl / total.population),
 						aplUnder65: DreesMedicalAccessAdapter.round(
 							total.aplUnder65 / total.population,
 						),
 						year: sheetFile.year,
-					},
+					}),
 				];
 			});
 	}

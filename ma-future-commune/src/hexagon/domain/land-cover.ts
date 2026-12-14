@@ -1,18 +1,20 @@
 import { toPercentage } from "./percentage";
 
-export type LandCover = {
+export class LandCover {
 	/** Hectares of agricultural areas (arable land, permanent crops, pastures). */
-	readonly agriculturalHectares: number;
+	public readonly agriculturalHectares: number;
+
 	/**
 	 * Hectares of artificialised areas (urban fabric, industrial and transport sites, mines, green
 	 * urban areas).
 	 */
-	readonly artificialisedHectares: number;
+	public readonly artificialisedHectares: number;
+
 	/**
 	 * Natural, agricultural and forest areas turned into built or artificialised areas over the
 	 * consumption period, when published.
 	 */
-	readonly consumption?: {
+	public readonly consumption?: {
 		/** First calendar year of the consumption period. */
 		readonly firstYear: number;
 		/** Hectares consumed over the whole period. */
@@ -20,52 +22,74 @@ export type LandCover = {
 		/** Last calendar year of the consumption period. */
 		readonly lastYear: number;
 	};
+
 	/** Hectares of forests, scrub, open spaces and wetlands. */
-	readonly naturalHectares: number;
+	public readonly naturalHectares: number;
+
 	/** Hectares of surface water (watercourses, water bodies). */
-	readonly waterHectares: number;
+	public readonly waterHectares: number;
+
 	/** Year of the land cover survey (Corine Land Cover vintage). */
-	readonly year: number;
-};
+	public readonly year: number;
 
-const getTotalHectares = (landCover: LandCover) => {
-	return (
-		landCover.agriculturalHectares +
-		landCover.artificialisedHectares +
-		landCover.naturalHectares +
-		landCover.waterHectares
-	);
-};
+	public constructor(
+		properties: Pick<
+			LandCover,
+			| "agriculturalHectares"
+			| "artificialisedHectares"
+			| "consumption"
+			| "naturalHectares"
+			| "waterHectares"
+			| "year"
+		>,
+	) {
+		this.agriculturalHectares = properties.agriculturalHectares;
+		this.artificialisedHectares = properties.artificialisedHectares;
 
-/**
- * @param landCover - The land cover of a commune.
- * @returns The percentage of the territory by land use, or `undefined` for an empty territory.
- */
-export const getLandUseShares = (landCover: LandCover) => {
-	const total = getTotalHectares(landCover);
-	const artificialised = toPercentage(landCover.artificialisedHectares, total);
+		if (properties.consumption !== undefined) {
+			this.consumption = properties.consumption;
+		}
 
-	if (artificialised === undefined) {
-		return undefined;
+		this.naturalHectares = properties.naturalHectares;
+		this.waterHectares = properties.waterHectares;
+		this.year = properties.year;
 	}
 
-	return {
-		agricultural: toPercentage(landCover.agriculturalHectares, total) ?? 0,
-		artificialised,
-		natural: toPercentage(landCover.naturalHectares, total) ?? 0,
-		water: toPercentage(landCover.waterHectares, total) ?? 0,
-	};
-};
+	/**
+	 * @returns The percentage of the territory consumed over the consumption period, or `undefined`
+	 *   when it is unknown.
+	 */
+	public getConsumedShare() {
+		if (this.consumption === undefined) {
+			return undefined;
+		}
 
-/**
- * @param landCover - The land cover of a commune.
- * @returns The percentage of the territory consumed over the consumption period, or `undefined`
- *   when it is unknown.
- */
-export const getConsumedShare = (landCover: LandCover) => {
-	if (landCover.consumption === undefined) {
-		return undefined;
+		return toPercentage(this.consumption.hectares, this.getTotalHectares());
 	}
 
-	return toPercentage(landCover.consumption.hectares, getTotalHectares(landCover));
-};
+	/** @returns The percentage of the territory by land use, or `undefined` for an empty territory. */
+	public getLandUseShares() {
+		const total = this.getTotalHectares();
+		const artificialised = toPercentage(this.artificialisedHectares, total);
+
+		if (artificialised === undefined) {
+			return undefined;
+		}
+
+		return {
+			agricultural: toPercentage(this.agriculturalHectares, total) ?? 0,
+			artificialised,
+			natural: toPercentage(this.naturalHectares, total) ?? 0,
+			water: toPercentage(this.waterHectares, total) ?? 0,
+		};
+	}
+
+	private getTotalHectares() {
+		return (
+			this.agriculturalHectares +
+			this.artificialisedHectares +
+			this.naturalHectares +
+			this.waterHectares
+		);
+	}
+}

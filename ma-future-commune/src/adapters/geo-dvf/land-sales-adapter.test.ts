@@ -1,5 +1,6 @@
 import { gzipSync, strToU8 } from "fflate";
 import { describe, expect, test, vi } from "vitest";
+import { LandSales } from "../../hexagon/domain/land-sales";
 import { HttpError } from "../http";
 import { GeoDvfLandSalesAdapter } from "./land-sales-adapter";
 
@@ -36,14 +37,16 @@ describe("geoDvfLandSales with a stubbed API", () => {
 			"https://files.data.gouv.fr/geo-dvf/latest/csv/2025/departements/44.csv.gz",
 		);
 
-		expect(result.get("44109")).toStrictEqual({
-			fromYear: 2025,
-			sales: [
-				{ area: 700, price: 100_000 },
-				{ area: 250, price: 50_000 },
-			],
-			toYear: 2025,
-		});
+		expect(result.get("44109")).toStrictEqual(
+			new LandSales({
+				fromYear: 2025,
+				sales: [
+					{ area: 700, price: 100_000 },
+					{ area: 250, price: 50_000 },
+				],
+				toYear: 2025,
+			}),
+		);
 
 		expect(result.get("44001")?.sales).toStrictEqual([{ area: 300, price: 60_000 }]);
 	});

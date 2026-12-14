@@ -1,9 +1,3 @@
-export type LandSales = {
-	readonly fromYear: number;
-	readonly sales: readonly LandSale[];
-	readonly toYear: number;
-};
-
 /** A sale of building land recorded in the land registry transfers (DVF). */
 type LandSale = {
 	/** Plot area, in square meters. */
@@ -21,58 +15,71 @@ const MAX_PLOT_AREA = 3000;
 // A median of one or two sales says more about these plots than about the commune.
 const MIN_SALES_COUNT = 3;
 
-/**
- * Medians of the building-land sales of plots suited to a single house.
- *
- * @param landSales - The building-land sales of a commune.
- * @returns The medians, or `undefined` with too few suited sales.
- */
-export const summarizeLandSales = (landSales: LandSales) => {
-	const sales = landSales.sales.filter((sale) => {
-		return sale.area >= MIN_PLOT_AREA && sale.area <= MAX_PLOT_AREA && sale.price > 0;
-	});
+export class LandSales {
+	public readonly fromYear: number;
 
-	if (sales.length < MIN_SALES_COUNT) {
-		return undefined;
+	public readonly sales: readonly LandSale[];
+
+	public readonly toYear: number;
+
+	public constructor(properties: Pick<LandSales, "fromYear" | "sales" | "toYear">) {
+		this.fromYear = properties.fromYear;
+		this.sales = properties.sales;
+		this.toYear = properties.toYear;
 	}
 
-	const medianPricePerSquareMeter = getMedian(
-		sales.map((sale) => {
-			return sale.price / sale.area;
-		}),
-	);
+	private static getMedian(values: readonly number[]) {
+		const sorted = values.toSorted((left, right) => {
+			return left - right;
+		});
 
-	const medianPlotArea = getMedian(
-		sales.map((sale) => {
-			return sale.area;
-		}),
-	);
+		const middle = Math.floor(sorted.length / 2);
 
-	if (medianPricePerSquareMeter === undefined || medianPlotArea === undefined) {
-		return undefined;
+		if (sorted.length === 0) {
+			return undefined;
+		}
+
+		return sorted.length % 2 === 1
+			? sorted[middle]
+			: ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 	}
 
-	return {
-		fromYear: landSales.fromYear,
-		medianPlotArea: Math.round(medianPlotArea),
-		medianPricePerSquareMeter: Math.round(medianPricePerSquareMeter),
-		salesCount: sales.length,
-		toYear: landSales.toYear,
-	};
-};
+	/**
+	 * Medians of the building-land sales of plots suited to a single house.
+	 *
+	 * @returns The medians, or `undefined` with too few suited sales.
+	 */
+	public summarize() {
+		const sales = this.sales.filter((sale) => {
+			return sale.area >= MIN_PLOT_AREA && sale.area <= MAX_PLOT_AREA && sale.price > 0;
+		});
 
-const getMedian = (values: readonly number[]) => {
-	const sorted = values.toSorted((left, right) => {
-		return left - right;
-	});
+		if (sales.length < MIN_SALES_COUNT) {
+			return undefined;
+		}
 
-	const middle = Math.floor(sorted.length / 2);
+		const medianPricePerSquareMeter = LandSales.getMedian(
+			sales.map((sale) => {
+				return sale.price / sale.area;
+			}),
+		);
 
-	if (sorted.length === 0) {
-		return undefined;
+		const medianPlotArea = LandSales.getMedian(
+			sales.map((sale) => {
+				return sale.area;
+			}),
+		);
+
+		if (medianPricePerSquareMeter === undefined || medianPlotArea === undefined) {
+			return undefined;
+		}
+
+		return {
+			fromYear: this.fromYear,
+			medianPlotArea: Math.round(medianPlotArea),
+			medianPricePerSquareMeter: Math.round(medianPricePerSquareMeter),
+			salesCount: sales.length,
+			toYear: this.toYear,
+		};
 	}
-
-	return sorted.length % 2 === 1
-		? sorted[middle]
-		: ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
-};
+}

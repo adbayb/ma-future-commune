@@ -1,4 +1,4 @@
-import type { Commuting } from "../../hexagon/domain/commuting";
+import { Commuting } from "../../hexagon/domain/commuting";
 import type { CommutingPort } from "../../hexagon/ports/driven/commuting-port";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
@@ -82,7 +82,7 @@ export class InseeMelodiCommutingAdapter implements CommutingPort {
 						return Math.round(places.valuesByKey.get(key) ?? 0);
 					};
 
-					const commuting: Commuting = {
+					const commuting = new Commuting({
 						car: mode(CAR),
 						cycling: mode(CYCLING),
 						employedResidents: Math.round(employedResidents),
@@ -95,7 +95,7 @@ export class InseeMelodiCommutingAdapter implements CommutingPort {
 						workInDepartment: place(IN_DEPARTMENT),
 						workInRegion: place(IN_REGION),
 						year,
-					};
+					});
 
 					return [[cityCode, commuting] as const];
 				});

@@ -1,4 +1,4 @@
-import type { AirQuality } from "../../hexagon/domain/air-quality";
+import { AirQuality } from "../../hexagon/domain/air-quality";
 import type { AirQualityPort } from "../../hexagon/ports/driven/air-quality-port";
 import type { GetText } from "../http";
 import { iterateCsv, lookupInBatches, toNumber } from "../http";
@@ -107,7 +107,7 @@ export class AtmoFranceAirQualityAdapter implements AirQualityPort {
 						return sum + index;
 					}, 0);
 
-					const airQuality: AirQuality = {
+					const airQuality = new AirQuality({
 						badDays: published.filter((index) => {
 							return index >= BAD_MIN_INDEX;
 						}).length,
@@ -117,7 +117,7 @@ export class AtmoFranceAirQualityAdapter implements AirQualityPort {
 						meanIndex: Math.round((total / published.length) * 100) / 100,
 						observedDays: published.length,
 						year,
-					};
+					});
 
 					return [[cityCode, airQuality] as const];
 				});

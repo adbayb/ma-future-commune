@@ -1,17 +1,27 @@
 import { toPercentage } from "./percentage";
 
-export type BroadbandCoverage = {
+export class BroadbandCoverage {
 	/** ISO date (`YYYY-MM-DD`) of the observation. */
-	readonly date: string;
-	readonly fibreEligiblePremises: number;
-	/** Homes and business premises. */
-	readonly premises: number;
-};
+	public readonly date: string;
 
-/**
- * @param coverage - The broadband coverage of a commune.
- * @returns The percentage of premises eligible to fibre (FTTH), or `undefined` without premises.
- */
-export const getFibreCoverageShare = (coverage: BroadbandCoverage) => {
-	return toPercentage(coverage.fibreEligiblePremises, coverage.premises);
-};
+	public readonly fibreEligiblePremises: number;
+
+	/** Homes and business premises. */
+	public readonly premises: number;
+
+	public constructor(
+		properties: Pick<BroadbandCoverage, "date" | "fibreEligiblePremises" | "premises">,
+	) {
+		this.date = properties.date;
+		this.fibreEligiblePremises = properties.fibreEligiblePremises;
+		this.premises = properties.premises;
+	}
+
+	/**
+	 * @returns The percentage of premises eligible to fibre (FTTH), or `undefined` without
+	 *   premises.
+	 */
+	public getFibreCoverageShare() {
+		return toPercentage(this.fibreEligiblePremises, this.premises);
+	}
+}

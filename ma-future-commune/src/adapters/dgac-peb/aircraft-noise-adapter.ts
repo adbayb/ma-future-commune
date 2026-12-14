@@ -1,4 +1,4 @@
-import type { AircraftNoise } from "../../hexagon/domain/aircraft-noise";
+import { AircraftNoise } from "../../hexagon/domain/aircraft-noise";
 import type { AircraftNoisePort } from "../../hexagon/ports/driven/aircraft-noise-port";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toRecord, toText } from "../http";
@@ -98,7 +98,18 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 			return undefined;
 		}
 
-		const noise: AircraftNoise = {
+		const strongestShare = estimateOverlapShare(
+			polygons,
+			matches
+				.filter(({ zone }) => {
+					return zone === strongest;
+				})
+				.map(({ polygon }) => {
+					return polygon;
+				}),
+		);
+
+		const noise = new AircraftNoise({
 			airports: [
 				...new Set(
 					matches.map(({ airport }) => {
@@ -106,22 +117,10 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 					}),
 				),
 			].toSorted(),
-			exposedAreaPercentage: Math.round(
-				100 *
-					estimateOverlapShare(
-						polygons,
-						matches
-							.filter(({ zone }) => {
-								return zone === strongest;
-							})
-							.map(({ polygon }) => {
-								return polygon;
-							}),
-					),
-			),
+			exposedAreaPercentage: Math.round(100 * strongestShare),
 			year: DATA_YEAR,
 			zone: strongest,
-		};
+		});
 
 		return [cityCode, noise] as const;
 	}

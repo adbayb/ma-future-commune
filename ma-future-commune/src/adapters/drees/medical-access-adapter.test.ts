@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
+import { MedicalAccess } from "../../hexagon/domain/medical-access";
 import { DreesMedicalAccessAdapter } from "./medical-access-adapter";
 
 const ATTACHMENT_URL =
@@ -83,8 +84,14 @@ describe(DreesMedicalAccessAdapter, () => {
 	test("should read the latest vintage and average the arrondissements of a municipality", async () => {
 		const result = await createAdapter().findByCityCodes(["01001", "75056", "97608"]);
 
-		expect(result.get("01001")).toStrictEqual({ apl: 1.953, aplUnder65: 1.789, year: 2024 });
-		expect(result.get("75056")).toStrictEqual({ apl: 6.159, aplUnder65: 5.033, year: 2024 });
+		expect(result.get("01001")).toStrictEqual(
+			new MedicalAccess({ apl: 1.953, aplUnder65: 1.789, year: 2024 }),
+		);
+
+		expect(result.get("75056")).toStrictEqual(
+			new MedicalAccess({ apl: 6.159, aplUnder65: 5.033, year: 2024 }),
+		);
+
 		expect(result.has("97608")).toBe(false);
 	});
 

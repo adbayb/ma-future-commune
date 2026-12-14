@@ -1,24 +1,26 @@
 import type {
-	AgeStructure,
-	BroadbandCoverage,
 	City,
 	CrimeStatistics,
+	HousingZone,
+	IncomeStatistics,
+	LocalServices,
+	NaturalRisks,
+	PlanningDocument,
+	RealEstatePrices,
+	SchoolOffer,
+	Transport,
+} from "../../hexagon";
+import {
+	AgeStructure,
+	BroadbandCoverage,
 	DevelopmentTax,
 	EducationStatistics,
 	EmploymentStatistics,
 	HousingStock,
-	HousingZone,
-	IncomeStatistics,
 	LandSales,
-	LocalServices,
 	LocalTaxRates,
-	NaturalRisks,
-	PlanningDocument,
 	PopulationHistory,
-	RealEstatePrices,
 	Rents,
-	SchoolOffer,
-	Transport,
 } from "../../hexagon";
 
 /*
@@ -164,7 +166,7 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 		DEMO_COMPARISON_CITIES.map((city) => {
 			return [
 				city.code,
-				{
+				new LocalTaxRates({
 					developedLand: city.tax,
 					developedLandCity: city.tax - 3,
 					developedLandIntercommunality: 2,
@@ -172,11 +174,11 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 					undevelopedLand: 45,
 					wasteCollection: 7,
 					year: 2024,
-				} satisfies LocalTaxRates,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new LocalTaxRates({
 		developedLand: 46.9,
 		developedLandCity: 44.5,
 		developedLandIntercommunality: 0,
@@ -184,8 +186,8 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 		undevelopedLand: 60.2,
 		wasteCollection: 8.7,
 		year: 2024,
-	},
-	"56260": {
+	}),
+	"56260": new LocalTaxRates({
 		developedLand: 41.6,
 		developedLandCity: 38.9,
 		developedLandIntercommunality: 1.9,
@@ -193,8 +195,8 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 		undevelopedLand: 52.1,
 		wasteCollection: undefined,
 		year: 2024,
-	},
-	"74010": {
+	}),
+	"74010": new LocalTaxRates({
 		developedLand: 26.3,
 		developedLandCity: 24.1,
 		developedLandIntercommunality: 1.2,
@@ -202,7 +204,7 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 		undevelopedLand: 38.4,
 		wasteCollection: 6.1,
 		year: 2024,
-	},
+	}),
 };
 
 export const SAMPLE_INCOME_STATISTICS: Readonly<Record<string, IncomeStatistics>> = {
@@ -241,7 +243,7 @@ export const SAMPLE_AGE_STRUCTURE: Readonly<Record<string, AgeStructure>> = {
 
 			return [
 				city.code,
-				{
+				new AgeStructure({
 					from15to24,
 					from25to39,
 					from40to54,
@@ -251,11 +253,11 @@ export const SAMPLE_AGE_STRUCTURE: Readonly<Record<string, AgeStructure>> = {
 					under15,
 					under20: under15 + Math.round(from15to24 * 0.5),
 					year: 2022,
-				} satisfies AgeStructure,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new AgeStructure({
 		from15to24: 61_485,
 		from25to39: 83_845,
 		from40to54: 55_953,
@@ -265,8 +267,8 @@ export const SAMPLE_AGE_STRUCTURE: Readonly<Record<string, AgeStructure>> = {
 		under15: 50_865,
 		under20: 75_326,
 		year: 2023,
-	},
-	"56260": {
+	}),
+	"56260": new AgeStructure({
 		from15to24: 9000,
 		from25to39: 10_500,
 		from40to54: 9800,
@@ -276,8 +278,8 @@ export const SAMPLE_AGE_STRUCTURE: Readonly<Record<string, AgeStructure>> = {
 		under15: 8200,
 		under20: 11_800,
 		year: 2023,
-	},
-	"74010": {
+	}),
+	"74010": new AgeStructure({
 		from15to24: 17_000,
 		from25to39: 28_000,
 		from40to54: 24_000,
@@ -287,38 +289,38 @@ export const SAMPLE_AGE_STRUCTURE: Readonly<Record<string, AgeStructure>> = {
 		under15: 24_000,
 		under20: 33_000,
 		year: 2023,
-	},
+	}),
 };
 
 export const SAMPLE_EDUCATION_STATISTICS: Readonly<Record<string, EducationStatistics>> = {
-	"44109": {
+	"44109": new EducationStatistics({
 		baccalaureate: 52_000,
 		higherEducation: 120_000,
 		noDiploma: 38_000,
 		secondary: 45_000,
 		year: 2021,
-	},
-	"56260": {
+	}),
+	"56260": new EducationStatistics({
 		baccalaureate: 9000,
 		higherEducation: 15_000,
 		noDiploma: 8000,
 		secondary: 10_000,
 		year: 2021,
-	},
-	"74010": {
+	}),
+	"74010": new EducationStatistics({
 		baccalaureate: 20_000,
 		higherEducation: 42_000,
 		noDiploma: 15_000,
 		secondary: 25_000,
 		year: 2021,
-	},
-	"78646": {
+	}),
+	"78646": new EducationStatistics({
 		baccalaureate: 12_000,
 		higherEducation: 34_000,
 		noDiploma: 8000,
 		secondary: 10_000,
 		year: 2021,
-	},
+	}),
 };
 
 export const SAMPLE_EMPLOYMENT_STATISTICS: Readonly<Record<string, EmploymentStatistics>> = {
@@ -326,20 +328,36 @@ export const SAMPLE_EMPLOYMENT_STATISTICS: Readonly<Record<string, EmploymentSta
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
 				city.code,
-				{
+				new EmploymentStatistics({
 					activePopulation: Math.round(city.population / 2),
 					unemployedPopulation: Math.round(
 						(city.population / 2) * (0.06 + index * 0.012),
 					),
 					year: 2021,
-				} satisfies EmploymentStatistics,
+				}),
 			];
 		}),
 	),
-	"44109": { activePopulation: 165_000, unemployedPopulation: 20_000, year: 2021 },
-	"56260": { activePopulation: 25_000, unemployedPopulation: 2900, year: 2021 },
-	"74010": { activePopulation: 68_000, unemployedPopulation: 5600, year: 2021 },
-	"78646": { activePopulation: 42_000, unemployedPopulation: 3000, year: 2021 },
+	"44109": new EmploymentStatistics({
+		activePopulation: 165_000,
+		unemployedPopulation: 20_000,
+		year: 2021,
+	}),
+	"56260": new EmploymentStatistics({
+		activePopulation: 25_000,
+		unemployedPopulation: 2900,
+		year: 2021,
+	}),
+	"74010": new EmploymentStatistics({
+		activePopulation: 68_000,
+		unemployedPopulation: 5600,
+		year: 2021,
+	}),
+	"78646": new EmploymentStatistics({
+		activePopulation: 42_000,
+		unemployedPopulation: 3000,
+		year: 2021,
+	}),
 };
 
 const withPriceHistory = (
@@ -369,8 +387,10 @@ const withPriceHistory = (
 	);
 };
 
+type RentsWithoutHistory = Omit<ConstructorParameters<typeof Rents>[0], "history">;
+
 const withRentHistory = (
-	rents: Readonly<Record<string, Omit<Rents, "history">>>,
+	rents: Readonly<Record<string, RentsWithoutHistory>>,
 ): Readonly<Record<string, Rents>> => {
 	return Object.fromEntries(
 		Object.entries(rents).map(([code, current]) => {
@@ -390,7 +410,7 @@ const withRentHistory = (
 				};
 			});
 
-			return [code, { ...current, history }];
+			return [code, new Rents({ ...current, history })];
 		}),
 	);
 };
@@ -453,7 +473,7 @@ export const SAMPLE_RENTS = withRentHistory({
 						rentPerSquareMeter: 10.5 + index * 0.9,
 					},
 					year: 2025,
-				} satisfies Omit<Rents, "history">,
+				} satisfies RentsWithoutHistory,
 			];
 		}),
 	),
@@ -551,7 +571,7 @@ export const SAMPLE_SCHOOL_OFFER: Readonly<Record<string, SchoolOffer>> = {
 };
 
 export const SAMPLE_LAND_SALES: Readonly<Record<string, LandSales>> = {
-	"44109": {
+	"44109": new LandSales({
 		fromYear: 2023,
 		sales: [
 			{ area: 350, price: 145_000 },
@@ -560,16 +580,16 @@ export const SAMPLE_LAND_SALES: Readonly<Record<string, LandSales>> = {
 			{ area: 8000, price: 900_000 },
 		],
 		toYear: 2025,
-	},
-	"56260": {
+	}),
+	"56260": new LandSales({
 		fromYear: 2023,
 		sales: [
 			{ area: 450, price: 120_000 },
 			{ area: 600, price: 150_000 },
 		],
 		toYear: 2025,
-	},
-	"78646": {
+	}),
+	"78646": new LandSales({
 		fromYear: 2023,
 		sales: [
 			{ area: 400, price: 280_000 },
@@ -577,13 +597,13 @@ export const SAMPLE_LAND_SALES: Readonly<Record<string, LandSales>> = {
 			{ area: 600, price: 450_000 },
 		],
 		toYear: 2025,
-	},
+	}),
 };
 
 export const SAMPLE_DEVELOPMENT_TAX: Readonly<Record<string, DevelopmentTax>> = {
-	"44109": { baseRate: 5, maxSectorRate: 20, year: 2026 },
-	"56260": { baseRate: 4, maxSectorRate: undefined, year: 2022 },
-	"78646": { baseRate: 5, maxSectorRate: 10, year: 2026 },
+	"44109": new DevelopmentTax({ baseRate: 5, maxSectorRate: 20, year: 2026 }),
+	"56260": new DevelopmentTax({ baseRate: 4, maxSectorRate: undefined, year: 2022 }),
+	"78646": new DevelopmentTax({ baseRate: 5, maxSectorRate: 10, year: 2026 }),
 };
 
 export const SAMPLE_PLANNING_DOCUMENTS: Readonly<Record<string, PlanningDocument>> = {
@@ -620,18 +640,34 @@ export const SAMPLE_BROADBAND_COVERAGE: Readonly<Record<string, BroadbandCoverag
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
 				city.code,
-				{
+				new BroadbandCoverage({
 					date: "2026-06-30",
 					fibreEligiblePremises: Math.round(city.population * (0.8 + index * 0.025)),
 					premises: city.population,
-				} satisfies BroadbandCoverage,
+				}),
 			];
 		}),
 	),
-	"44109": { date: "2026-06-30", fibreEligiblePremises: 225_000, premises: 231_000 },
-	"56260": { date: "2026-06-30", fibreEligiblePremises: 37_000, premises: 38_500 },
-	"74010": { date: "2026-06-30", fibreEligiblePremises: 86_000, premises: 92_000 },
-	"78646": { date: "2026-06-30", fibreEligiblePremises: 40_000, premises: 42_000 },
+	"44109": new BroadbandCoverage({
+		date: "2026-06-30",
+		fibreEligiblePremises: 225_000,
+		premises: 231_000,
+	}),
+	"56260": new BroadbandCoverage({
+		date: "2026-06-30",
+		fibreEligiblePremises: 37_000,
+		premises: 38_500,
+	}),
+	"74010": new BroadbandCoverage({
+		date: "2026-06-30",
+		fibreEligiblePremises: 86_000,
+		premises: 92_000,
+	}),
+	"78646": new BroadbandCoverage({
+		date: "2026-06-30",
+		fibreEligiblePremises: 40_000,
+		premises: 42_000,
+	}),
 };
 
 export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
@@ -717,43 +753,43 @@ export const SAMPLE_POPULATION_HISTORY: Readonly<Record<string, PopulationHistor
 		DEMO_COMPARISON_CITIES.map((city, index) => {
 			return [
 				city.code,
-				{
+				new PopulationHistory({
 					populationByYear: new Map([
 						[2012, Math.round(city.population / (1 + 0.06 - index * 0.015))],
 						[2017, Math.round(city.population / (1 + 0.03 - index * 0.007))],
 						[2022, city.population],
 					]),
-				} satisfies PopulationHistory,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new PopulationHistory({
 		populationByYear: new Map([
 			[2012, 291_604],
 			[2017, 309_346],
 			[2022, 323_204],
 		]),
-	},
-	"56260": {
+	}),
+	"56260": new PopulationHistory({
 		populationByYear: new Map([
 			[2012, 52_983],
 			[2017, 53_352],
 			[2022, 55_190],
 		]),
-	},
-	"74010": {
+	}),
+	"74010": new PopulationHistory({
 		populationByYear: new Map([
 			[2013, 124_000],
 			[2023, 131_000],
 		]),
-	},
-	"78646": {
+	}),
+	"78646": new PopulationHistory({
 		populationByYear: new Map([
 			[2012, 82_000],
 			[2017, 83_500],
 			[2022, 85_000],
 		]),
-	},
+	}),
 };
 
 export const SAMPLE_CRIME_STATISTICS: Readonly<Record<string, CrimeStatistics>> = {
@@ -811,7 +847,7 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 
 			return [
 				city.code,
-				{
+				new HousingStock({
 					dwellings,
 					houses: Math.round(dwellings * 0.2),
 					mainResidences,
@@ -820,11 +856,11 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 					socialRented: Math.round(mainResidences * (0.08 + index * 0.012)),
 					vacantDwellings: Math.round(dwellings * (0.05 + index * 0.004)),
 					year: 2022,
-				} satisfies HousingStock,
+				}),
 			];
 		}),
 	),
-	"44109": {
+	"44109": new HousingStock({
 		dwellings: 190_000,
 		houses: 38_000,
 		mainResidences: 172_000,
@@ -833,8 +869,8 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		socialRented: 35_000,
 		vacantDwellings: 14_000,
 		year: 2022,
-	},
-	"56260": {
+	}),
+	"56260": new HousingStock({
 		dwellings: 33_000,
 		houses: 12_500,
 		mainResidences: 28_500,
@@ -843,8 +879,8 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		socialRented: 5000,
 		vacantDwellings: 2700,
 		year: 2022,
-	},
-	"74010": {
+	}),
+	"74010": new HousingStock({
 		dwellings: 72_000,
 		houses: 11_000,
 		mainResidences: 63_000,
@@ -853,8 +889,8 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		socialRented: 12_000,
 		vacantDwellings: 4500,
 		year: 2022,
-	},
-	"78646": {
+	}),
+	"78646": new HousingStock({
 		dwellings: 45_000,
 		houses: 8000,
 		mainResidences: 40_000,
@@ -863,5 +899,5 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		socialRented: 6000,
 		vacantDwellings: 3000,
 		year: 2022,
-	},
+	}),
 };

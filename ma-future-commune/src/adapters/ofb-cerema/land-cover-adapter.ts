@@ -1,4 +1,4 @@
-import type { LandCover } from "../../hexagon/domain/land-cover";
+import { LandCover } from "../../hexagon/domain/land-cover";
 import type { LandCoverPort } from "../../hexagon/ports/driven/land-cover-port";
 import type { GetText } from "../http";
 import { iterateCsv, lookupInBatches, toNumber } from "../http";
@@ -145,7 +145,7 @@ export class OfbCeremaLandCoverAdapter implements LandCoverPort {
 
 						result.push([
 							cityCode,
-							{
+							new LandCover({
 								agriculturalHectares:
 									OfbCeremaLandCoverAdapter.toHectares(agricultural),
 								artificialisedHectares:
@@ -156,7 +156,7 @@ export class OfbCeremaLandCoverAdapter implements LandCoverPort {
 								),
 								waterHectares: OfbCeremaLandCoverAdapter.toHectares(water),
 								year: LAND_COVER_YEAR,
-							},
+							}),
 						]);
 					}
 				}

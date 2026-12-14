@@ -1,4 +1,5 @@
-import type { LocalTaxRates, LocalTaxRatesPort } from "../../hexagon";
+import type { LocalTaxRatesPort } from "../../hexagon";
+import { LocalTaxRates } from "../../hexagon/domain/local-tax-rates";
 import type { GetJson } from "../http";
 import {
 	lookupInBatches,
@@ -50,7 +51,7 @@ export class DataEconomieGouvLocalTaxRatesAdapter implements LocalTaxRatesPort {
 			return [
 				[
 					cityCode,
-					{
+					new LocalTaxRates({
 						developedLand: toNumber(record.taux_global_tfb),
 						// REI codes: `e12vote` is the commune's voted TFPB rate, `e32vote` the EPCI's.
 						developedLandCity: toNumber(record.e12vote),
@@ -61,7 +62,7 @@ export class DataEconomieGouvLocalTaxRatesAdapter implements LocalTaxRatesPort {
 							record.taux_plein_teom,
 						),
 						year: Number(year),
-					},
+					}),
 				],
 			];
 		});

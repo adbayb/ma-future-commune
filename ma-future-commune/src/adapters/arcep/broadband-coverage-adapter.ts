@@ -1,4 +1,5 @@
-import type { BroadbandCoverage, BroadbandCoveragePort } from "../../hexagon";
+import { BroadbandCoverage } from "../../hexagon";
+import type { BroadbandCoveragePort } from "../../hexagon";
 import type { GetText } from "../http";
 import { lookupInBatches, parseCsv, toNumber } from "../http";
 
@@ -41,11 +42,11 @@ export class ArcepBroadbandCoverageAdapter implements BroadbandCoveragePort {
 						return [];
 					}
 
-					const coverage: BroadbandCoverage = {
+					const coverage = new BroadbandCoverage({
 						date: row.date ?? "",
 						fibreEligiblePremises,
 						premises,
-					};
+					});
 
 					return [[cityCode, coverage] as const];
 				});

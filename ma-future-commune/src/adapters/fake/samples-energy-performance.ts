@@ -1,9 +1,9 @@
-import type { EnergyPerformance } from "../../hexagon/domain/energy-performance";
+import { EnergyPerformance } from "../../hexagon/domain/energy-performance";
 
 const sample = (counts: readonly [number, number, number, number, number, number, number]) => {
 	const [A, B, C, D, E, F, G] = counts;
 
-	return { dwellingsByClass: { A, B, C, D, E, F, G }, year: 2026 } satisfies EnergyPerformance;
+	return new EnergyPerformance({ dwellingsByClass: { A, B, C, D, E, F, G }, year: 2026 });
 };
 
 // Real counts (ADEME aggregation) for the cities with a measured value, plausible otherwise.

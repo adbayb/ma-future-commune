@@ -1,4 +1,5 @@
-import type { PopulationHistory, PopulationHistoryPort } from "../../hexagon";
+import { PopulationHistory } from "../../hexagon";
+import type { PopulationHistoryPort } from "../../hexagon";
 import { lookupInBatches } from "../http";
 import type { MelodiSource } from "./melodi";
 
@@ -31,13 +32,13 @@ export class InseeMelodiPopulationHistoryAdapter implements PopulationHistoryPor
 				});
 
 				return Array.from(observationsByCity, ([cityCode, cityObservations]) => {
-					const history: PopulationHistory = {
+					const history = new PopulationHistory({
 						populationByYear: new Map(
 							cityObservations.map((observation) => {
 								return [observation.year, observation.value];
 							}),
 						),
-					};
+					});
 
 					return [cityCode, history] as const;
 				});

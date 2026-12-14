@@ -1,9 +1,9 @@
-import type { MedicalAccess } from "../../hexagon/domain/medical-access";
+import { MedicalAccess } from "../../hexagon/domain/medical-access";
 
 const YEAR = 2024;
 
 const sample = (apl: number, aplUnder65: number): MedicalAccess => {
-	return { apl, aplUnder65, year: YEAR };
+	return new MedicalAccess({ apl, aplUnder65, year: YEAR });
 };
 
 // DREES APL 2024; Mayotte (97608) is not covered and 55050 (no inhabitant) has no row.

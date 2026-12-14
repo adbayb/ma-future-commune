@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
-import type { LandCover } from "./land-cover";
-import { getConsumedShare, getLandUseShares } from "./land-cover";
+import { LandCover } from "./land-cover";
 
-const LAND_COVER: LandCover = {
+const PROPERTIES = {
 	agriculturalHectares: 300,
 	artificialisedHectares: 100,
 	consumption: { firstYear: 2014, hectares: 5, lastYear: 2024 },
@@ -11,9 +10,11 @@ const LAND_COVER: LandCover = {
 	year: 2018,
 };
 
-describe(getLandUseShares, () => {
+const LAND_COVER = new LandCover(PROPERTIES);
+
+describe("land cover", () => {
 	test("should return the share of each land use", () => {
-		expect(getLandUseShares(LAND_COVER)).toStrictEqual({
+		expect(LAND_COVER.getLandUseShares()).toStrictEqual({
 			agricultural: 30,
 			artificialised: 10,
 			natural: 55,
@@ -21,27 +22,25 @@ describe(getLandUseShares, () => {
 		});
 	});
 
-	test("should return undefined for an empty territory", () => {
+	test("should return undefined land use shares for an empty territory", () => {
 		expect(
-			getLandUseShares({
-				...LAND_COVER,
+			new LandCover({
+				...PROPERTIES,
 				agriculturalHectares: 0,
 				artificialisedHectares: 0,
 				naturalHectares: 0,
 				waterHectares: 0,
-			}),
+			}).getLandUseShares(),
 		).toBeUndefined();
 	});
-});
 
-describe(getConsumedShare, () => {
 	test("should return the consumed share of the territory", () => {
-		expect(getConsumedShare(LAND_COVER)).toBe(0.5);
+		expect(LAND_COVER.getConsumedShare()).toBe(0.5);
 	});
 
-	test("should return undefined without consumption data", () => {
-		const { consumption: _consumption, ...withoutConsumption } = LAND_COVER;
+	test("should return undefined consumed share without consumption data", () => {
+		const { consumption: _consumption, ...withoutConsumption } = PROPERTIES;
 
-		expect(getConsumedShare(withoutConsumption)).toBeUndefined();
+		expect(new LandCover(withoutConsumption).getConsumedShare()).toBeUndefined();
 	});
 });

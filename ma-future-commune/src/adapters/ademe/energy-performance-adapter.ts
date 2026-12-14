@@ -1,4 +1,4 @@
-import type { EnergyPerformance } from "../../hexagon/domain/energy-performance";
+import { EnergyPerformance } from "../../hexagon/domain/energy-performance";
 import type { EnergyPerformancePort } from "../../hexagon/ports/driven/energy-performance-port";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
@@ -93,7 +93,7 @@ export class AdemeEnergyPerformanceAdapter implements EnergyPerformancePort {
 				}, 0);
 			};
 
-			const performance: EnergyPerformance = {
+			const performance = new EnergyPerformance({
 				dwellingsByClass: {
 					A: total("A"),
 					B: total("B"),
@@ -104,7 +104,7 @@ export class AdemeEnergyPerformanceAdapter implements EnergyPerformancePort {
 					G: total("G"),
 				},
 				year,
-			};
+			});
 
 			return [[cityCode, performance] as const];
 		});

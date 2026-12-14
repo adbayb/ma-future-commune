@@ -35,7 +35,10 @@ type AgeOutput = {
 	youthIndex: number | undefined;
 };
 
-type AircraftNoiseOutput = AircraftNoise & {
+type AircraftNoiseOutput = Pick<
+	AircraftNoise,
+	"airports" | "exposedAreaPercentage" | "year" | "zone"
+> & {
 	/** 3 (zone A), 2 (zone B) or 1 (zone C or D). */
 	level: number;
 };
@@ -235,12 +238,22 @@ type LocalTaxesOutput = {
 	year: number;
 };
 
-type MedicalAccessOutput = MedicalAccess & {
+type MedicalAccessOutput = Pick<MedicalAccess, "apl" | "aplUnder65" | "year"> & {
 	/** Below the official threshold of 2.5 consultations per year and standardised inhabitant. */
 	isDesert: boolean;
 };
 
-type MunicipalFinancesOutput = MunicipalFinances & {
+type MunicipalFinancesOutput = Pick<
+	MunicipalFinances,
+	| "annuityPerResident"
+	| "debtPerResident"
+	| "grossSavingsPerResident"
+	| "investmentPerResident"
+	| "operatingExpensePerResident"
+	| "operatingIncomePerResident"
+	| "population"
+	| "year"
+> & {
 	/** Years needed to repay the debt with the gross savings; `undefined` when savings are negative. */
 	debtRepaymentYears: number | undefined;
 };
@@ -286,7 +299,7 @@ type RealEstateOutput = {
 	year: number;
 };
 
-type RentsOutput = Rents & {
+type RentsOutput = Pick<Rents, "apartments" | "history" | "houses" | "year"> & {
 	/** Yearly asking rent over the median sale price, in percent, before vacancy, charges and taxes. */
 	grossYield: number | undefined;
 };

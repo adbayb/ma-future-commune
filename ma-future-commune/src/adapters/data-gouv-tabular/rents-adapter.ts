@@ -1,4 +1,5 @@
-import type { Rents, RentsPort } from "../../hexagon";
+import { Rents } from "../../hexagon";
+import type { RentsPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toNumber, toText } from "../http";
 import { fetchTabularRows } from "./tabular";
@@ -171,7 +172,7 @@ export class DataGouvRentsAdapter implements RentsPort {
 				return batch.flatMap((cityCode) => {
 					const codes = DataGouvRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [cityCode];
 
-					const rents: Rents = {
+					const rents = new Rents({
 						apartments: DataGouvRentsAdapter.mergeMarkets(codes, apartments),
 						history: [...pastEditions, { apartments, houses, year: YEAR }].map(
 							(edition) => {
@@ -188,7 +189,7 @@ export class DataGouvRentsAdapter implements RentsPort {
 						),
 						houses: DataGouvRentsAdapter.mergeMarkets(codes, houses),
 						year: YEAR,
-					};
+					});
 
 					return rents.apartments === undefined && rents.houses === undefined
 						? []

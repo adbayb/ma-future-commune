@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { Commuting } from "../../hexagon/domain/commuting";
 import { InseeMelodiCommutingAdapter } from "./commuting-adapter";
 import type { MelodiObservation, MelodiSource } from "./melodi";
 
@@ -53,7 +54,7 @@ describe("inseeMelodiCommuting", () => {
 		);
 
 		expect(Object.fromEntries(result)).toStrictEqual({
-			"44109": {
+			"44109": new Commuting({
 				car: 62_164,
 				cycling: 21_832,
 				employedResidents: 151_064,
@@ -66,7 +67,7 @@ describe("inseeMelodiCommuting", () => {
 				workInDepartment: 38_432,
 				workInRegion: 3527,
 				year: 2023,
-			},
+			}),
 		});
 	});
 

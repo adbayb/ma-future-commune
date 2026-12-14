@@ -1,4 +1,5 @@
-import type { EmploymentStatistics, EmploymentStatisticsPort } from "../../hexagon";
+import type { EmploymentStatisticsPort } from "../../hexagon";
+import { EmploymentStatistics } from "../../hexagon/domain/employment-statistics";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 import type { MelodiSource } from "./melodi";
@@ -41,11 +42,11 @@ export class InseeMelodiEmploymentStatisticsAdapter implements EmploymentStatist
 						return [];
 					}
 
-					const statistics: EmploymentStatistics = {
+					const statistics = new EmploymentStatistics({
 						activePopulation,
 						unemployedPopulation,
 						year,
-					};
+					});
 
 					return [[cityCode, statistics] as const];
 				});

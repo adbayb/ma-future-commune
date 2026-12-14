@@ -7,30 +7,34 @@ import { toPercentage } from "./percentage";
  * they under-represent homes that were never put on the market and are biased towards recently
  * traded or rented homes.
  */
-export type EnergyPerformance = {
+export class EnergyPerformance {
 	/** Number of diagnostics per energy class, from A (most efficient) to G (least efficient). */
-	readonly dwellingsByClass: Readonly<Record<"A" | "B" | "C" | "D" | "E" | "F" | "G", number>>;
+	public readonly dwellingsByClass: Readonly<
+		Record<"A" | "B" | "C" | "D" | "E" | "F" | "G", number>
+	>;
+
 	/** Year of the most recent diagnostic in the source (the data covers diagnostics since 2021). */
-	readonly year: number;
-};
+	public readonly year: number;
 
-/**
- * @param performance - The energy performance of a commune.
- * @returns The number of diagnostics, all classes included.
- */
-export const getDiagnosticCount = (performance: EnergyPerformance) => {
-	return Object.values(performance.dwellingsByClass).reduce((sum, count) => {
-		return sum + count;
-	}, 0);
-};
+	public constructor(properties: Pick<EnergyPerformance, "dwellingsByClass" | "year">) {
+		this.dwellingsByClass = properties.dwellingsByClass;
+		this.year = properties.year;
+	}
 
-/**
- * @param performance - The energy performance of a commune.
- * @returns The percentage of diagnosed homes in class F or G ("passoires thermiques"), or
- *   `undefined` without diagnostics.
- */
-export const getThermalSieveShare = (performance: EnergyPerformance) => {
-	const { F, G } = performance.dwellingsByClass;
+	/** @returns The number of diagnostics, all classes included. */
+	public getDiagnosticCount() {
+		return Object.values(this.dwellingsByClass).reduce((sum, count) => {
+			return sum + count;
+		}, 0);
+	}
 
-	return toPercentage(F + G, getDiagnosticCount(performance));
-};
+	/**
+	 * @returns The percentage of diagnosed homes in class F or G ("passoires thermiques"), or
+	 *   `undefined` without diagnostics.
+	 */
+	public getThermalSieveShare() {
+		const { F, G } = this.dwellingsByClass;
+
+		return toPercentage(F + G, this.getDiagnosticCount());
+	}
+}

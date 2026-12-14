@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { Rents } from "../../hexagon";
 import { DataGouvRentsAdapter } from "./rents-adapter";
 
 const row = (cityCode: string, rent: number, type: string, count: number) => {
@@ -50,29 +51,33 @@ describe(DataGouvRentsAdapter, () => {
 			"99999",
 		]);
 
-		expect(result.get("44109")).toStrictEqual({
-			apartments: { isEstimated: false, listingCount: 65_568, rentPerSquareMeter: 14.5 },
-			history: [
-				{ apartments: 13.2, houses: undefined, year: 2022 },
-				{ apartments: undefined, houses: undefined, year: 2023 },
-				{ apartments: undefined, houses: undefined, year: 2024 },
-				{ apartments: 14.5, houses: 12.1, year: 2025 },
-			],
-			houses: { isEstimated: false, listingCount: 1200, rentPerSquareMeter: 12.1 },
-			year: 2025,
-		});
+		expect(result.get("44109")).toStrictEqual(
+			new Rents({
+				apartments: { isEstimated: false, listingCount: 65_568, rentPerSquareMeter: 14.5 },
+				history: [
+					{ apartments: 13.2, houses: undefined, year: 2022 },
+					{ apartments: undefined, houses: undefined, year: 2023 },
+					{ apartments: undefined, houses: undefined, year: 2024 },
+					{ apartments: 14.5, houses: 12.1, year: 2025 },
+				],
+				houses: { isEstimated: false, listingCount: 1200, rentPerSquareMeter: 12.1 },
+				year: 2025,
+			}),
+		);
 
-		expect(result.get("56260")).toStrictEqual({
-			apartments: { isEstimated: true, listingCount: 0, rentPerSquareMeter: 11 },
-			history: [
-				{ apartments: undefined, houses: undefined, year: 2022 },
-				{ apartments: undefined, houses: undefined, year: 2023 },
-				{ apartments: undefined, houses: undefined, year: 2024 },
-				{ apartments: 11, houses: undefined, year: 2025 },
-			],
-			houses: undefined,
-			year: 2025,
-		});
+		expect(result.get("56260")).toStrictEqual(
+			new Rents({
+				apartments: { isEstimated: true, listingCount: 0, rentPerSquareMeter: 11 },
+				history: [
+					{ apartments: undefined, houses: undefined, year: 2022 },
+					{ apartments: undefined, houses: undefined, year: 2023 },
+					{ apartments: undefined, houses: undefined, year: 2024 },
+					{ apartments: 11, houses: undefined, year: 2025 },
+				],
+				houses: undefined,
+				year: 2025,
+			}),
+		);
 
 		expect(result.has("99999")).toBe(false);
 		expect(getJson.mock.calls[0]?.[0]).toContain("INSEE_C__in=44109%2C56260%2C99999");
@@ -86,17 +91,19 @@ describe(DataGouvRentsAdapter, () => {
 
 		const result = await new DataGouvRentsAdapter(getJson).findByCityCodes(["75056"]);
 
-		expect(result.get("75056")).toStrictEqual({
-			apartments: { isEstimated: false, listingCount: 400, rentPerSquareMeter: 22.5 },
-			history: [
-				{ apartments: undefined, houses: undefined, year: 2022 },
-				{ apartments: undefined, houses: undefined, year: 2023 },
-				{ apartments: undefined, houses: undefined, year: 2024 },
-				{ apartments: 22.5, houses: undefined, year: 2025 },
-			],
-			houses: undefined,
-			year: 2025,
-		});
+		expect(result.get("75056")).toStrictEqual(
+			new Rents({
+				apartments: { isEstimated: false, listingCount: 400, rentPerSquareMeter: 22.5 },
+				history: [
+					{ apartments: undefined, houses: undefined, year: 2022 },
+					{ apartments: undefined, houses: undefined, year: 2023 },
+					{ apartments: undefined, houses: undefined, year: 2024 },
+					{ apartments: 22.5, houses: undefined, year: 2025 },
+				],
+				houses: undefined,
+				year: 2025,
+			}),
+		);
 
 		expect(getJson.mock.calls[0]?.[0]).toContain("75101");
 		expect(getJson.mock.calls[0]?.[0]).toContain("75120");

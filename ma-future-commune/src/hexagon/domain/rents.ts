@@ -1,14 +1,5 @@
 import type { RealEstatePrices } from "./real-estate-prices";
 
-/** Asking rents of listings, predicted per commune by the national rent map. */
-export type Rents = {
-	readonly apartments: RentMarket | undefined;
-	/** Predicted rent per square meter of each published year, oldest first. */
-	readonly history: readonly RentHistoryPoint[];
-	readonly houses: RentMarket | undefined;
-	readonly year: number;
-};
-
 type RentHistoryPoint = {
 	/** Predicted monthly asking rent per square meter of apartments, in euros. */
 	readonly apartments: number | undefined;
@@ -31,39 +22,58 @@ type RentMarket = {
 
 const MONTHS_PER_YEAR = 12;
 
-/**
- * Gross yield of each market is its yearly rent over its median sale price. Markets are averaged
- * with their number of sales, like the price, so that the dominant market drives the figure.
- *
- * @param rents - Asking rents of the commune.
- * @param prices - Sale prices of the commune.
- * @returns The gross yield in percent, when at least one market has both a rent and a price.
- */
-export const getGrossYield = (rents: Rents, prices: RealEstatePrices) => {
-	const markets = [
-		{ price: prices.apartments, rent: rents.apartments },
-		{ price: prices.houses, rent: rents.houses },
-	].flatMap(({ price, rent }) => {
-		return price === undefined || rent === undefined || price.medianPricePerSquareMeter <= 0
-			? []
-			: [
-					{
-						weight: Math.max(price.salesCount ?? 1, 1),
-						yield:
-							((rent.rentPerSquareMeter * MONTHS_PER_YEAR) /
-								price.medianPricePerSquareMeter) *
-							100,
-					},
-				];
-	});
+/** Asking rents of listings, predicted per commune by the national rent map. */
+export class Rents {
+	public readonly apartments: RentMarket | undefined;
 
-	const totalWeight = markets.reduce((total, { weight }) => {
-		return total + weight;
-	}, 0);
+	/** Predicted rent per square meter of each published year, oldest first. */
+	public readonly history: readonly RentHistoryPoint[];
 
-	return markets.length === 0
-		? undefined
-		: markets.reduce((total, market) => {
-				return total + (market.yield * market.weight) / totalWeight;
-			}, 0);
-};
+	public readonly houses: RentMarket | undefined;
+
+	public readonly year: number;
+
+	public constructor(properties: Pick<Rents, "apartments" | "history" | "houses" | "year">) {
+		this.apartments = properties.apartments;
+		this.history = properties.history;
+		this.houses = properties.houses;
+		this.year = properties.year;
+	}
+
+	/**
+	 * Gross yield of each market is its yearly rent over its median sale price. Markets are
+	 * averaged with their number of sales, like the price, so that the dominant market drives the
+	 * figure.
+	 *
+	 * @param prices - Sale prices of the commune.
+	 * @returns The gross yield in percent, when at least one market has both a rent and a price.
+	 */
+	public getGrossYield(prices: RealEstatePrices) {
+		const markets = [
+			{ price: prices.apartments, rent: this.apartments },
+			{ price: prices.houses, rent: this.houses },
+		].flatMap(({ price, rent }) => {
+			return price === undefined || rent === undefined || price.medianPricePerSquareMeter <= 0
+				? []
+				: [
+						{
+							weight: Math.max(price.salesCount ?? 1, 1),
+							yield:
+								((rent.rentPerSquareMeter * MONTHS_PER_YEAR) /
+									price.medianPricePerSquareMeter) *
+								100,
+						},
+					];
+		});
+
+		const totalWeight = markets.reduce((total, { weight }) => {
+			return total + weight;
+		}, 0);
+
+		return markets.length === 0
+			? undefined
+			: markets.reduce((total, market) => {
+					return total + (market.yield * market.weight) / totalWeight;
+				}, 0);
+	}
+}

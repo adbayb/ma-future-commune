@@ -5,31 +5,42 @@ import { toPercentage } from "./percentage";
  * bad, 5 very bad, 6 extremely bad). Only communes covered by a regional air quality observatory
  * (AASQA) with enough observed days are available.
  */
-export type AirQuality = {
+export class AirQuality {
 	/** Days with a "bad" or worse index (4 or more). */
-	readonly badDays: number;
+	public readonly badDays: number;
+
 	/** Days with a "good" or "average" index (2 or less). */
-	readonly goodDays: number;
+	public readonly goodDays: number;
+
 	/** Mean daily index, from 1 (best) to 6 (worst), with two decimals. */
-	readonly meanIndex: number;
+	public readonly meanIndex: number;
+
 	/** Days with a published index in `year`. */
-	readonly observedDays: number;
+	public readonly observedDays: number;
+
 	/** Calendar year the days belong to. */
-	readonly year: number;
-};
+	public readonly year: number;
 
-/**
- * @param airQuality - The air quality of a commune.
- * @returns The percentage of observed days with a "good" or "average" index, or `undefined`.
- */
-export const getGoodAirDaysShare = (airQuality: AirQuality) => {
-	return toPercentage(airQuality.goodDays, airQuality.observedDays);
-};
+	public constructor(
+		properties: Pick<
+			AirQuality,
+			"badDays" | "goodDays" | "meanIndex" | "observedDays" | "year"
+		>,
+	) {
+		this.badDays = properties.badDays;
+		this.goodDays = properties.goodDays;
+		this.meanIndex = properties.meanIndex;
+		this.observedDays = properties.observedDays;
+		this.year = properties.year;
+	}
 
-/**
- * @param airQuality - The air quality of a commune.
- * @returns The percentage of observed days with a "bad" or worse index, or `undefined`.
- */
-export const getBadAirDaysShare = (airQuality: AirQuality) => {
-	return toPercentage(airQuality.badDays, airQuality.observedDays);
-};
+	/** @returns The percentage of observed days with a "bad" or worse index, or `undefined`. */
+	public getBadDaysShare() {
+		return toPercentage(this.badDays, this.observedDays);
+	}
+
+	/** @returns The percentage of observed days with a "good" or "average" index, or `undefined`. */
+	public getGoodDaysShare() {
+		return toPercentage(this.goodDays, this.observedDays);
+	}
+}

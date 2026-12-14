@@ -1,8 +1,8 @@
-import type { BuildingPermits } from "../../hexagon/domain/building-permits";
+import { BuildingPermits } from "../../hexagon/domain/building-permits";
 
 // Real Sitadel figures (SDES, 2021-2025) for the sample communes.
 const toPermits = (rows: readonly (readonly [number, number, number])[]): BuildingPermits => {
-	return {
+	return new BuildingPermits({
 		years: rows.map(
 			([authorisedDwellings, authorisedCollectiveDwellings, startedDwellings], index) => {
 				return {
@@ -13,7 +13,7 @@ const toPermits = (rows: readonly (readonly [number, number, number])[]): Buildi
 				};
 			},
 		),
-	};
+	});
 };
 
 export const SAMPLE_BUILDING_PERMITS: Readonly<Record<string, BuildingPermits>> = {

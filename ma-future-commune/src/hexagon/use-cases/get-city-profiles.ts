@@ -1,53 +1,23 @@
-import { getAgeProfile } from "../domain/age-structure";
 import type { AgeStructure } from "../domain/age-structure";
-import { getBadAirDaysShare, getGoodAirDaysShare } from "../domain/air-quality";
 import type { AirQuality } from "../domain/air-quality";
-import { getAircraftNoiseLevel } from "../domain/aircraft-noise";
 import type { AircraftNoise } from "../domain/aircraft-noise";
 import type { BroadbandCoverage } from "../domain/broadband-coverage";
-import { getFibreCoverageShare } from "../domain/broadband-coverage";
-import {
-	getAuthorisedDwellingsPerThousand,
-	getAverageAuthorisedDwellings,
-} from "../domain/building-permits";
 import type { BuildingPermits } from "../domain/building-permits";
 import type { City } from "../domain/city";
 import { compareCitiesByName, getPopulationDensity, summarizeCity } from "../domain/city";
 import { benchmarkCities } from "../domain/city-score";
 import type { ScoreInput } from "../domain/city-score";
 import type { Climate } from "../domain/climate";
-import {
-	getActiveModesShare,
-	getCarShare,
-	getLocalWorkShare,
-	getPublicTransportShare,
-} from "../domain/commuting";
 import type { Commuting } from "../domain/commuting";
-import type { DevelopmentTax } from "../domain/development-tax";
-import { estimateDevelopmentTax, REFERENCE_FLOOR_AREA } from "../domain/development-tax";
+import { DevelopmentTax } from "../domain/development-tax";
 import type { EducationStatistics } from "../domain/education-statistics";
-import { getEducationShares } from "../domain/education-statistics";
 import type { EmploymentStatistics } from "../domain/employment-statistics";
-import { getUnemploymentRate } from "../domain/employment-statistics";
-import { getDiagnosticCount, getThermalSieveShare } from "../domain/energy-performance";
 import type { EnergyPerformance } from "../domain/energy-performance";
 import type { HousingStock } from "../domain/housing-stock";
-import { getHousingShares } from "../domain/housing-stock";
-import { getConsumedShare, getLandUseShares } from "../domain/land-cover";
 import type { LandCover } from "../domain/land-cover";
-import { summarizeLandSales } from "../domain/land-sales";
-import type { LocalTaxRates } from "../domain/local-tax-rates";
-import {
-	estimatePropertyTaxBill,
-	getDevelopedLandBreakdown,
-	REFERENCE_RENTAL_VALUE,
-} from "../domain/local-tax-rates";
-import { isMedicalDesert } from "../domain/medical-access";
+import { LocalTaxRates } from "../domain/local-tax-rates";
 import type { MedicalAccess } from "../domain/medical-access";
-import { getDebtRepaymentYears } from "../domain/municipal-finances";
 import type { MunicipalFinances } from "../domain/municipal-finances";
-import { getPopulationTrend } from "../domain/population-history";
-import { getGrossYield } from "../domain/rents";
 import type { AgeStructurePort } from "../ports/driven/age-structure-port";
 import type { AirQualityPort } from "../ports/driven/air-quality-port";
 import type { AircraftNoisePort } from "../ports/driven/aircraft-noise-port";
@@ -161,7 +131,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	}
 
 	private static toAgeOutput(structure: AgeStructure | undefined): AgeOutput | undefined {
-		const profile = structure === undefined ? undefined : getAgeProfile(structure);
+		const profile = structure?.getProfile();
 
 		return structure === undefined || profile === undefined
 			? undefined
@@ -194,7 +164,15 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	private static toAircraftNoiseOutput(
 		noise: AircraftNoise | undefined,
 	): AircraftNoiseOutput | undefined {
-		return noise === undefined ? undefined : { ...noise, level: getAircraftNoiseLevel(noise) };
+		return noise === undefined
+			? undefined
+			: {
+					airports: noise.airports,
+					exposedAreaPercentage: noise.exposedAreaPercentage,
+					level: noise.getLevel(),
+					year: noise.year,
+					zone: noise.zone,
+				};
 	}
 
 	private static toAirQualityOutput(
@@ -203,8 +181,8 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		return airQuality === undefined
 			? undefined
 			: {
-					badDaysShare: getBadAirDaysShare(airQuality),
-					goodDaysShare: getGoodAirDaysShare(airQuality),
+					badDaysShare: airQuality.getBadDaysShare(),
+					goodDaysShare: airQuality.getGoodDaysShare(),
 					meanIndex: airQuality.meanIndex,
 					observedDays: airQuality.observedDays,
 					year: airQuality.year,
@@ -220,7 +198,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 
 		return {
 			date: coverage.date,
-			fibreCoverageShare: getFibreCoverageShare(coverage),
+			fibreCoverageShare: coverage.getFibreCoverageShare(),
 			premises: coverage.premises,
 		};
 	}
@@ -229,9 +207,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		permits: BuildingPermits | undefined,
 		housingStock: HousingStock | undefined,
 	): BuildingPermitsOutput | undefined {
-		const averagePerYear =
-			permits === undefined ? undefined : getAverageAuthorisedDwellings(permits);
-
+		const averagePerYear = permits?.getAverageAuthorisedDwellings();
 		const first = permits?.years.at(0);
 		const last = permits?.years.at(-1);
 
@@ -250,7 +226,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			perThousandDwellings:
 				housingStock === undefined
 					? undefined
-					: getAuthorisedDwellingsPerThousand(permits, housingStock.dwellings),
+					: permits.getAuthorisedDwellingsPerThousand(housingStock.dwellings),
 			toYear: last.year,
 		};
 	}
@@ -279,11 +255,11 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		return commuting === undefined
 			? undefined
 			: {
-					activeModesShare: getActiveModesShare(commuting),
-					carShare: getCarShare(commuting),
+					activeModesShare: commuting.getActiveModesShare(),
+					carShare: commuting.getCarShare(),
 					employedResidents: commuting.employedResidents,
-					localWorkShare: getLocalWorkShare(commuting),
-					publicTransportShare: getPublicTransportShare(commuting),
+					localWorkShare: commuting.getLocalWorkShare(),
+					publicTransportShare: commuting.getPublicTransportShare(),
 					year: commuting.year,
 				};
 	}
@@ -305,19 +281,17 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			return undefined;
 		}
 
+		const amount = tax.estimateAmount({
+			floorArea: DevelopmentTax.REFERENCE_FLOOR_AREA,
+			isIleDeFrance: city.region?.code === ILE_DE_FRANCE_REGION_CODE,
+		});
+
 		return {
 			baseRate: tax.baseRate,
 			estimate:
-				tax.baseRate === undefined
+				amount === undefined
 					? undefined
-					: {
-							amount: estimateDevelopmentTax({
-								floorArea: REFERENCE_FLOOR_AREA,
-								isIleDeFrance: city.region?.code === ILE_DE_FRANCE_REGION_CODE,
-								rate: tax.baseRate,
-							}),
-							floorArea: REFERENCE_FLOOR_AREA,
-						},
+					: { amount, floorArea: DevelopmentTax.REFERENCE_FLOOR_AREA },
 			maxSectorRate: tax.maxSectorRate,
 			year: tax.year,
 		};
@@ -326,7 +300,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	private static toEducationOutput(
 		statistics: EducationStatistics | undefined,
 	): EducationOutput | undefined {
-		const shares = statistics === undefined ? undefined : getEducationShares(statistics);
+		const shares = statistics?.getShares();
 
 		if (statistics === undefined || shares === undefined) {
 			return undefined;
@@ -344,8 +318,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	private static toEmploymentOutput(
 		statistics: EmploymentStatistics | undefined,
 	): EmploymentOutput | undefined {
-		const unemploymentRate =
-			statistics === undefined ? undefined : getUnemploymentRate(statistics);
+		const unemploymentRate = statistics?.getUnemploymentRate();
 
 		if (statistics === undefined || unemploymentRate === undefined) {
 			return undefined;
@@ -360,9 +333,9 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		return performance === undefined
 			? undefined
 			: {
-					diagnosticCount: getDiagnosticCount(performance),
+					diagnosticCount: performance.getDiagnosticCount(),
 					dwellingsByClass: performance.dwellingsByClass,
-					thermalSieveShare: getThermalSieveShare(performance),
+					thermalSieveShare: performance.getThermalSieveShare(),
 					year: performance.year,
 				};
 	}
@@ -439,13 +412,13 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			return undefined;
 		}
 
-		return { dwellings: stock.dwellings, ...getHousingShares(stock), year: stock.year };
+		return { dwellings: stock.dwellings, ...stock.getHousingShares(), year: stock.year };
 	}
 
 	private static toLandCoverOutput(
 		landCover: LandCover | undefined,
 	): LandCoverOutput | undefined {
-		const shares = landCover === undefined ? undefined : getLandUseShares(landCover);
+		const shares = landCover?.getLandUseShares();
 
 		if (landCover === undefined || shares === undefined) {
 			return undefined;
@@ -455,7 +428,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			agriculturalShare: shares.agricultural,
 			artificialisedShare: shares.artificialised,
 			consumedHectares: landCover.consumption?.hectares,
-			consumedShare: getConsumedShare(landCover),
+			consumedShare: landCover.getConsumedShare(),
 			consumptionPeriod:
 				landCover.consumption === undefined
 					? undefined
@@ -499,11 +472,11 @@ export class GetCityProfiles implements GetCityProfilesPort {
 		}
 
 		return {
-			developedLandBreakdown: getDevelopedLandBreakdown(rates),
+			developedLandBreakdown: rates.getDevelopedLandBreakdown(),
 			developedLandRate: rates.developedLand,
 			estimate: {
-				rentalValue: REFERENCE_RENTAL_VALUE,
-				...estimatePropertyTaxBill(rates, REFERENCE_RENTAL_VALUE),
+				rentalValue: LocalTaxRates.REFERENCE_RENTAL_VALUE,
+				...rates.estimatePropertyTaxBill(LocalTaxRates.REFERENCE_RENTAL_VALUE),
 			},
 			secondaryHousingRate: rates.secondaryHousing,
 			undevelopedLandRate: rates.undevelopedLand,
@@ -519,7 +492,14 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	private static toMedicalAccessOutput(
 		access: MedicalAccess | undefined,
 	): MedicalAccessOutput | undefined {
-		return access === undefined ? undefined : { ...access, isDesert: isMedicalDesert(access) };
+		return access === undefined
+			? undefined
+			: {
+					apl: access.apl,
+					aplUnder65: access.aplUnder65,
+					isDesert: access.isDesert(),
+					year: access.year,
+				};
 	}
 
 	private static toMunicipalFinancesOutput(
@@ -527,7 +507,17 @@ export class GetCityProfiles implements GetCityProfilesPort {
 	): MunicipalFinancesOutput | undefined {
 		return finances === undefined
 			? undefined
-			: { ...finances, debtRepaymentYears: getDebtRepaymentYears(finances) };
+			: {
+					annuityPerResident: finances.annuityPerResident,
+					debtPerResident: finances.debtPerResident,
+					debtRepaymentYears: finances.getDebtRepaymentYears(),
+					grossSavingsPerResident: finances.grossSavingsPerResident,
+					investmentPerResident: finances.investmentPerResident,
+					operatingExpensePerResident: finances.operatingExpensePerResident,
+					operatingIncomePerResident: finances.operatingIncomePerResident,
+					population: finances.population,
+					year: finances.year,
+				};
 	}
 
 	/**
@@ -746,7 +736,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				income: incomeByCode.get(city.code),
 				intercommunality: city.intercommunality,
 				landCover: GetCityProfiles.toLandCoverOutput(landCoverByCode.get(city.code)),
-				landPrices: landSales === undefined ? undefined : summarizeLandSales(landSales),
+				landPrices: landSales === undefined ? undefined : landSales.summarize(),
 				localServices: localServicesByCode.get(city.code),
 				localTaxes: GetCityProfiles.toLocalTaxesOutput(localTaxRatesByCode.get(city.code)),
 				medicalAccess: GetCityProfiles.toMedicalAccessOutput(
@@ -758,9 +748,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				naturalRisks: naturalRisksByCode.get(city.code),
 				planningDocument: planningDocumentByCode.get(city.code),
 				populationTrend:
-					populationHistory === undefined
-						? undefined
-						: getPopulationTrend(populationHistory),
+					populationHistory === undefined ? undefined : populationHistory.getTrend(),
 				presidentialElection: presidentialElectionByCode.get(city.code),
 				realEstate,
 				region: city.region,
@@ -768,11 +756,14 @@ export class GetCityProfiles implements GetCityProfilesPort {
 					rents === undefined
 						? undefined
 						: {
-								...rents,
+								apartments: rents.apartments,
 								grossYield:
 									realEstate === undefined
 										? undefined
-										: getGrossYield(rents, realEstate),
+										: rents.getGrossYield(realEstate),
+								history: rents.history,
+								houses: rents.houses,
+								year: rents.year,
 							},
 				schools: schoolOfferByCode.get(city.code),
 				transport: transportByCode.get(city.code),

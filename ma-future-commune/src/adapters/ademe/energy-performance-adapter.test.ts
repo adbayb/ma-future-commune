@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { EnergyPerformance } from "../../hexagon/domain/energy-performance";
 import { AdemeEnergyPerformanceAdapter } from "./energy-performance-adapter";
 
 describe("ademeEnergyPerformance with a stubbed API", () => {
@@ -48,10 +49,12 @@ describe("ademeEnergyPerformance with a stubbed API", () => {
 
 		expect(qs).toContain('"75056" OR "75101"');
 
-		expect(result.get("21231")).toStrictEqual({
-			dwellingsByClass: { A: 646, B: 0, C: 25_653, D: 0, E: 0, F: 3743, G: 2099 },
-			year: 2026,
-		});
+		expect(result.get("21231")).toStrictEqual(
+			new EnergyPerformance({
+				dwellingsByClass: { A: 646, B: 0, C: 25_653, D: 0, E: 0, F: 3743, G: 2099 },
+				year: 2026,
+			}),
+		);
 
 		expect(result.get("75056")?.dwellingsByClass).toStrictEqual({
 			A: 0,

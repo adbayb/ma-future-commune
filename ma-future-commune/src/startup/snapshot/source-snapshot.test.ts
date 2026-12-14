@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { AirQuality } from "../../hexagon";
 import { createFakeAdapters } from "../create-adapters";
 import { SOURCE_NAMES } from "./national-snapshot";
 import { createCitySnapshot } from "./snapshot-ingestion";
@@ -48,8 +49,42 @@ describe("source snapshots", () => {
 
 		await writeSourceSnapshot(directory, snapshot);
 
-		await expect(readSourceSnapshot(directory, "populationHistory")).resolves.toStrictEqual(
-			snapshot,
+		const read = await readSourceSnapshot(directory, "populationHistory");
+
+		// Entries come back as plain objects: hydration gives their prototypes back.
+		expect(read).toStrictEqual({
+			...snapshot,
+			entries: snapshot.entries.map(([code, entry]) => {
+				return [code, { ...(entry as object) }];
+			}),
+		});
+	});
+
+	test("should rehydrate entities with their behavior from a written snapshot", async () => {
+		const snapshot = await createSourceSnapshot(createFakeAdapters(), "airQuality", now);
+
+		await writeSourceSnapshot(directory, snapshot);
+
+		const read = (await readSourceSnapshot(directory, "airQuality")) as SourceSnapshot;
+		const previous = await createAllSourceSnapshots();
+		const { lookups } = createSnapshotLookups(new Map([["airQuality", read]]), previous, NOW);
+
+		const found = await lookups.airQuality.findByCityCodes(
+			snapshot.entries.map(([code]) => {
+				return code;
+			}),
+		);
+
+		expect(found.size).toBeGreaterThan(0);
+
+		expect(
+			Array.from(found.values(), (entry) => {
+				return entry.getGoodDaysShare();
+			}),
+		).toStrictEqual(
+			snapshot.entries.map(([, entry]) => {
+				return (entry as AirQuality).getGoodDaysShare();
+			}),
 		);
 	});
 

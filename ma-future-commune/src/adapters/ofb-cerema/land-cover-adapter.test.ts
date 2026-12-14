@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { LandCover } from "../../hexagon/domain/land-cover";
 import { OfbCeremaLandCoverAdapter } from "./land-cover-adapter";
 
 // Real rows of the OFB geoserver (WFS as CSV): overseas communes have no area.
@@ -45,23 +46,27 @@ describe(OfbCeremaLandCoverAdapter, () => {
 			"99999",
 		]);
 
-		expect(result.get("01001")).toStrictEqual({
-			agriculturalHectares: 1138.5,
-			artificialisedHectares: 57.8,
-			consumption: { firstYear: 2014, hectares: 4.5, lastYear: 2024 },
-			naturalHectares: 377.6,
-			waterHectares: 0,
-			year: 2018,
-		});
+		expect(result.get("01001")).toStrictEqual(
+			new LandCover({
+				agriculturalHectares: 1138.5,
+				artificialisedHectares: 57.8,
+				consumption: { firstYear: 2014, hectares: 4.5, lastYear: 2024 },
+				naturalHectares: 377.6,
+				waterHectares: 0,
+				year: 2018,
+			}),
+		);
 
-		expect(result.get("21010")).toStrictEqual({
-			agriculturalHectares: 209.7,
-			artificialisedHectares: 29.3,
-			consumption: { firstYear: 2014, hectares: 0.1, lastYear: 2024 },
-			naturalHectares: 0.2,
-			waterHectares: 0,
-			year: 2018,
-		});
+		expect(result.get("21010")).toStrictEqual(
+			new LandCover({
+				agriculturalHectares: 209.7,
+				artificialisedHectares: 29.3,
+				consumption: { firstYear: 2014, hectares: 0.1, lastYear: 2024 },
+				naturalHectares: 0.2,
+				waterHectares: 0,
+				year: 2018,
+			}),
+		);
 
 		expect(result.has("97411")).toBe(false);
 		expect(result.has("99999")).toBe(false);

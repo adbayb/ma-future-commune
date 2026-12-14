@@ -1,10 +1,11 @@
-import type { AgeStructure, AgeStructurePort } from "../../hexagon";
+import { AgeStructure } from "../../hexagon";
+import type { AgeStructurePort } from "../../hexagon";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 import type { MelodiSource } from "./melodi";
 
 /** Age groups (`AGE` modalities) of the census dataset, by field of the domain type. */
-const AGE_GROUPS: Record<Exclude<keyof AgeStructure, "year">, string> = {
+const AGE_GROUPS: Record<Exclude<keyof AgeStructure, "getProfile" | "year">, string> = {
 	from15to24: "Y15T24",
 	from25to39: "Y25T39",
 	from40to54: "Y40T54",
@@ -58,10 +59,10 @@ export class InseeMelodiAgeStructureAdapter implements AgeStructurePort {
 					return [
 						[
 							cityCode,
-							{
+							new AgeStructure({
 								...Object.fromEntries(counts),
 								year,
-							} as AgeStructure,
+							} as ConstructorParameters<typeof AgeStructure>[0]),
 						] as const,
 					];
 				});

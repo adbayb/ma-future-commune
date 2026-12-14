@@ -1,4 +1,5 @@
-import type { DevelopmentTax, DevelopmentTaxPort } from "../../hexagon";
+import type { DevelopmentTaxPort } from "../../hexagon";
+import { DevelopmentTax } from "../../hexagon/domain/development-tax";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toOdsqlString, toRecord, toText } from "../http";
 
@@ -137,11 +138,11 @@ export class DataEconomieGouvDevelopmentTaxAdapter implements DevelopmentTaxPort
 						return [];
 					}
 
-					const tax: DevelopmentTax = {
+					const tax = new DevelopmentTax({
 						baseRate: base?.maxRate,
 						maxSectorRate: sectors?.maxRate,
 						year: Number(date.slice(0, 4)),
-					};
+					});
 
 					return [[cityCode, tax] as const];
 				});

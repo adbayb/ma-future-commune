@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { AirQuality } from "../../hexagon/domain/air-quality";
 import { AtmoFranceAirQualityAdapter } from "./air-quality-adapter";
 
 const BAD_DAY_INDEX = new Map([
@@ -52,13 +53,15 @@ describe("atmoFranceAirQuality with a stubbed WFS", () => {
 		expect(getText).toHaveBeenCalledTimes(12);
 		expect(getText.mock.calls[1]?.[0]).toContain("typeNames=ind_atmo");
 
-		expect(result.get("69123")).toStrictEqual({
-			badDays: 12,
-			goodDays: 12,
-			meanIndex: 3,
-			observedDays: 365,
-			year: 2025,
-		});
+		expect(result.get("69123")).toStrictEqual(
+			new AirQuality({
+				badDays: 12,
+				goodDays: 12,
+				meanIndex: 3,
+				observedDays: 365,
+				year: 2025,
+			}),
+		);
 
 		expect(result.has("75056")).toBe(false);
 		expect(result.has("01001")).toBe(false);

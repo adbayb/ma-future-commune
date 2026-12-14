@@ -1,33 +1,50 @@
 import { toPercentage } from "./percentage";
 
 /** Highest diploma of the population aged 15 or more out of school, as head counts. */
-export type EducationStatistics = {
+export class EducationStatistics {
 	/** General, technological, or vocational baccalauréat. */
-	readonly baccalaureate: number;
+	public readonly baccalaureate: number;
+
 	/** Bac+2 or more. */
-	readonly higherEducation: number;
+	public readonly higherEducation: number;
+
 	/** No diploma or a primary school certificate (CEP). */
-	readonly noDiploma: number;
+	public readonly noDiploma: number;
+
 	/** BEPC, brevet, CAP, or BEP. */
-	readonly secondary: number;
-	readonly year: number;
-};
+	public readonly secondary: number;
 
-export const getEducationShares = (statistics: EducationStatistics) => {
-	const total =
-		statistics.noDiploma +
-		statistics.secondary +
-		statistics.baccalaureate +
-		statistics.higherEducation;
+	public readonly year: number;
 
-	if (total <= 0) {
-		return undefined;
+	public constructor(
+		properties: Pick<
+			EducationStatistics,
+			"baccalaureate" | "higherEducation" | "noDiploma" | "secondary" | "year"
+		>,
+	) {
+		this.baccalaureate = properties.baccalaureate;
+		this.higherEducation = properties.higherEducation;
+		this.noDiploma = properties.noDiploma;
+		this.secondary = properties.secondary;
+		this.year = properties.year;
 	}
 
-	return {
-		baccalaureate: toPercentage(statistics.baccalaureate, total) ?? 0,
-		higherEducation: toPercentage(statistics.higherEducation, total) ?? 0,
-		noDiploma: toPercentage(statistics.noDiploma, total) ?? 0,
-		secondary: toPercentage(statistics.secondary, total) ?? 0,
-	};
-};
+	/**
+	 * @returns The share of each diploma level in the population, or `undefined` without head
+	 *   counts.
+	 */
+	public getShares() {
+		const total = this.noDiploma + this.secondary + this.baccalaureate + this.higherEducation;
+
+		if (total <= 0) {
+			return undefined;
+		}
+
+		return {
+			baccalaureate: toPercentage(this.baccalaureate, total) ?? 0,
+			higherEducation: toPercentage(this.higherEducation, total) ?? 0,
+			noDiploma: toPercentage(this.noDiploma, total) ?? 0,
+			secondary: toPercentage(this.secondary, total) ?? 0,
+		};
+	}
+}

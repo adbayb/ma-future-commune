@@ -1,4 +1,4 @@
-import type { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
+import { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
 
 const YEAR = 2025;
 
@@ -11,7 +11,7 @@ const finances = (
 	annuityPerResident: number,
 	investmentPerResident: number,
 ): MunicipalFinances => {
-	return {
+	return new MunicipalFinances({
 		annuityPerResident,
 		debtPerResident,
 		grossSavingsPerResident,
@@ -20,7 +20,7 @@ const finances = (
 		operatingIncomePerResident,
 		population,
 		year: YEAR,
-	};
+	});
 };
 
 // Real values (DGFiP, 2025), except 44109 (plausible); 55050 has no inhabitants, hence no record.

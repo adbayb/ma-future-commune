@@ -1,4 +1,4 @@
-import type { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
+import { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
 import type { MunicipalFinancesPort } from "../../hexagon/ports/driven/municipal-finances-port";
 import type { GetJson, GetText } from "../http";
 import { lookupInBatches, parseCsv, toArray, toNumber, toRecord, toText } from "../http";
@@ -72,7 +72,7 @@ export class DataEconomieGouvMunicipalFinancesAdapter implements MunicipalFinanc
 			return undefined;
 		}
 
-		return {
+		return new MunicipalFinances({
 			annuityPerResident,
 			debtPerResident,
 			grossSavingsPerResident,
@@ -81,7 +81,7 @@ export class DataEconomieGouvMunicipalFinancesAdapter implements MunicipalFinanc
 			operatingIncomePerResident,
 			population,
 			year,
-		};
+		});
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {

@@ -1,8 +1,8 @@
-import type { Commuting } from "../../hexagon/domain/commuting";
+import { Commuting } from "../../hexagon/domain/commuting";
 
 /** Census 2023 (INSEE, DS_RP_NAVETTES_PRINC): real values of the sample communes with data. */
 export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
-	"2A004": {
+	"2A004": new Commuting({
 		car: 24_187,
 		cycling: 245,
 		employedResidents: 31_987,
@@ -15,8 +15,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 3388,
 		workInRegion: 125,
 		year: 2023,
-	},
-	"01001": {
+	}),
+	"01001": new Commuting({
 		car: 370,
 		cycling: 1,
 		employedResidents: 408,
@@ -29,8 +29,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 246,
 		workInRegion: 99,
 		year: 2023,
-	},
-	"02001": {
+	}),
+	"02001": new Commuting({
 		car: 206,
 		cycling: 0,
 		employedResidents: 225,
@@ -43,8 +43,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 120,
 		workInRegion: 64,
 		year: 2023,
-	},
-	"13055": {
+	}),
+	"13055": new Commuting({
 		car: 174_045,
 		cycling: 11_036,
 		employedResidents: 338_570,
@@ -57,8 +57,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 45_972,
 		workInRegion: 3691,
 		year: 2023,
-	},
-	"21010": {
+	}),
+	"21010": new Commuting({
 		car: 56,
 		cycling: 1,
 		employedResidents: 72,
@@ -71,8 +71,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 39,
 		workInRegion: 4,
 		year: 2023,
-	},
-	"21011": {
+	}),
+	"21011": new Commuting({
 		car: 26,
 		cycling: 0,
 		employedResidents: 35,
@@ -85,8 +85,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 23,
 		workInRegion: 0,
 		year: 2023,
-	},
-	"44109": {
+	}),
+	"44109": new Commuting({
 		car: 62_164,
 		cycling: 21_832,
 		employedResidents: 151_064,
@@ -99,8 +99,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 38_432,
 		workInRegion: 3527,
 		year: 2023,
-	},
-	"56260": {
+	}),
+	"56260": new Commuting({
 		car: 13_750,
 		cycling: 750,
 		employedResidents: 25_000,
@@ -113,8 +113,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 6250,
 		workInRegion: 8750,
 		year: 2023,
-	},
-	"69123": {
+	}),
+	"69123": new Commuting({
 		car: 71_676,
 		cycling: 31_492,
 		employedResidents: 249_577,
@@ -127,8 +127,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 77_389,
 		workInRegion: 11_136,
 		year: 2023,
-	},
-	"74010": {
+	}),
+	"74010": new Commuting({
 		car: 39_182,
 		cycling: 6210,
 		employedResidents: 62_555,
@@ -141,8 +141,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 12_462,
 		workInRegion: 2092,
 		year: 2023,
-	},
-	"75056": {
+	}),
+	"75056": new Commuting({
 		car: 96_168,
 		cycling: 111_077,
 		employedResidents: 1_070_897,
@@ -155,8 +155,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 0,
 		workInRegion: 332_899,
 		year: 2023,
-	},
-	"78361": {
+	}),
+	"78361": new Commuting({
 		car: 6380,
 		cycling: 330,
 		employedResidents: 11_000,
@@ -169,8 +169,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 2750,
 		workInRegion: 3850,
 		year: 2023,
-	},
-	"78423": {
+	}),
+	"78423": new Commuting({
 		car: 7000,
 		cycling: 420,
 		employedResidents: 14_000,
@@ -183,8 +183,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 3500,
 		workInRegion: 4900,
 		year: 2023,
-	},
-	"78490": {
+	}),
+	"78490": new Commuting({
 		car: 8718,
 		cycling: 167,
 		employedResidents: 14_686,
@@ -197,8 +197,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 6608,
 		workInRegion: 4278,
 		year: 2023,
-	},
-	"78498": {
+	}),
+	"78498": new Commuting({
 		car: 8840,
 		cycling: 510,
 		employedResidents: 17_000,
@@ -211,8 +211,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 4250,
 		workInRegion: 5950,
 		year: 2023,
-	},
-	"78517": {
+	}),
+	"78517": new Commuting({
 		car: 7260,
 		cycling: 330,
 		employedResidents: 11_000,
@@ -225,8 +225,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 2750,
 		workInRegion: 3850,
 		year: 2023,
-	},
-	"78551": {
+	}),
+	"78551": new Commuting({
 		car: 7600,
 		cycling: 570,
 		employedResidents: 19_000,
@@ -239,8 +239,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 4750,
 		workInRegion: 6650,
 		year: 2023,
-	},
-	"78586": {
+	}),
+	"78586": new Commuting({
 		car: 10_800,
 		cycling: 720,
 		employedResidents: 24_000,
@@ -253,8 +253,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 6000,
 		workInRegion: 8400,
 		year: 2023,
-	},
-	"78646": {
+	}),
+	"78646": new Commuting({
 		car: 12_600,
 		cycling: 1080,
 		employedResidents: 36_000,
@@ -267,8 +267,8 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 9000,
 		workInRegion: 12_600,
 		year: 2023,
-	},
-	"97411": {
+	}),
+	"97411": new Commuting({
 		car: 38_337,
 		cycling: 1358,
 		employedResidents: 54_080,
@@ -281,5 +281,5 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		workInDepartment: 10_960,
 		workInRegion: 0,
 		year: 2023,
-	},
+	}),
 };

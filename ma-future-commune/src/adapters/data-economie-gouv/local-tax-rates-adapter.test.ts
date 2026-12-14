@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { LocalTaxRates } from "../../hexagon/domain/local-tax-rates";
 import { DataEconomieGouvLocalTaxRatesAdapter } from "./local-tax-rates-adapter";
 
 describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
@@ -29,14 +30,16 @@ describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
 
 		expect(where).toBe('insee_com IN ("44109") AND exercice="2024"');
 
-		expect(result.get("44109")).toStrictEqual({
-			developedLand: 46.9,
-			developedLandCity: 44.5,
-			developedLandIntercommunality: 0,
-			secondaryHousing: undefined,
-			undevelopedLand: 60.2,
-			wasteCollection: undefined,
-			year: 2024,
-		});
+		expect(result.get("44109")).toStrictEqual(
+			new LocalTaxRates({
+				developedLand: 46.9,
+				developedLandCity: 44.5,
+				developedLandIntercommunality: 0,
+				secondaryHousing: undefined,
+				undevelopedLand: 60.2,
+				wasteCollection: undefined,
+				year: 2024,
+			}),
+		);
 	});
 });

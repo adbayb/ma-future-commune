@@ -1,10 +1,14 @@
-import type { EducationStatistics, EducationStatisticsPort } from "../../hexagon";
+import type { EducationStatisticsPort } from "../../hexagon";
+import { EducationStatistics } from "../../hexagon/domain/education-statistics";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 import type { MelodiSource } from "./melodi";
 
 /** Highest diploma (`EDUC` modalities) to domain levels; aggregates are fallbacks for their parts. */
-const LEVELS: Record<Exclude<keyof EducationStatistics, "year">, readonly string[][]> = {
+const LEVELS: Record<
+	Exclude<keyof EducationStatistics, "getShares" | "year">,
+	readonly string[][]
+> = {
 	baccalaureate: [["350T351_RP"]],
 	higherEducation: [["500T702_RP"], ["500_RP", "600_RP", "700_RP"]],
 	noDiploma: [["001T100_RP"]],
@@ -46,13 +50,13 @@ export class InseeMelodiEducationStatisticsAdapter implements EducationStatistic
 						}, 0);
 					};
 
-					const statistics: EducationStatistics = {
+					const statistics = new EducationStatistics({
 						baccalaureate: sumLevel(LEVELS.baccalaureate),
 						higherEducation: sumLevel(LEVELS.higherEducation),
 						noDiploma: sumLevel(LEVELS.noDiploma),
 						secondary: sumLevel(LEVELS.secondary),
 						year,
-					};
+					});
 
 					return [cityCode, statistics] as const;
 				});

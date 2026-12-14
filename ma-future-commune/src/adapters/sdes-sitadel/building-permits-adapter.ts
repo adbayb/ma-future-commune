@@ -1,4 +1,4 @@
-import type { BuildingPermits } from "../../hexagon/domain/building-permits";
+import { BuildingPermits } from "../../hexagon/domain/building-permits";
 import type { BuildingPermitsPort } from "../../hexagon/ports/driven/building-permits-port";
 import type { GetText } from "../http";
 import { iterateCsv, lookupInBatches, toNumber } from "../http";
@@ -108,7 +108,7 @@ export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
 				}
 
 				return [...totalsByCity].flatMap(([cityCode, totalsByYear]) => {
-					const permits: BuildingPermits = {
+					const permits = new BuildingPermits({
 						years: years.flatMap((year) => {
 							const totals = totalsByYear.get(year);
 
@@ -124,7 +124,7 @@ export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
 									]
 								: [];
 						}),
-					};
+					});
 
 					return permits.years.length === 0 ? [] : [[cityCode, permits] as const];
 				});

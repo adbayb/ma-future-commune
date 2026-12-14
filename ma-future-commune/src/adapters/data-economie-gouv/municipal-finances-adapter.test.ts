@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
 import { DataEconomieGouvMunicipalFinancesAdapter } from "./municipal-finances-adapter";
 
 const CSV = `﻿an;dep;icom;pop1;fprod;fcharge;fcaf;fdette;fannu;fequip
@@ -38,16 +39,18 @@ describe("dataEconomieGouvMunicipalFinances with a stubbed export", () => {
 
 		expect(url.searchParams.get("where")).toBe('an="2025"');
 
-		expect(result.get("21011")).toStrictEqual({
-			annuityPerResident: 0,
-			debtPerResident: 6.54,
-			grossSavingsPerResident: 82.47,
-			investmentPerResident: 533.48,
-			operatingExpensePerResident: 781.68,
-			operatingIncomePerResident: 845.46,
-			population: 81,
-			year: 2025,
-		});
+		expect(result.get("21011")).toStrictEqual(
+			new MunicipalFinances({
+				annuityPerResident: 0,
+				debtPerResident: 6.54,
+				grossSavingsPerResident: 82.47,
+				investmentPerResident: 533.48,
+				operatingExpensePerResident: 781.68,
+				operatingIncomePerResident: 845.46,
+				population: 81,
+				year: 2025,
+			}),
+		);
 
 		expect(result.get("2A004")?.debtPerResident).toBe(1243.85);
 		expect(result.get("13055")?.population).toBe(883_466);

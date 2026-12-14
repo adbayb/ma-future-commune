@@ -1,5 +1,6 @@
 import { gunzipSync, strFromU8 } from "fflate";
-import type { LandSales, LandSalesPort } from "../../hexagon";
+import type { LandSalesPort } from "../../hexagon";
+import { LandSales } from "../../hexagon/domain/land-sales";
 import { HttpError, iterateCsv, lookupInBatches, toNumber } from "../http";
 import type { GetBytes, GetText } from "../http";
 
@@ -200,11 +201,11 @@ export class GeoDvfLandSalesAdapter implements LandSalesPort {
 				}
 
 				return Array.from(salesByCity, ([cityCode, { sales, years: availableYears }]) => {
-					const landSales: LandSales = {
+					const landSales = new LandSales({
 						fromYear: Math.min(...availableYears),
 						sales,
 						toYear: Math.max(...availableYears),
-					};
+					});
 
 					return [cityCode, landSales] as const;
 				});

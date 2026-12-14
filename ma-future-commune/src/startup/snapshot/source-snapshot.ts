@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { gunzip, gzip } from "node:zlib";
 import type { GetCityProfiles } from "../../hexagon";
+import { hydrateLookupEntry } from "./hydrate-lookup-entry";
 import type { SourceName } from "./national-snapshot";
 import { SOURCE_NAMES } from "./national-snapshot";
 
@@ -182,7 +183,11 @@ export const createSnapshotLookups = (
 			console.warn(`[${source}] Reusing the snapshot exported at ${snapshot.exportedAt}`);
 		}
 
-		const data = new Map(snapshot.entries);
+		const data = new Map(
+			snapshot.entries.map(([cityCode, value]) => {
+				return [cityCode, hydrateLookupEntry(source, value)] as const;
+			}),
+		);
 
 		lookups[source] = {
 			async findByCityCodes(cityCodes: readonly string[]) {

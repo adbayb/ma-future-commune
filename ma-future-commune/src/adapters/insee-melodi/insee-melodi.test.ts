@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { EducationStatistics } from "../../hexagon/domain/education-statistics";
 import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
 import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
@@ -70,13 +71,15 @@ describe("inseeMelodiEducationStatistics", () => {
 			"44109",
 		]);
 
-		expect(result.get("44109")).toStrictEqual({
-			baccalaureate: 20,
-			higherEducation: 30,
-			noDiploma: 30,
-			secondary: 20,
-			year: 2021,
-		});
+		expect(result.get("44109")).toStrictEqual(
+			new EducationStatistics({
+				baccalaureate: 20,
+				higherEducation: 30,
+				noDiploma: 30,
+				secondary: 20,
+				year: 2021,
+			}),
+		);
 	});
 });
 
