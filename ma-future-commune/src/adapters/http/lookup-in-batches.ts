@@ -15,6 +15,25 @@ const PROGRESS_LOG_INTERVAL_MS = 5 * 60 * 1000;
 // Tolerates a few malformed or unexpected per-commune answers, never a systematic failure.
 const MIN_UNEXPECTED_FAILURE_BUDGET = 10;
 const MAX_UNEXPECTED_FAILURE_SHARE = 0.01;
+const MAX_LISTED_CODES = 5;
+
+// A national batch holds every commune: list a few, so that the cause stays readable in the logs.
+const summarizeBatch = (batch: readonly string[]) => {
+	const listed = batch.slice(0, MAX_LISTED_CODES).join(", ");
+
+	return batch.length > MAX_LISTED_CODES
+		? `${listed} and ${batch.length - MAX_LISTED_CODES} more`
+		: listed;
+};
+
+// The message of an error with the ones that caused it, for example `fetch failed: Connect Timeout`.
+const describe = (error: unknown): string => {
+	if (!(error instanceof Error)) {
+		return String(error);
+	}
+
+	return error.cause === undefined ? error.message : `${error.message}: ${describe(error.cause)}`;
+};
 
 /**
  * Fetch per-commune data with bounded concurrent batches. HTTP 404 batches are split to isolate
@@ -139,7 +158,12 @@ export const lookupInBatches = async <Data>(
 					);
 				}
 			} catch (error) {
-				failure = new Error(`[${source}] Failed ${batch.join(", ")}`, { cause: error });
+				failure = new Error(
+					`[${source}] Failed ${summarizeBatch(batch)}: ${describe(error)}`,
+					{
+						cause: error,
+					},
+				);
 			}
 		}
 	};
