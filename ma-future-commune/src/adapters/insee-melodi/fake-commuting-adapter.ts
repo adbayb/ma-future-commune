@@ -1,7 +1,9 @@
-import { Commuting } from "../../hexagon/domain/commuting";
+import { Commuting } from "../../hexagon";
+import type { CommutingPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 /** Census 2023 (INSEE, DS_RP_NAVETTES_PRINC): real values of the sample communes with data. */
-export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
+const SAMPLE: Readonly<Record<string, Commuting>> = {
 	"2A004": new Commuting({
 		car: 24_187,
 		cycling: 245,
@@ -283,3 +285,13 @@ export const SAMPLE_COMMUTING: Readonly<Record<string, Commuting>> = {
 		year: 2023,
 	}),
 };
+
+/** Demo data of commuting, served in place of INSEE Melodi. */
+export class FakeCommutingAdapter
+	extends CityDataLookupAdapter<Commuting>
+	implements CommutingPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

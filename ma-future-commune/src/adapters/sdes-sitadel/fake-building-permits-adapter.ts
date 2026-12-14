@@ -1,4 +1,6 @@
-import { BuildingPermits } from "../../hexagon/domain/building-permits";
+import { BuildingPermits } from "../../hexagon";
+import type { BuildingPermitsPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 // Real Sitadel figures (SDES, 2021-2025) for the sample communes.
 const toPermits = (rows: readonly (readonly [number, number, number])[]): BuildingPermits => {
@@ -16,7 +18,7 @@ const toPermits = (rows: readonly (readonly [number, number, number])[]): Buildi
 	});
 };
 
-export const SAMPLE_BUILDING_PERMITS: Readonly<Record<string, BuildingPermits>> = {
+const SAMPLE: Readonly<Record<string, BuildingPermits>> = {
 	"2A004": toPermits([
 		[285, 234, 353],
 		[280, 197, 287],
@@ -124,3 +126,13 @@ export const SAMPLE_BUILDING_PERMITS: Readonly<Record<string, BuildingPermits>> 
 		[0, 0, 0],
 	]),
 };
+
+/** Demo data of building permits, served in place of SDES Sitadel. */
+export class FakeBuildingPermitsAdapter
+	extends CityDataLookupAdapter<BuildingPermits>
+	implements BuildingPermitsPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

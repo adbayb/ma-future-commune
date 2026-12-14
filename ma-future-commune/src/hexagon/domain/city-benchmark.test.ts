@@ -1,8 +1,18 @@
 import { describe, expect, test } from "vitest";
-import { benchmarkCities } from "./city-score";
-import type { ScoreInput } from "./city-score";
+import { CityBenchmark } from "./city-benchmark";
+import { CityScoreInput } from "./city-score-input";
 
-const city = (index: number): ScoreInput => {
+type Fields = ConstructorParameters<typeof CityScoreInput>[0];
+
+const compute = (inputs: readonly Fields[]) => {
+	return CityBenchmark.compute(
+		inputs.map((fields) => {
+			return new CityScoreInput(fields);
+		}),
+	);
+};
+
+const city = (index: number): Fields => {
 	return {
 		aircraftNoise: { value: index, year: 0 },
 		burglary: { value: index, year: 2025 },
@@ -40,7 +50,7 @@ const city = (index: number): ScoreInput => {
 	};
 };
 
-const empty = (code: string, population = 1000): ScoreInput => {
+const empty = (code: string, population = 1000): Fields => {
 	return {
 		aircraftNoise: undefined,
 		burglary: undefined,
@@ -84,11 +94,11 @@ const cities = (count = 10) => {
 	});
 };
 
-describe(benchmarkCities, () => {
+describe(CityBenchmark, () => {
 	test("should score each persona from its own weighting", () => {
-		const results = benchmarkCities(cities());
+		const results = compute(cities());
 
-		expect(results.get("0")).toStrictEqual({
+		expect(results.get("0")).toMatchObject({
 			burglaryComparison: { median: 4.5, peerCount: 10 },
 			scores: {
 				buyer: { coverage: 100, score: 99 },
@@ -104,7 +114,7 @@ describe(benchmarkCities, () => {
 
 	test("should weigh a persona only by the indicators it cares about", () => {
 		// Only the tax differs: it matters to the buyer and the investor but not to the tenant.
-		const results = benchmarkCities(
+		const results = compute(
 			cities().map((input) => {
 				return Object.assign(city(0), {
 					code: input.code,
@@ -122,7 +132,7 @@ describe(benchmarkCities, () => {
 
 	test("should reward a higher gross yield for the investor and a lower rent for the tenant", () => {
 		// Only the yield and the rent differ: the buyer ignores both.
-		const results = benchmarkCities(
+		const results = compute(
 			cities().map((input) => {
 				return Object.assign(city(0), {
 					code: input.code,
@@ -145,7 +155,7 @@ describe(benchmarkCities, () => {
 
 	test("should still score the investor of a commune without sale prices or income", () => {
 		// Small communes have no sales, so no price or yield, and often no income or poverty rate.
-		const results = benchmarkCities([
+		const results = compute([
 			...cities(),
 			{
 				...empty("10"),
@@ -166,7 +176,7 @@ describe(benchmarkCities, () => {
 	});
 
 	test("should rescale the weights when an indicator is missing", () => {
-		const results = benchmarkCities([...cities(), { ...city(10), burglary: undefined }]);
+		const results = compute([...cities(), { ...city(10), burglary: undefined }]);
 
 		expect(results.get("10")?.scores.buyer.coverage).toBe(89);
 		expect(results.get("10")?.burglaryComparison).toBeUndefined();
@@ -174,7 +184,7 @@ describe(benchmarkCities, () => {
 	});
 
 	test("should not produce a score when too little weight is available", () => {
-		const results = benchmarkCities([
+		const results = compute([
 			...cities(),
 			{
 				...empty("10"),
@@ -200,7 +210,7 @@ describe(benchmarkCities, () => {
 		const indebted = { ...city(5), debtYears: { value: 1000, year: 2025 } };
 		const sieve = { ...city(5), code: "sieve", thermalSieve: { value: 1000, year: 2025 } };
 		const unaffected = { ...city(5), code: "reference" };
-		const results = benchmarkCities([...peers, indebted, sieve, unaffected]);
+		const results = compute([...peers, indebted, sieve, unaffected]);
 		const reference = results.get("reference")?.scores;
 
 		expect(reference?.buyer.score).toBeDefined();
@@ -223,7 +233,7 @@ describe(benchmarkCities, () => {
 
 		const exposed = { ...city(5), aircraftNoise: { value: 3, year: 0 }, code: "exposed" };
 		const reference = { ...city(5), aircraftNoise: { value: 0, year: 0 }, code: "reference" };
-		const results = benchmarkCities([...unexposed, exposed, reference]);
+		const results = compute([...unexposed, exposed, reference]);
 
 		for (const persona of ["buyer", "investor", "tenant"] as const) {
 			expect(results.get("exposed")?.scores[persona].score).toBeLessThan(
@@ -237,13 +247,13 @@ describe(benchmarkCities, () => {
 			return Object.assign(input, { population: 100 });
 		});
 
-		const town: ScoreInput = {
+		const town: Fields = {
 			...empty("town", 20_000),
 			doctors: { value: 1000, year: 2025 },
 		};
 
-		const withoutTown = benchmarkCities(villages).get("0")?.scores.buyer.score;
-		const withTown = benchmarkCities([...villages, town]).get("0")?.scores.buyer.score;
+		const withoutTown = compute(villages).get("0")?.scores.buyer.score;
+		const withTown = compute([...villages, town]).get("0")?.scores.buyer.score;
 
 		expect(withTown).toBe(withoutTown);
 	});
@@ -258,7 +268,7 @@ describe(benchmarkCities, () => {
 			});
 		});
 
-		const results = benchmarkCities([
+		const results = compute([
 			...tied,
 			{ ...city(10), tax: { value: Number.NaN, year: 2025 } },
 			{ ...city(11), tax: { value: 100, year: 2024 } },

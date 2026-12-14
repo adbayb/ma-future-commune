@@ -1,52 +1,36 @@
 import { AdemeEnergyPerformanceAdapter } from "../adapters/ademe/ademe-energy-performance-adapter";
+import { FakeEnergyPerformanceAdapter } from "../adapters/ademe/fake-energy-performance-adapter";
 import { ArcepBroadbandCoverageAdapter } from "../adapters/arcep/arcep-broadband-coverage-adapter";
+import { FakeBroadbandCoverageAdapter } from "../adapters/arcep/fake-broadband-coverage-adapter";
 import { AtmoFranceAirQualityAdapter } from "../adapters/atmo-france/atmo-france-air-quality-adapter";
+import { FakeAirQualityAdapter } from "../adapters/atmo-france/fake-air-quality-adapter";
 import { CeremaDv3fRealEstatePricesAdapter } from "../adapters/cerema-dv3f/cerema-dv3f-real-estate-prices-adapter";
+import { FakeRealEstatePricesAdapter } from "../adapters/cerema-dv3f/fake-real-estate-prices-adapter";
 import { DataEconomieGouvDevelopmentTaxAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-development-tax-adapter";
 import { DataEconomieGouvLocalTaxRatesAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-local-tax-rates-adapter";
 import { DataEconomieGouvMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-municipal-finances-adapter";
+import { FakeDevelopmentTaxAdapter } from "../adapters/data-economie-gouv/fake-development-tax-adapter";
+import { FakeLocalTaxRatesAdapter } from "../adapters/data-economie-gouv/fake-local-tax-rates-adapter";
+import { FakeMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/fake-municipal-finances-adapter";
 import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/data-education-gouv-school-offer-adapter";
+import { FakeSchoolOfferAdapter } from "../adapters/data-education-gouv/fake-school-offer-adapter";
 import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/data-gouv-crime-statistics-adapter";
 import { DataGouvHousingZoneAdapter } from "../adapters/data-gouv-tabular/data-gouv-housing-zone-adapter";
 import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/data-gouv-rents-adapter";
+import { FakeCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/fake-crime-statistics-adapter";
+import { FakeHousingZoneAdapter } from "../adapters/data-gouv-tabular/fake-housing-zone-adapter";
+import { FakeRentsAdapter } from "../adapters/data-gouv-tabular/fake-rents-adapter";
 import { DgacPebAircraftNoiseAdapter } from "../adapters/dgac-peb/dgac-peb-aircraft-noise-adapter";
+import { FakeAircraftNoiseAdapter } from "../adapters/dgac-peb/fake-aircraft-noise-adapter";
 import { DreesMedicalAccessAdapter } from "../adapters/drees/drees-medical-access-adapter";
-import { FakeCityDataLookupAdapter } from "../adapters/fake/fake-city-data-lookup-adapter";
-import { FakeCityDirectoryAdapter } from "../adapters/fake/fake-city-directory-adapter";
-import { SAMPLE_AIR_QUALITY } from "../adapters/fake/sample-air-quality";
-import { SAMPLE_AIRCRAFT_NOISE } from "../adapters/fake/sample-aircraft-noise";
-import { SAMPLE_BUILDING_PERMITS } from "../adapters/fake/sample-building-permits";
-import { SAMPLE_CLIMATE } from "../adapters/fake/sample-climate";
-import { SAMPLE_COMMUTING } from "../adapters/fake/sample-commuting";
-import { SAMPLE_ENERGY_PERFORMANCE } from "../adapters/fake/sample-energy-performance";
-import { SAMPLE_LAND_COVER } from "../adapters/fake/sample-land-cover";
-import { SAMPLE_MEDICAL_ACCESS } from "../adapters/fake/sample-medical-access";
-import { SAMPLE_MUNICIPAL_FINANCES } from "../adapters/fake/sample-municipal-finances";
-import { SAMPLE_PRESIDENTIAL_ELECTION } from "../adapters/fake/sample-presidential-election";
-import {
-	SAMPLE_AGE_STRUCTURE,
-	SAMPLE_BROADBAND_COVERAGE,
-	SAMPLE_CRIME_STATISTICS,
-	SAMPLE_DEVELOPMENT_TAX,
-	SAMPLE_EDUCATION_STATISTICS,
-	SAMPLE_EMPLOYMENT_STATISTICS,
-	SAMPLE_HOUSING_STOCK,
-	SAMPLE_HOUSING_ZONES,
-	SAMPLE_INCOME_STATISTICS,
-	SAMPLE_LAND_SALES,
-	SAMPLE_LOCAL_SERVICES,
-	SAMPLE_LOCAL_TAX_RATES,
-	SAMPLE_NATURAL_RISKS,
-	SAMPLE_PLANNING_DOCUMENTS,
-	SAMPLE_POPULATION_HISTORY,
-	SAMPLE_REAL_ESTATE_PRICES,
-	SAMPLE_RENTS,
-	SAMPLE_SCHOOL_OFFER,
-	SAMPLE_TRANSPORT,
-} from "../adapters/fake/samples";
+import { FakeMedicalAccessAdapter } from "../adapters/drees/fake-medical-access-adapter";
+import { FakeCityDirectoryAdapter } from "../adapters/geo-api-gouv/fake-city-directory-adapter";
 import { GeoApiGouvCityDirectoryAdapter } from "../adapters/geo-api-gouv/geo-api-gouv-city-directory-adapter";
+import { FakeLandSalesAdapter } from "../adapters/geo-dvf/fake-land-sales-adapter";
 import { GeoDvfLandSalesAdapter } from "../adapters/geo-dvf/geo-dvf-land-sales-adapter";
+import { FakePlanningDocumentAdapter } from "../adapters/geoportail-urbanisme/fake-planning-document-adapter";
 import { GeoportailUrbanismePlanningDocumentAdapter } from "../adapters/geoportail-urbanisme/geoportail-urbanisme-planning-document-adapter";
+import { FakeNaturalRisksAdapter } from "../adapters/georisques/fake-natural-risks-adapter";
 import { GeorisquesNaturalRisksAdapter } from "../adapters/georisques/georisques-natural-risks-adapter";
 import {
 	createBytesClient,
@@ -57,6 +41,14 @@ import {
 import type { HttpClientOptions } from "../adapters/http";
 import { IleDeFranceMobilitesTransportAdapter } from "../adapters/ile-de-france-mobilites/ile-de-france-mobilites-transport-adapter";
 import { createMelodiFileSource } from "../adapters/insee-melodi/create-melodi-file-source";
+import { FakeAgeStructureAdapter } from "../adapters/insee-melodi/fake-age-structure-adapter";
+import { FakeCommutingAdapter } from "../adapters/insee-melodi/fake-commuting-adapter";
+import { FakeEducationStatisticsAdapter } from "../adapters/insee-melodi/fake-education-statistics-adapter";
+import { FakeEmploymentStatisticsAdapter } from "../adapters/insee-melodi/fake-employment-statistics-adapter";
+import { FakeHousingStockAdapter } from "../adapters/insee-melodi/fake-housing-stock-adapter";
+import { FakeIncomeStatisticsAdapter } from "../adapters/insee-melodi/fake-income-statistics-adapter";
+import { FakeLocalServicesAdapter } from "../adapters/insee-melodi/fake-local-services-adapter";
+import { FakePopulationHistoryAdapter } from "../adapters/insee-melodi/fake-population-history-adapter";
 import { InseeMelodiAgeStructureAdapter } from "../adapters/insee-melodi/insee-melodi-age-structure-adapter";
 import { InseeMelodiCommutingAdapter } from "../adapters/insee-melodi/insee-melodi-commuting-adapter";
 import { InseeMelodiEducationStatisticsAdapter } from "../adapters/insee-melodi/insee-melodi-education-statistics-adapter";
@@ -65,10 +57,15 @@ import { InseeMelodiHousingStockAdapter } from "../adapters/insee-melodi/insee-m
 import { InseeMelodiIncomeStatisticsAdapter } from "../adapters/insee-melodi/insee-melodi-income-statistics-adapter";
 import { InseeMelodiLocalServicesAdapter } from "../adapters/insee-melodi/insee-melodi-local-services-adapter";
 import { InseeMelodiPopulationHistoryAdapter } from "../adapters/insee-melodi/insee-melodi-population-history-adapter";
+import { FakeClimateAdapter } from "../adapters/meteo-france/fake-climate-adapter";
 import { MeteoFranceClimateAdapter } from "../adapters/meteo-france/meteo-france-climate-adapter";
+import { FakePresidentialElectionAdapter } from "../adapters/ministere-interieur/fake-presidential-election-adapter";
 import { MinistereInterieurPresidentialElectionAdapter } from "../adapters/ministere-interieur/ministere-interieur-presidential-election-adapter";
+import { FakeLandCoverAdapter } from "../adapters/ofb-cerema/fake-land-cover-adapter";
 import { OfbCeremaLandCoverAdapter } from "../adapters/ofb-cerema/ofb-cerema-land-cover-adapter";
+import { FakeBuildingPermitsAdapter } from "../adapters/sdes-sitadel/fake-building-permits-adapter";
 import { SdesBuildingPermitsAdapter } from "../adapters/sdes-sitadel/sdes-building-permits-adapter";
+import { FakeTransportAdapter } from "../adapters/sncf/fake-transport-adapter";
 import { SncfTransportAdapter } from "../adapters/sncf/sncf-transport-adapter";
 import type { GetCityProfiles } from "../hexagon";
 
@@ -79,36 +76,36 @@ const LAND_SALES_YEAR_COUNT = 3;
 
 export const createFakeAdapters = (): GetCityProfilesDependencies => {
 	return {
-		ageStructure: new FakeCityDataLookupAdapter(SAMPLE_AGE_STRUCTURE),
-		aircraftNoise: new FakeCityDataLookupAdapter(SAMPLE_AIRCRAFT_NOISE),
-		airQuality: new FakeCityDataLookupAdapter(SAMPLE_AIR_QUALITY),
-		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
-		buildingPermits: new FakeCityDataLookupAdapter(SAMPLE_BUILDING_PERMITS),
+		ageStructure: new FakeAgeStructureAdapter(),
+		aircraftNoise: new FakeAircraftNoiseAdapter(),
+		airQuality: new FakeAirQualityAdapter(),
+		broadbandCoverage: new FakeBroadbandCoverageAdapter(),
+		buildingPermits: new FakeBuildingPermitsAdapter(),
 		cityDirectory: new FakeCityDirectoryAdapter(),
-		climate: new FakeCityDataLookupAdapter(SAMPLE_CLIMATE),
-		commuting: new FakeCityDataLookupAdapter(SAMPLE_COMMUTING),
-		crimeStatistics: new FakeCityDataLookupAdapter(SAMPLE_CRIME_STATISTICS),
-		developmentTax: new FakeCityDataLookupAdapter(SAMPLE_DEVELOPMENT_TAX),
-		educationStatistics: new FakeCityDataLookupAdapter(SAMPLE_EDUCATION_STATISTICS),
-		employmentStatistics: new FakeCityDataLookupAdapter(SAMPLE_EMPLOYMENT_STATISTICS),
-		energyPerformance: new FakeCityDataLookupAdapter(SAMPLE_ENERGY_PERFORMANCE),
-		housingStock: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_STOCK),
-		housingZoning: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_ZONES),
-		incomeStatistics: new FakeCityDataLookupAdapter(SAMPLE_INCOME_STATISTICS),
-		landCover: new FakeCityDataLookupAdapter(SAMPLE_LAND_COVER),
-		landSales: new FakeCityDataLookupAdapter(SAMPLE_LAND_SALES),
-		localServices: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_SERVICES),
-		localTaxRates: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_TAX_RATES),
-		medicalAccess: new FakeCityDataLookupAdapter(SAMPLE_MEDICAL_ACCESS),
-		municipalFinances: new FakeCityDataLookupAdapter(SAMPLE_MUNICIPAL_FINANCES),
-		naturalRisks: new FakeCityDataLookupAdapter(SAMPLE_NATURAL_RISKS),
-		planningDocument: new FakeCityDataLookupAdapter(SAMPLE_PLANNING_DOCUMENTS),
-		populationHistory: new FakeCityDataLookupAdapter(SAMPLE_POPULATION_HISTORY),
-		presidentialElection: new FakeCityDataLookupAdapter(SAMPLE_PRESIDENTIAL_ELECTION),
-		realEstatePrices: new FakeCityDataLookupAdapter(SAMPLE_REAL_ESTATE_PRICES),
-		rents: new FakeCityDataLookupAdapter(SAMPLE_RENTS),
-		schoolOffer: new FakeCityDataLookupAdapter(SAMPLE_SCHOOL_OFFER),
-		transport: new FakeCityDataLookupAdapter(SAMPLE_TRANSPORT),
+		climate: new FakeClimateAdapter(),
+		commuting: new FakeCommutingAdapter(),
+		crimeStatistics: new FakeCrimeStatisticsAdapter(),
+		developmentTax: new FakeDevelopmentTaxAdapter(),
+		educationStatistics: new FakeEducationStatisticsAdapter(),
+		employmentStatistics: new FakeEmploymentStatisticsAdapter(),
+		energyPerformance: new FakeEnergyPerformanceAdapter(),
+		housingStock: new FakeHousingStockAdapter(),
+		housingZoning: new FakeHousingZoneAdapter(),
+		incomeStatistics: new FakeIncomeStatisticsAdapter(),
+		landCover: new FakeLandCoverAdapter(),
+		landSales: new FakeLandSalesAdapter(),
+		localServices: new FakeLocalServicesAdapter(),
+		localTaxRates: new FakeLocalTaxRatesAdapter(),
+		medicalAccess: new FakeMedicalAccessAdapter(),
+		municipalFinances: new FakeMunicipalFinancesAdapter(),
+		naturalRisks: new FakeNaturalRisksAdapter(),
+		planningDocument: new FakePlanningDocumentAdapter(),
+		populationHistory: new FakePopulationHistoryAdapter(),
+		presidentialElection: new FakePresidentialElectionAdapter(),
+		realEstatePrices: new FakeRealEstatePricesAdapter(),
+		rents: new FakeRentsAdapter(),
+		schoolOffer: new FakeSchoolOfferAdapter(),
+		transport: new FakeTransportAdapter(),
 	};
 };
 

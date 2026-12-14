@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /** Labour force aged 15 to 64, as head counts (census definition). */
 export class EmploymentStatistics {
@@ -20,6 +20,6 @@ export class EmploymentStatistics {
 	}
 
 	public getUnemploymentRate() {
-		return toPercentage(this.unemployedPopulation, this.activePopulation);
+		return Percentage.of(this.unemployedPopulation, this.activePopulation);
 	}
 }

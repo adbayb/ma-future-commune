@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /**
  * Daily ATMO air quality index of a commune over a calendar year (1 good, 2 average, 3 degraded, 4
@@ -36,11 +36,11 @@ export class AirQuality {
 
 	/** @returns The percentage of observed days with a "bad" or worse index, or `undefined`. */
 	public getBadDaysShare() {
-		return toPercentage(this.badDays, this.observedDays);
+		return Percentage.of(this.badDays, this.observedDays);
 	}
 
 	/** @returns The percentage of observed days with a "good" or "average" index, or `undefined`. */
 	public getGoodDaysShare() {
-		return toPercentage(this.goodDays, this.observedDays);
+		return Percentage.of(this.goodDays, this.observedDays);
 	}
 }

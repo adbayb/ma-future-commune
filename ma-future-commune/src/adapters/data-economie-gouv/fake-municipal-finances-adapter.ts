@@ -1,4 +1,6 @@
-import { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
+import { MunicipalFinances } from "../../hexagon";
+import type { MunicipalFinancesPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 const YEAR = 2025;
 
@@ -24,7 +26,7 @@ const finances = (
 };
 
 // Real values (DGFiP, 2025), except 44109 (plausible); 55050 has no inhabitants, hence no record.
-export const SAMPLE_MUNICIPAL_FINANCES: Readonly<Record<string, MunicipalFinances>> = {
+const SAMPLE: Readonly<Record<string, MunicipalFinances>> = {
 	"2A004": finances(76_164, 1478.85, 1518.57, 28.81, 1243.85, 152.08, 382),
 	"01001": finances(875, 666.64, 652.6, 21.52, 1503.32, 128.5, 1888.88),
 	"02001": finances(522, 600.18, 539.26, 103.75, 125.8, 34.37, 119.49),
@@ -47,3 +49,13 @@ export const SAMPLE_MUNICIPAL_FINANCES: Readonly<Record<string, MunicipalFinance
 	"97411": finances(157_674, 1682.44, 1487.77, 268.54, 864.13, 100.85, 394.39),
 	"97608": finances(18_237, 980.07, 876.41, 103.65, 222.14, 24.03, 168.28),
 };
+
+/** Demo data of municipal finances, served in place of the real provider. */
+export class FakeMunicipalFinancesAdapter
+	extends CityDataLookupAdapter<MunicipalFinances>
+	implements MunicipalFinancesPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

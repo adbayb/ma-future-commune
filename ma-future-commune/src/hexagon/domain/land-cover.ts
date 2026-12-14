@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 export class LandCover {
 	/** Hectares of agricultural areas (arable land, permanent crops, pastures). */
@@ -64,23 +64,23 @@ export class LandCover {
 			return undefined;
 		}
 
-		return toPercentage(this.consumption.hectares, this.getTotalHectares());
+		return Percentage.of(this.consumption.hectares, this.getTotalHectares());
 	}
 
 	/** @returns The percentage of the territory by land use, or `undefined` for an empty territory. */
 	public getLandUseShares() {
 		const total = this.getTotalHectares();
-		const artificialised = toPercentage(this.artificialisedHectares, total);
+		const artificialised = Percentage.of(this.artificialisedHectares, total);
 
 		if (artificialised === undefined) {
 			return undefined;
 		}
 
 		return {
-			agricultural: toPercentage(this.agriculturalHectares, total) ?? 0,
+			agricultural: Percentage.of(this.agriculturalHectares, total) ?? 0,
 			artificialised,
-			natural: toPercentage(this.naturalHectares, total) ?? 0,
-			water: toPercentage(this.waterHectares, total) ?? 0,
+			natural: Percentage.of(this.naturalHectares, total) ?? 0,
+			water: Percentage.of(this.waterHectares, total) ?? 0,
 		};
 	}
 

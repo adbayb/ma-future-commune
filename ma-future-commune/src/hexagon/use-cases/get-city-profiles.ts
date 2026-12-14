@@ -4,8 +4,8 @@ import type { AircraftNoise } from "../domain/aircraft-noise";
 import type { BroadbandCoverage } from "../domain/broadband-coverage";
 import type { BuildingPermits } from "../domain/building-permits";
 import { City } from "../domain/city";
-import { benchmarkCities } from "../domain/city-score";
-import type { ScoreInput } from "../domain/city-score";
+import { CityBenchmark } from "../domain/city-benchmark";
+import { CityScoreInput } from "../domain/city-score-input";
 import type { Climate } from "../domain/climate";
 import type { Commuting } from "../domain/commuting";
 import { DevelopmentTax } from "../domain/development-tax";
@@ -13,6 +13,7 @@ import type { EducationStatistics } from "../domain/education-statistics";
 import type { EmploymentStatistics } from "../domain/employment-statistics";
 import type { EnergyPerformance } from "../domain/energy-performance";
 import type { HousingStock } from "../domain/housing-stock";
+import { HousingZone } from "../domain/housing-zone";
 import type { LandCover } from "../domain/land-cover";
 import { LocalTaxRates } from "../domain/local-tax-rates";
 import type { MedicalAccess } from "../domain/medical-access";
@@ -571,8 +572,8 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			: { value: market.rentPerSquareMeter, year: rents.year };
 	}
 
-	private static toScoreInput(profile: Omit<CityProfileOutput, "benchmark">): ScoreInput {
-		return {
+	private static toScoreInput(profile: Omit<CityProfileOutput, "benchmark">) {
+		return new CityScoreInput({
 			...GetCityProfiles.toFacilityMeasurements(profile),
 			...GetCityProfiles.toLivingConditionMeasurements(profile),
 			burglary: GetCityProfiles.toBurglaryMeasurement(profile),
@@ -613,13 +614,16 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			tension:
 				profile.housingZone === undefined
 					? undefined
-					: { value: HOUSING_ZONE_TENSION[profile.housingZone], year: 0 },
+					: {
+							value: new HousingZone({ code: profile.housingZone }).getTension(),
+							year: 0,
+						},
 			unemployment: GetCityProfiles.toUnemploymentMeasurement(profile.employment),
 			vacancy:
 				profile.housing?.vacancyShare === undefined
 					? undefined
 					: { value: profile.housing.vacancyShare, year: profile.housing.year },
-		};
+		});
 	}
 
 	private static toThermalSieveMeasurement(performance: EnergyPerformanceOutput | undefined) {
@@ -742,7 +746,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 					energyPerformanceByCode.get(city.code),
 				),
 				housing: GetCityProfiles.toHousingOutput(housingStockByCode.get(city.code)),
-				housingZone: housingZoneByCode.get(city.code),
+				housingZone: housingZoneByCode.get(city.code)?.code,
 				income: GetCityProfiles.toPlain(incomeByCode.get(city.code)),
 				intercommunality: city.intercommunality,
 				landCover: GetCityProfiles.toLandCoverOutput(landCoverByCode.get(city.code)),
@@ -782,7 +786,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			});
 		});
 
-		const benchmarks = benchmarkCities(
+		const benchmarks = CityBenchmark.compute(
 			profiles.map((profile) => {
 				return GetCityProfiles.toScoreInput(profile);
 			}),
@@ -790,21 +794,24 @@ export class GetCityProfiles implements GetCityProfilesPort {
 
 		return profiles.map((profile) => {
 			return Object.assign(profile, {
-				benchmark: benchmarks.get(profile.code) ?? {
-					burglaryComparison: undefined,
-					scores: {
-						buyer: { coverage: undefined, score: undefined },
-						investor: { coverage: undefined, score: undefined },
-						tenant: { coverage: undefined, score: undefined },
-					},
-					taxComparison: undefined,
-				},
+				// Output sections are plain data: the entity loses its prototype.
+				benchmark: structuredClone(
+					benchmarks.get(profile.code) ??
+						new CityBenchmark({
+							burglaryComparison: undefined,
+							scores: {
+								buyer: { coverage: undefined, score: undefined },
+								investor: { coverage: undefined, score: undefined },
+								tenant: { coverage: undefined, score: undefined },
+							},
+							taxComparison: undefined,
+						}),
+				),
 			});
 		});
 	}
 }
 
-const HOUSING_ZONE_TENSION = { A: 3, Abis: 4, B1: 2, B2: 1, C: 0 } as const;
 const CLAY_EXPOSURE_LEVEL = { high: 3, low: 1, medium: 2, none: 0 } as const;
 /*
  * The police statistics hide the counts of 1 to 4 offences in small communes, yet publish the exact

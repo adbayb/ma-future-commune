@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { AirQuality } from "../../hexagon";
+import type { AirQuality, HousingZone } from "../../hexagon";
 import { createFakeAdapters } from "../create-adapters";
 import { SOURCE_NAMES } from "./national-snapshot";
 import { createCitySnapshot } from "./snapshot-ingestion";
@@ -86,6 +86,39 @@ describe("source snapshots", () => {
 				return (entry as AirQuality).getGoodDaysShare();
 			}),
 		);
+	});
+
+	test("should rehydrate the housing zone from both the object and the legacy bare-code checkpoints", async () => {
+		const base = await createSourceSnapshot(createFakeAdapters(), "housingZoning", now);
+
+		const legacy: SourceSnapshot = {
+			...base,
+			entries: base.entries.map(([code, entry]) => {
+				return [code, (entry as HousingZone).code];
+			}),
+		};
+
+		const previous = await createAllSourceSnapshots();
+
+		const codes = base.entries.map(([code]) => {
+			return code;
+		});
+
+		for (const snapshot of [base, legacy]) {
+			await writeSourceSnapshot(directory, snapshot);
+
+			const read = (await readSourceSnapshot(directory, "housingZoning")) as SourceSnapshot;
+
+			const { lookups } = createSnapshotLookups(
+				new Map([["housingZoning", read]]),
+				previous,
+				NOW,
+			);
+
+			const found = await lookups.housingZoning.findByCityCodes(codes);
+
+			expect([...found]).toStrictEqual(base.entries);
+		}
 	});
 
 	test.each(["climate", "naturalRisks", "presidentialElection", "transport"] as const)(

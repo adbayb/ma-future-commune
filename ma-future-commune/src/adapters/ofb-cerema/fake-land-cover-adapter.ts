@@ -1,4 +1,6 @@
-import { LandCover } from "../../hexagon/domain/land-cover";
+import { LandCover } from "../../hexagon";
+import type { LandCoverPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 const YEAR = 2018;
 
@@ -7,7 +9,7 @@ const consumption = (hectares: number) => {
 };
 
 // Corine Land Cover 2018 and consumption 2014-2024 (hectares), as published for these communes.
-export const SAMPLE_LAND_COVER: Readonly<Record<string, LandCover>> = {
+const SAMPLE: Readonly<Record<string, LandCover>> = {
 	"2A004": new LandCover({
 		agriculturalHectares: 1518.4,
 		artificialisedHectares: 1765.5,
@@ -114,3 +116,13 @@ export const SAMPLE_LAND_COVER: Readonly<Record<string, LandCover>> = {
 		year: YEAR,
 	}),
 };
+
+/** Demo data of land cover, served in place of OFB and Cerema. */
+export class FakeLandCoverAdapter
+	extends CityDataLookupAdapter<LandCover>
+	implements LandCoverPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

@@ -1,5 +1,5 @@
 import type { AircraftNoise } from "../../domain/aircraft-noise";
-import type { CityBenchmark } from "../../domain/city-score";
+import type { CityBenchmark } from "../../domain/city-benchmark";
 import type { Climate } from "../../domain/climate";
 import type { HousingZone } from "../../domain/housing-zone";
 import type { LocalServices } from "../../domain/local-services";
@@ -77,7 +77,7 @@ type CityProfileOutput = CitySummaryOutput & {
 	aircraftNoise: AircraftNoiseOutput | undefined;
 	airQuality: AirQualityOutput | undefined;
 	areaKm2: number | undefined;
-	benchmark: CityBenchmark;
+	benchmark: Pick<CityBenchmark, "burglaryComparison" | "scores" | "taxComparison">;
 	broadband: BroadbandOutput | undefined;
 	buildingPermits: BuildingPermitsOutput | undefined;
 	/** Geographic center of the commune (WGS 84). */
@@ -92,7 +92,7 @@ type CityProfileOutput = CitySummaryOutput & {
 	employment: EmploymentOutput | undefined;
 	energyPerformance: EnergyPerformanceOutput | undefined;
 	housing: HousingOutput | undefined;
-	housingZone: HousingZone | undefined;
+	housingZone: HousingZone["code"] | undefined;
 	income: IncomeOutput | undefined;
 	intercommunality: TerritoryOutput | undefined;
 	landCover: LandCoverOutput | undefined;

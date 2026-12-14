@@ -1,10 +1,12 @@
-import { AircraftNoise } from "../../hexagon/domain/aircraft-noise";
+import { AircraftNoise } from "../../hexagon";
+import type { AircraftNoisePort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 /*
  * Real values computed from the DGAC noise exposure plans (PEB, 2020) and commune contours; communes
  * without a plan (most of them) are omitted.
  */
-export const SAMPLE_AIRCRAFT_NOISE: Readonly<Record<string, AircraftNoise>> = {
+const SAMPLE: Readonly<Record<string, AircraftNoise>> = {
 	"2A004": new AircraftNoise({
 		airports: ["AJACCIO"],
 		exposedAreaPercentage: 0,
@@ -60,3 +62,13 @@ export const SAMPLE_AIRCRAFT_NOISE: Readonly<Record<string, AircraftNoise>> = {
 		zone: "C",
 	}),
 };
+
+/** Demo data of aircraft noise, served in place of the DGAC noise exposure plans. */
+export class FakeAircraftNoiseAdapter
+	extends CityDataLookupAdapter<AircraftNoise>
+	implements AircraftNoisePort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

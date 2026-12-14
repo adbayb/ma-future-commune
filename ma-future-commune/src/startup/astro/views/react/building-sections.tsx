@@ -54,7 +54,7 @@ const PLANNING_DOCUMENT_LABELS: Readonly<Record<PlanningDocumentKind, string>> =
 
 type BuildingProps = {
 	developmentTax: DevelopmentTaxOutput | undefined;
-	housingZone: HousingZone | undefined;
+	housingZone: HousingZone["code"] | undefined;
 	landPrices: LandPricesOutput | undefined;
 	planningDocument: PlanningDocumentOutput | undefined;
 };
@@ -545,6 +545,6 @@ const formatSignedPercent = (value: number) => {
 	return `${value > 0 ? "+" : ""}${formatPercent(value)}`;
 };
 
-const toZoneLabel = (zone: HousingZone) => {
+const toZoneLabel = (zone: HousingZone["code"]) => {
 	return zone === "Abis" ? "A bis" : zone;
 };

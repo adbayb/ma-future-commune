@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /** Dwellings counted by the census. */
 export class HousingStock {
@@ -43,7 +43,7 @@ export class HousingStock {
 	}
 
 	private static toShare(part: number | undefined, total: number | undefined) {
-		return part === undefined || total === undefined ? undefined : toPercentage(part, total);
+		return Percentage.of(part, total);
 	}
 
 	/**

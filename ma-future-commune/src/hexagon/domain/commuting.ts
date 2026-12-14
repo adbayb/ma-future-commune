@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /**
  * Home-to-work commuting of the employed residents aged 15 or more (census definition), as head
@@ -78,7 +78,7 @@ export class Commuting {
 	 * @returns The percentage with one decimal, or `undefined` without employed residents.
 	 */
 	public getActiveModesShare() {
-		return toPercentage(this.walking + this.cycling, this.employedResidents);
+		return Percentage.of(this.walking + this.cycling, this.employedResidents);
 	}
 
 	/**
@@ -87,7 +87,7 @@ export class Commuting {
 	 * @returns The percentage with one decimal, or `undefined` without employed residents.
 	 */
 	public getCarShare() {
-		return toPercentage(this.car, this.employedResidents);
+		return Percentage.of(this.car, this.employedResidents);
 	}
 
 	/**
@@ -96,7 +96,7 @@ export class Commuting {
 	 * @returns The percentage with one decimal, or `undefined` without employed residents.
 	 */
 	public getLocalWorkShare() {
-		return toPercentage(this.workInCity, this.employedResidents);
+		return Percentage.of(this.workInCity, this.employedResidents);
 	}
 
 	/**
@@ -105,6 +105,6 @@ export class Commuting {
 	 * @returns The percentage with one decimal, or `undefined` without employed residents.
 	 */
 	public getPublicTransportShare() {
-		return toPercentage(this.publicTransport, this.employedResidents);
+		return Percentage.of(this.publicTransport, this.employedResidents);
 	}
 }

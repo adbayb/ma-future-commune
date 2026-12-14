@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /**
  * Energy performance diagnostics (DPE) of existing homes in a commune, since July 2021.
@@ -35,6 +35,6 @@ export class EnergyPerformance {
 	public getThermalSieveShare() {
 		const { F, G } = this.dwellingsByClass;
 
-		return toPercentage(F + G, this.getDiagnosticCount());
+		return Percentage.of(F + G, this.getDiagnosticCount());
 	}
 }

@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /** Population by age group at the census, as head counts. The groups add up to the population. */
 export class AgeStructure {
@@ -69,15 +69,15 @@ export class AgeStructure {
 		}
 
 		return {
-			from15to24Share: toPercentage(this.from15to24, total) ?? 0,
-			from25to39Share: toPercentage(this.from25to39, total) ?? 0,
-			from40to54Share: toPercentage(this.from40to54, total) ?? 0,
-			from55to64Share: toPercentage(this.from55to64, total) ?? 0,
-			from65to79Share: toPercentage(this.from65to79, total) ?? 0,
-			from80Share: toPercentage(this.from80, total) ?? 0,
-			seniorShare: toPercentage(seniors, total) ?? 0,
-			under15Share: toPercentage(this.under15, total) ?? 0,
-			under20Share: toPercentage(this.under20, total) ?? 0,
+			from15to24Share: Percentage.of(this.from15to24, total) ?? 0,
+			from25to39Share: Percentage.of(this.from25to39, total) ?? 0,
+			from40to54Share: Percentage.of(this.from40to54, total) ?? 0,
+			from55to64Share: Percentage.of(this.from55to64, total) ?? 0,
+			from65to79Share: Percentage.of(this.from65to79, total) ?? 0,
+			from80Share: Percentage.of(this.from80, total) ?? 0,
+			seniorShare: Percentage.of(seniors, total) ?? 0,
+			under15Share: Percentage.of(this.under15, total) ?? 0,
+			under20Share: Percentage.of(this.under20, total) ?? 0,
 			youthIndex: seniors <= 0 ? undefined : Math.round((this.under20 / seniors) * 100),
 		};
 	}

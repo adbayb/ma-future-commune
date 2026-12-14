@@ -1,9 +1,11 @@
-import { AirQuality } from "../../hexagon/domain/air-quality";
+import { AirQuality } from "../../hexagon";
+import type { AirQualityPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 const YEAR = 2025;
 
 // Daily ATMO index 2025 as published by Atmo France; communes without a regional feed are omitted.
-export const SAMPLE_AIR_QUALITY: Readonly<Record<string, AirQuality>> = {
+const SAMPLE: Readonly<Record<string, AirQuality>> = {
 	"01001": new AirQuality({
 		badDays: 19,
 		goodDays: 287,
@@ -62,3 +64,13 @@ export const SAMPLE_AIR_QUALITY: Readonly<Record<string, AirQuality>> = {
 		year: YEAR,
 	}),
 };
+
+/** Demo data of air quality, served in place of Atmo France. */
+export class FakeAirQualityAdapter
+	extends CityDataLookupAdapter<AirQuality>
+	implements AirQualityPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 /** Highest diploma of the population aged 15 or more out of school, as head counts. */
 export class EducationStatistics {
@@ -41,10 +41,10 @@ export class EducationStatistics {
 		}
 
 		return {
-			baccalaureate: toPercentage(this.baccalaureate, total) ?? 0,
-			higherEducation: toPercentage(this.higherEducation, total) ?? 0,
-			noDiploma: toPercentage(this.noDiploma, total) ?? 0,
-			secondary: toPercentage(this.secondary, total) ?? 0,
+			baccalaureate: Percentage.of(this.baccalaureate, total) ?? 0,
+			higherEducation: Percentage.of(this.higherEducation, total) ?? 0,
+			noDiploma: Percentage.of(this.noDiploma, total) ?? 0,
+			secondary: Percentage.of(this.secondary, total) ?? 0,
 		};
 	}
 }

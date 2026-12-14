@@ -1,11 +1,12 @@
-import type { HousingZone, HousingZonePort } from "../../hexagon";
+import { HousingZone } from "../../hexagon";
+import type { HousingZonePort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toText } from "../http";
 import { fetchTabularRows, findColumn } from "./tabular";
 
 // "Liste des communes selon le zonage ABC" (Ministère chargé du logement), whole territory.
 const RESOURCE_ID = "13f7282b-8a25-43ab-9713-8bb4e476df55";
-const ZONES: ReadonlySet<string> = new Set<HousingZone>(["A", "Abis", "B1", "B2", "C"]);
+const ZONES: ReadonlySet<string> = new Set<string>(["A", "Abis", "B1", "B2", "C"]);
 
 /** Zoning ABC of housing market tension, from the data.gouv.fr tabular API. */
 export class DataGouvHousingZoneAdapter implements HousingZonePort {
@@ -15,7 +16,7 @@ export class DataGouvHousingZoneAdapter implements HousingZonePort {
 		this.getJson = getJson;
 	}
 
-	private static isHousingZone(value: string | undefined): value is HousingZone {
+	private static isHousingZone(value: string | undefined): value is HousingZone["code"] {
 		return value !== undefined && ZONES.has(value);
 	}
 
@@ -38,7 +39,7 @@ export class DataGouvHousingZoneAdapter implements HousingZonePort {
 
 					return cityCode === undefined || !DataGouvHousingZoneAdapter.isHousingZone(zone)
 						? []
-						: [[cityCode, zone] as const];
+						: [[cityCode, new HousingZone({ code: zone })] as const];
 				});
 			},
 			source: "Zonage ABC",

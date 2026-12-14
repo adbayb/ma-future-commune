@@ -1,4 +1,4 @@
-import { toPercentage } from "./to-percentage";
+import { Percentage } from "./percentage";
 
 export class BroadbandCoverage {
 	/** ISO date (`YYYY-MM-DD`) of the observation. */
@@ -22,6 +22,6 @@ export class BroadbandCoverage {
 	 *   premises.
 	 */
 	public getFibreCoverageShare() {
-		return toPercentage(this.fibreEligiblePremises, this.premises);
+		return Percentage.of(this.fibreEligiblePremises, this.premises);
 	}
 }

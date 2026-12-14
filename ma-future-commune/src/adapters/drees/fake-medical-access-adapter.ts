@@ -1,4 +1,6 @@
-import { MedicalAccess } from "../../hexagon/domain/medical-access";
+import { MedicalAccess } from "../../hexagon";
+import type { MedicalAccessPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 const YEAR = 2024;
 
@@ -7,7 +9,7 @@ const sample = (apl: number, aplUnder65: number): MedicalAccess => {
 };
 
 // DREES APL 2024; Mayotte (97608) is not covered and 55050 (no inhabitant) has no row.
-export const SAMPLE_MEDICAL_ACCESS: Readonly<Record<string, MedicalAccess>> = {
+const SAMPLE: Readonly<Record<string, MedicalAccess>> = {
 	"2A004": sample(3.985, 3.233),
 	"01001": sample(1.953, 1.789),
 	"02001": sample(2.887, 2.616),
@@ -29,3 +31,13 @@ export const SAMPLE_MEDICAL_ACCESS: Readonly<Record<string, MedicalAccess>> = {
 	"78646": sample(4.4, 3.8),
 	"97411": sample(4.842, 3.659),
 };
+
+/** Demo data of medical access, served in place of DREES. */
+export class FakeMedicalAccessAdapter
+	extends CityDataLookupAdapter<MedicalAccess>
+	implements MedicalAccessPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

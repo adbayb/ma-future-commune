@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FakeCityDirectoryAdapter } from "../../adapters/fake/fake-city-directory-adapter";
-import { SAMPLE_CITIES } from "../../adapters/fake/samples";
+import { FakeCityDirectoryAdapter } from "../../adapters/geo-api-gouv/fake-city-directory-adapter";
 import { City } from "../domain/city";
 import { ListCities } from "./list-cities";
 
@@ -18,7 +17,9 @@ describe("listCities with a fake directory", () => {
 			region: { name: "Pays de la Loire", code: "52" },
 		});
 
-		const samples = SAMPLE_CITIES.filter((city) => {
+		const allCities = await new FakeCityDirectoryAdapter().findAll();
+
+		const samples = allCities.filter((city) => {
 			return ["44109", "56260", "74010"].includes(city.code);
 		});
 

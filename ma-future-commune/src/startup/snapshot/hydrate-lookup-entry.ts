@@ -12,6 +12,7 @@ import {
 	EmploymentStatistics,
 	EnergyPerformance,
 	HousingStock,
+	HousingZone,
 	IncomeStatistics,
 	LandCover,
 	LandSales,
@@ -80,6 +81,12 @@ const HYDRATORS: Partial<Record<SourceName, Hydrator>> = {
 	housingStock: (value) => {
 		return new HousingStock(value as ConstructorParameters<typeof HousingStock>[0]);
 	},
+	// Checkpoints written before the zone became an entity hold the bare code.
+	housingZoning: (value) => {
+		return typeof value === "string"
+			? new HousingZone({ code: value as HousingZone["code"] })
+			: new HousingZone(value as ConstructorParameters<typeof HousingZone>[0]);
+	},
 	incomeStatistics: (value) => {
 		return new IncomeStatistics(value as ConstructorParameters<typeof IncomeStatistics>[0]);
 	},
@@ -130,8 +137,8 @@ const HYDRATORS: Partial<Record<SourceName, Hydrator>> = {
 };
 
 /**
- * Rebuild the domain entity of a source snapshot entry; sources without behavior (such as the
- * housing zone) are returned as is.
+ * Rebuild the domain entity of a source snapshot entry; sources without a hydrator are returned as
+ * is.
  *
  * @param source - The source the entry comes from.
  * @param value - The entry read from JSON.

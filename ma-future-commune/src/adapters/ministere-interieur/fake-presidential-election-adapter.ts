@@ -1,10 +1,12 @@
-import { PresidentialElection } from "../../hexagon/domain/presidential-election";
+import { PresidentialElection } from "../../hexagon";
+import type { PresidentialElectionPort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 /*
  * Final results of the 2022 presidential election (Ministère de l'Intérieur). Round 1 only lists
  * the four leading candidates of each commune.
  */
-export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialElection>> = {
+const SAMPLE: Readonly<Record<string, PresidentialElection>> = {
 	"2A004": new PresidentialElection({
 		rounds: [
 			{
@@ -357,3 +359,13 @@ export const SAMPLE_PRESIDENTIAL_ELECTION: Readonly<Record<string, PresidentialE
 		year: 2022,
 	}),
 };
+
+/** Demo data of presidential election results, served in place of the real provider. */
+export class FakePresidentialElectionAdapter
+	extends CityDataLookupAdapter<PresidentialElection>
+	implements PresidentialElectionPort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

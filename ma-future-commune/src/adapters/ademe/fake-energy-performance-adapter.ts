@@ -1,4 +1,6 @@
-import { EnergyPerformance } from "../../hexagon/domain/energy-performance";
+import { EnergyPerformance } from "../../hexagon";
+import type { EnergyPerformancePort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 const sample = (counts: readonly [number, number, number, number, number, number, number]) => {
 	const [A, B, C, D, E, F, G] = counts;
@@ -7,7 +9,7 @@ const sample = (counts: readonly [number, number, number, number, number, number
 };
 
 // Real counts (ADEME aggregation) for the cities with a measured value, plausible otherwise.
-export const SAMPLE_ENERGY_PERFORMANCE: Readonly<Record<string, EnergyPerformance>> = {
+const SAMPLE: Readonly<Record<string, EnergyPerformance>> = {
 	"2A004": sample([1405, 2163, 6237, 2602, 728, 150, 27]),
 	"01001": sample([4, 18, 60, 80, 40, 20, 8]),
 	"02001": sample([1, 6, 30, 45, 30, 14, 6]),
@@ -31,3 +33,13 @@ export const SAMPLE_ENERGY_PERFORMANCE: Readonly<Record<string, EnergyPerformanc
 	"97411": sample([1, 3, 17, 20, 8, 4, 3]),
 	"97608": sample([0, 0, 1, 15, 3, 0, 0]),
 };
+
+/** Demo data of energy performance, served in place of ADEME. */
+export class FakeEnergyPerformanceAdapter
+	extends CityDataLookupAdapter<EnergyPerformance>
+	implements EnergyPerformancePort
+{
+	public constructor() {
+		super(SAMPLE);
+	}
+}

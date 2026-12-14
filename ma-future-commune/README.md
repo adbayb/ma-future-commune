@@ -99,7 +99,7 @@ flowchart LR
     subgraph adapters["adapters/ : adaptateurs pilotés (driven)"]
         providers["API publiques, groupées par fournisseur"]
         http["http/ : client, reprise, lots, CSV"]
-        fake["fake/ : échantillons hors ligne"]
+        fake["fake-*-adapter.ts : échantillons hors ligne, à côté de chaque adaptateur réel"]
     end
 
     subgraph hexagon["hexagon/ : cœur métier, sans entrée/sortie"]
@@ -131,7 +131,7 @@ src/
 │   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
 │   ├── ports/driven/   # Contrats des sources de données
 │   └── use-cases/      # ListCities, GetCityProfiles
-├── adapters/           # Un dossier par fournisseur, client HTTP partagé (http/), échantillons (fake/)
+├── adapters/           # Un dossier par fournisseur, client HTTP partagé (http/), adaptateurs de démonstration (fake-*-adapter.ts) à côté des adaptateurs réels, socle commun (fake/)
 └── startup/
     ├── create-adapters.ts  # Composition : adaptateurs réels ou de démonstration
     ├── astro/              # Routes (pages/), vues React et Astro (views/)

@@ -1,7 +1,9 @@
-import { Climate } from "../../hexagon/domain/climate";
+import { Climate } from "../../hexagon";
+import type { ClimatePort } from "../../hexagon";
+import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
 
 // Real values from the Météo-France climatological sheets (fiches climatologiques), nearest stations.
-export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
+const SAMPLE: Readonly<Record<string, Climate>> = {
 	"2A004": new Climate({
 		annualRainfallMm: 807.2,
 		frostDaysPerYear: 6.2,
@@ -184,3 +186,10 @@ export const SAMPLE_CLIMATE: Readonly<Record<string, Climate>> = {
 		sunshineStationDistanceKm: 3.3,
 	}),
 };
+
+/** Demo data of climate, served in place of Météo-France. */
+export class FakeClimateAdapter extends CityDataLookupAdapter<Climate> implements ClimatePort {
+	public constructor() {
+		super(SAMPLE);
+	}
+}
