@@ -7,16 +7,16 @@ import { fetchTabularRows, findColumn } from "./tabular";
 const RESOURCE_ID = "13f7282b-8a25-43ab-9713-8bb4e476df55";
 const ZONES: ReadonlySet<string> = new Set<HousingZone>(["A", "Abis", "B1", "B2", "C"]);
 
-const isHousingZone = (value: string | undefined): value is HousingZone => {
-	return value !== undefined && ZONES.has(value);
-};
-
 /** Zoning ABC of housing market tension, from the data.gouv.fr tabular API. */
 export class DataGouvHousingZoningAdapter implements HousingZoningPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {
 		this.getJson = getJson;
+	}
+
+	private static isHousingZone(value: string | undefined): value is HousingZone {
+		return value !== undefined && ZONES.has(value);
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {
@@ -36,7 +36,8 @@ export class DataGouvHousingZoningAdapter implements HousingZoningPort {
 					const zoneColumn = findColumn(row, "Zonage ABC");
 					const zone = zoneColumn === undefined ? undefined : toText(row[zoneColumn]);
 
-					return cityCode === undefined || !isHousingZone(zone)
+					return cityCode === undefined ||
+						!DataGouvHousingZoningAdapter.isHousingZone(zone)
 						? []
 						: [[cityCode, zone] as const];
 				});

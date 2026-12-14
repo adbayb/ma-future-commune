@@ -41,6 +41,73 @@ export class OfbCeremaLandCoverAdapter implements LandCoverPort {
 		this.getText = getText;
 	}
 
+	private static getConsumptionColumns(row: Record<string, string>) {
+		return Object.keys(row)
+			.flatMap((column) => {
+				const years = ANNUAL_CONSUMPTION_COLUMN.exec(column);
+				const lastYear = Number(years?.[2]);
+
+				// Skips cumulated columns such as `naf09art24`.
+				return years === null || lastYear - Number(years[1]) !== 1
+					? []
+					: [{ column, year: 2000 + lastYear }];
+			})
+			.toSorted((first, second) => {
+				return first.year - second.year;
+			})
+			.slice(-CONSUMPTION_YEARS);
+	}
+
+	private static parseConsumptions(text: string, requested: ReadonlySet<string>) {
+		const consumptions = new Map<string, Consumption>();
+		const rows = iterateCsv(text, ";");
+		const first = rows.next();
+
+		if (first.done) {
+			return consumptions;
+		}
+
+		const columns = OfbCeremaLandCoverAdapter.getConsumptionColumns(first.value);
+		const [firstColumn] = columns;
+		const lastColumn = columns.at(-1);
+
+		if (firstColumn === undefined || lastColumn === undefined) {
+			return consumptions;
+		}
+
+		for (const row of [first.value, ...rows]) {
+			const cityCode = row.idcom ?? "";
+
+			const values = columns.map(({ column }) => {
+				return toNumber(row[column]);
+			});
+
+			if (!requested.has(cityCode) || values.includes(undefined)) {
+				continue;
+			}
+
+			const squareMeters = values.reduce<number>((total, value) => {
+				return total + (value ?? 0);
+			}, 0);
+
+			consumptions.set(cityCode, {
+				firstYear: firstColumn.year - 1,
+				hectares: OfbCeremaLandCoverAdapter.toHectares(squareMeters),
+				lastYear: lastColumn.year,
+			});
+		}
+
+		return consumptions;
+	}
+
+	private static toHectares(squareMeters: number) {
+		return Math.round(squareMeters / (SQUARE_METERS_PER_HECTARE / 10)) / 10;
+	}
+
+	private static toSquareMeters(value: string | undefined) {
+		return Math.max(toNumber(value) ?? 0, 0);
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getText } = this;
 
@@ -55,16 +122,20 @@ export class OfbCeremaLandCoverAdapter implements LandCoverPort {
 					getText(CONSUMPTION_URL),
 				]);
 
-				const consumptions = parseConsumptions(consumptionText, requested);
+				const consumptions = OfbCeremaLandCoverAdapter.parseConsumptions(
+					consumptionText,
+					requested,
+				);
+
 				const result: (readonly [string, LandCover])[] = [];
 
 				for (const row of iterateCsv(landCoverText, ",")) {
 					const cityCode = row.insee_com ?? "";
-					const artificialised = toSquareMeters(row.s1);
-					const agricultural = toSquareMeters(row.s2);
-					const forests = toSquareMeters(row.s3);
-					const wetlands = toSquareMeters(row.s4);
-					const water = toSquareMeters(row.s5);
+					const artificialised = OfbCeremaLandCoverAdapter.toSquareMeters(row.s1);
+					const agricultural = OfbCeremaLandCoverAdapter.toSquareMeters(row.s2);
+					const forests = OfbCeremaLandCoverAdapter.toSquareMeters(row.s3);
+					const wetlands = OfbCeremaLandCoverAdapter.toSquareMeters(row.s4);
+					const water = OfbCeremaLandCoverAdapter.toSquareMeters(row.s5);
 
 					if (
 						requested.has(cityCode) &&
@@ -75,11 +146,15 @@ export class OfbCeremaLandCoverAdapter implements LandCoverPort {
 						result.push([
 							cityCode,
 							{
-								agriculturalHectares: toHectares(agricultural),
-								artificialisedHectares: toHectares(artificialised),
+								agriculturalHectares:
+									OfbCeremaLandCoverAdapter.toHectares(agricultural),
+								artificialisedHectares:
+									OfbCeremaLandCoverAdapter.toHectares(artificialised),
 								...(consumption === undefined ? {} : { consumption }),
-								naturalHectares: toHectares(forests + wetlands),
-								waterHectares: toHectares(water),
+								naturalHectares: OfbCeremaLandCoverAdapter.toHectares(
+									forests + wetlands,
+								),
+								waterHectares: OfbCeremaLandCoverAdapter.toHectares(water),
 								year: LAND_COVER_YEAR,
 							},
 						]);
@@ -93,70 +168,3 @@ export class OfbCeremaLandCoverAdapter implements LandCoverPort {
 		});
 	}
 }
-
-const toSquareMeters = (value: string | undefined) => {
-	return Math.max(toNumber(value) ?? 0, 0);
-};
-
-const toHectares = (squareMeters: number) => {
-	return Math.round(squareMeters / (SQUARE_METERS_PER_HECTARE / 10)) / 10;
-};
-
-const getConsumptionColumns = (row: Record<string, string>) => {
-	return Object.keys(row)
-		.flatMap((column) => {
-			const years = ANNUAL_CONSUMPTION_COLUMN.exec(column);
-			const lastYear = Number(years?.[2]);
-
-			// Skips cumulated columns such as `naf09art24`.
-			return years === null || lastYear - Number(years[1]) !== 1
-				? []
-				: [{ column, year: 2000 + lastYear }];
-		})
-		.toSorted((first, second) => {
-			return first.year - second.year;
-		})
-		.slice(-CONSUMPTION_YEARS);
-};
-
-const parseConsumptions = (text: string, requested: ReadonlySet<string>) => {
-	const consumptions = new Map<string, Consumption>();
-	const rows = iterateCsv(text, ";");
-	const first = rows.next();
-
-	if (first.done) {
-		return consumptions;
-	}
-
-	const columns = getConsumptionColumns(first.value);
-	const [firstColumn] = columns;
-	const lastColumn = columns.at(-1);
-
-	if (firstColumn === undefined || lastColumn === undefined) {
-		return consumptions;
-	}
-
-	for (const row of [first.value, ...rows]) {
-		const cityCode = row.idcom ?? "";
-
-		const values = columns.map(({ column }) => {
-			return toNumber(row[column]);
-		});
-
-		if (!requested.has(cityCode) || values.includes(undefined)) {
-			continue;
-		}
-
-		const squareMeters = values.reduce<number>((total, value) => {
-			return total + (value ?? 0);
-		}, 0);
-
-		consumptions.set(cityCode, {
-			firstYear: firstColumn.year - 1,
-			hectares: toHectares(squareMeters),
-			lastYear: lastColumn.year,
-		});
-	}
-
-	return consumptions;
-};

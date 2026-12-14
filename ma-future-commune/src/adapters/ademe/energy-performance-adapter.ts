@@ -34,6 +34,82 @@ export class AdemeEnergyPerformanceAdapter implements EnergyPerformancePort {
 		this.getJson = getJson;
 	}
 
+	private static async fetchPerformances(
+		getJson: GetJson,
+		cityCodes: readonly string[],
+		year: number,
+	) {
+		const sourceCodes = cityCodes.flatMap((code) => {
+			return [code, ...(ARRONDISSEMENTS[code] ?? [])];
+		});
+
+		const query = new URLSearchParams({
+			agg_size: `${sourceCodes.length};${CLASSES.length}`,
+			field: "code_insee_ban;etiquette_dpe",
+			qs: `code_insee_ban:(${sourceCodes
+				.map((code) => {
+					return `"${code}"`;
+				})
+				.join(" OR ")})`,
+			size: "0",
+		});
+
+		const response = toRecord(await getJson(`${DATASET_URL}/values_agg?${query.toString()}`));
+		const countsBySourceCode = new Map<string, Record<string, number>>();
+
+		for (const bucket of toArray(response.aggs)) {
+			const { aggs, value } = toRecord(bucket);
+			const sourceCode = toText(value);
+
+			if (sourceCode === undefined) {
+				continue;
+			}
+
+			const counts: Record<string, number> = {};
+
+			for (const classBucket of toArray(aggs)) {
+				const { total, value: energyClass } = toRecord(classBucket);
+
+				counts[toText(energyClass) ?? ""] = toNumber(total) ?? 0;
+			}
+
+			countsBySourceCode.set(sourceCode, counts);
+		}
+
+		return cityCodes.flatMap((cityCode) => {
+			const parts = [cityCode, ...(ARRONDISSEMENTS[cityCode] ?? [])].flatMap((code) => {
+				const counts = countsBySourceCode.get(code);
+
+				return counts === undefined ? [] : [counts];
+			});
+
+			if (parts.length === 0) {
+				return [];
+			}
+
+			const total = (energyClass: string) => {
+				return parts.reduce((sum, counts) => {
+					return sum + (counts[energyClass] ?? 0);
+				}, 0);
+			};
+
+			const performance: EnergyPerformance = {
+				dwellingsByClass: {
+					A: total("A"),
+					B: total("B"),
+					C: total("C"),
+					D: total("D"),
+					E: total("E"),
+					F: total("F"),
+					G: total("G"),
+				},
+				year,
+			};
+
+			return [[cityCode, performance] as const];
+		});
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const year = await this.findLatestYear();
 		const { getJson } = this;
@@ -42,7 +118,7 @@ export class AdemeEnergyPerformanceAdapter implements EnergyPerformancePort {
 			batchSize: BATCH_SIZE,
 			cityCodes,
 			async fetchBatch(batch) {
-				return fetchPerformances(getJson, batch, year);
+				return AdemeEnergyPerformanceAdapter.fetchPerformances(getJson, batch, year);
 			},
 			// Communes without any diagnostic are absent from the aggregation, not failures.
 			source: "ADEME (DPE)",
@@ -72,75 +148,3 @@ export class AdemeEnergyPerformanceAdapter implements EnergyPerformancePort {
 		}
 	}
 }
-
-const fetchPerformances = async (getJson: GetJson, cityCodes: readonly string[], year: number) => {
-	const sourceCodes = cityCodes.flatMap((code) => {
-		return [code, ...(ARRONDISSEMENTS[code] ?? [])];
-	});
-
-	const query = new URLSearchParams({
-		agg_size: `${sourceCodes.length};${CLASSES.length}`,
-		field: "code_insee_ban;etiquette_dpe",
-		qs: `code_insee_ban:(${sourceCodes
-			.map((code) => {
-				return `"${code}"`;
-			})
-			.join(" OR ")})`,
-		size: "0",
-	});
-
-	const response = toRecord(await getJson(`${DATASET_URL}/values_agg?${query.toString()}`));
-	const countsBySourceCode = new Map<string, Record<string, number>>();
-
-	for (const bucket of toArray(response.aggs)) {
-		const { aggs, value } = toRecord(bucket);
-		const sourceCode = toText(value);
-
-		if (sourceCode === undefined) {
-			continue;
-		}
-
-		const counts: Record<string, number> = {};
-
-		for (const classBucket of toArray(aggs)) {
-			const { total, value: energyClass } = toRecord(classBucket);
-
-			counts[toText(energyClass) ?? ""] = toNumber(total) ?? 0;
-		}
-
-		countsBySourceCode.set(sourceCode, counts);
-	}
-
-	return cityCodes.flatMap((cityCode) => {
-		const parts = [cityCode, ...(ARRONDISSEMENTS[cityCode] ?? [])].flatMap((code) => {
-			const counts = countsBySourceCode.get(code);
-
-			return counts === undefined ? [] : [counts];
-		});
-
-		if (parts.length === 0) {
-			return [];
-		}
-
-		const total = (energyClass: string) => {
-			return parts.reduce((sum, counts) => {
-				return sum + (counts[energyClass] ?? 0);
-			}, 0);
-		};
-
-		const performance: EnergyPerformance = {
-			dwellingsByClass: {
-				A: total("A"),
-				B: total("B"),
-				C: total("C"),
-				D: total("D"),
-				E: total("E"),
-				F: total("F"),
-				G: total("G"),
-			},
-			year,
-		};
-
-		return [[cityCode, performance] as const];
-	});
-};

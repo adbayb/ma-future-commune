@@ -15,32 +15,6 @@ const BAD_MIN_INDEX = 4;
 const MIN_OBSERVED_DAYS = 300;
 const DAYS_IN_LEAP_YEAR = 366;
 
-const toMonthUrl = (year: number, month: number) => {
-	const monthText = String(month).padStart(2, "0");
-	const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-	const filter = `date_ech BETWEEN '${year}-${monthText}-01' AND '${year}-${monthText}-${lastDay}'`;
-
-	const parameters = new URLSearchParams({
-		CQL_FILTER: filter,
-		outputformat: "csv",
-		propertyName: "code_zone,code_qual,date_ech",
-		request: "GetFeature",
-		service: "WFS",
-		typeNames: "ind_atmo",
-		version: "2.0.0",
-	});
-
-	return `${WFS_URL}?${parameters.toString()}`;
-};
-
-const getDayOfYear = (date: string) => {
-	const time = Date.parse(`${date}T00:00:00Z`);
-
-	return Number.isNaN(time)
-		? undefined
-		: Math.floor((time - Date.UTC(new Date(time).getUTCFullYear(), 0, 1)) / 86_400_000);
-};
-
 /**
  * Daily ATMO index of the last full calendar year. Communes are keyed by their own INSEE code (Lyon
  * and Marseille are published as municipalities too); Paris and communes without a regional feed
@@ -62,6 +36,32 @@ export class AtmoFranceAirQualityAdapter implements AirQualityPort {
 		this.now = now;
 	}
 
+	private static getDayOfYear(date: string) {
+		const time = Date.parse(`${date}T00:00:00Z`);
+
+		return Number.isNaN(time)
+			? undefined
+			: Math.floor((time - Date.UTC(new Date(time).getUTCFullYear(), 0, 1)) / 86_400_000);
+	}
+
+	private static toMonthUrl(year: number, month: number) {
+		const monthText = String(month).padStart(2, "0");
+		const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+		const filter = `date_ech BETWEEN '${year}-${monthText}-01' AND '${year}-${monthText}-${lastDay}'`;
+
+		const parameters = new URLSearchParams({
+			CQL_FILTER: filter,
+			outputformat: "csv",
+			propertyName: "code_zone,code_qual,date_ech",
+			request: "GetFeature",
+			service: "WFS",
+			typeNames: "ind_atmo",
+			version: "2.0.0",
+		});
+
+		return `${WFS_URL}?${parameters.toString()}`;
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getText } = this;
 		const year = this.now().getUTCFullYear() - 1;
@@ -75,10 +75,13 @@ export class AtmoFranceAirQualityAdapter implements AirQualityPort {
 				const indexes = new Map<string, Uint8Array>();
 
 				for (let month = 1; month <= MONTHS; month += 1) {
-					for (const row of iterateCsv(await getText(toMonthUrl(year, month)), ",")) {
+					for (const row of iterateCsv(
+						await getText(AtmoFranceAirQualityAdapter.toMonthUrl(year, month)),
+						",",
+					)) {
 						const cityCode = row.code_zone ?? "";
 						const index = toNumber(row.code_qual);
-						const day = getDayOfYear(row.date_ech ?? "");
+						const day = AtmoFranceAirQualityAdapter.getDayOfYear(row.date_ech ?? "");
 
 						if (!requested.has(cityCode) || index === undefined || day === undefined) {
 							continue;

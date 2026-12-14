@@ -42,6 +42,127 @@ export class MinistereInterieurPresidentialElectionAdapter implements Presidenti
 		this.getBytes = getBytes;
 	}
 
+	private static readCandidates(
+		row: readonly string[],
+		expressed: number,
+		columns: CandidateColumns,
+	) {
+		const candidates = [];
+
+		for (
+			let start = columns.firstCandidate;
+			start < row.length;
+			start += CANDIDATE_GROUP_SIZE
+		) {
+			const votes = toNumber(row[start + columns.votesOffset]);
+			const lastName = row[start + columns.lastNameOffset] ?? "";
+			const firstName = row[start + columns.firstNameOffset] ?? "";
+
+			if (votes !== undefined && lastName !== "") {
+				candidates.push({
+					name: `${firstName} ${lastName}`.trim(),
+					share: MinistereInterieurPresidentialElectionAdapter.toPercent(
+						votes,
+						expressed,
+					),
+					votes,
+				});
+			}
+		}
+
+		return candidates;
+	}
+
+	private static readRound(round: 1 | 2, bytes: Uint8Array, requested: ReadonlySet<string>) {
+		// The files are encoded in Windows-1252, not UTF-8.
+		const text = new TextDecoder("windows-1252").decode(bytes);
+		const rows = iterateCsvRows(text, ";");
+		const header = rows.next().value ?? [];
+
+		const column = (name: string) => {
+			return header.indexOf(name);
+		};
+
+		const firstCandidate = column("N°Panneau");
+		const lastNameOffset = column("Nom") - firstCandidate;
+		const firstNameOffset = column("Prénom") - firstCandidate;
+		const votesOffset = column("Voix") - firstCandidate;
+		const result = new Map<string, Round>();
+
+		for (const row of rows) {
+			const cityCode = MinistereInterieurPresidentialElectionAdapter.toCityCode(
+				row[column("Code du département")] ?? "",
+				row[column("Code de la commune")] ?? "",
+			);
+
+			const registered = toNumber(row[column("Inscrits")]);
+			const voters = toNumber(row[column("Votants")]);
+			const expressed = toNumber(row[column("Exprimés")]);
+			const blank = toNumber(row[column("Blancs")]);
+			const invalid = toNumber(row[column("Nuls")]);
+
+			if (
+				firstCandidate < 0 ||
+				cityCode === undefined ||
+				!requested.has(cityCode) ||
+				registered === undefined ||
+				voters === undefined ||
+				expressed === undefined ||
+				blank === undefined ||
+				invalid === undefined ||
+				registered <= 0 ||
+				voters <= 0 ||
+				expressed <= 0
+			) {
+				continue;
+			}
+
+			const candidates = MinistereInterieurPresidentialElectionAdapter.readCandidates(
+				row,
+				expressed,
+				{
+					firstCandidate,
+					firstNameOffset,
+					lastNameOffset,
+					votesOffset,
+				},
+			);
+
+			candidates.sort((first, second) => {
+				return second.votes - first.votes;
+			});
+
+			result.set(cityCode, {
+				blankOrNullShare: MinistereInterieurPresidentialElectionAdapter.toPercent(
+					blank + invalid,
+					voters,
+				),
+				candidates,
+				round,
+				turnout: MinistereInterieurPresidentialElectionAdapter.toPercent(
+					voters,
+					registered,
+				),
+			});
+		}
+
+		return result;
+	}
+
+	private static toCityCode(departmentCode: string, communeCode: string) {
+		const prefix = OVERSEAS_PREFIXES[departmentCode];
+
+		if (prefix !== undefined) {
+			return `${prefix}${communeCode}`;
+		}
+
+		return departmentCode.startsWith("Z") ? undefined : `${departmentCode}${communeCode}`;
+	}
+
+	private static toPercent(part: number, total: number) {
+		return Math.round((part / total) * 1000) / 10;
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getBytes } = this;
 
@@ -53,7 +174,11 @@ export class MinistereInterieurPresidentialElectionAdapter implements Presidenti
 
 				const roundsByCity = await Promise.all(
 					ROUNDS.map(async ({ round, url }) => {
-						return readRound(round, await getBytes(url), requested);
+						return MinistereInterieurPresidentialElectionAdapter.readRound(
+							round,
+							await getBytes(url),
+							requested,
+						);
 					}),
 				);
 
@@ -76,20 +201,6 @@ export class MinistereInterieurPresidentialElectionAdapter implements Presidenti
 	}
 }
 
-const toCityCode = (departmentCode: string, communeCode: string) => {
-	const prefix = OVERSEAS_PREFIXES[departmentCode];
-
-	if (prefix !== undefined) {
-		return `${prefix}${communeCode}`;
-	}
-
-	return departmentCode.startsWith("Z") ? undefined : `${departmentCode}${communeCode}`;
-};
-
-const toPercent = (part: number, total: number) => {
-	return Math.round((part / total) * 1000) / 10;
-};
-
 /*
  * The header names the candidate columns once (`N°Panneau;Sexe;Nom;Prénom;Voix;% Voix/Ins;% Voix/Exp`)
  * but each row repeats that group of columns once per candidate: the candidates are read by position.
@@ -101,90 +212,4 @@ type CandidateColumns = {
 	firstNameOffset: number;
 	lastNameOffset: number;
 	votesOffset: number;
-};
-
-const readCandidates = (row: readonly string[], expressed: number, columns: CandidateColumns) => {
-	const candidates = [];
-
-	for (let start = columns.firstCandidate; start < row.length; start += CANDIDATE_GROUP_SIZE) {
-		const votes = toNumber(row[start + columns.votesOffset]);
-		const lastName = row[start + columns.lastNameOffset] ?? "";
-		const firstName = row[start + columns.firstNameOffset] ?? "";
-
-		if (votes !== undefined && lastName !== "") {
-			candidates.push({
-				name: `${firstName} ${lastName}`.trim(),
-				share: toPercent(votes, expressed),
-				votes,
-			});
-		}
-	}
-
-	return candidates;
-};
-
-const readRound = (round: 1 | 2, bytes: Uint8Array, requested: ReadonlySet<string>) => {
-	// The files are encoded in Windows-1252, not UTF-8.
-	const text = new TextDecoder("windows-1252").decode(bytes);
-	const rows = iterateCsvRows(text, ";");
-	const header = rows.next().value ?? [];
-
-	const column = (name: string) => {
-		return header.indexOf(name);
-	};
-
-	const firstCandidate = column("N°Panneau");
-	const lastNameOffset = column("Nom") - firstCandidate;
-	const firstNameOffset = column("Prénom") - firstCandidate;
-	const votesOffset = column("Voix") - firstCandidate;
-	const result = new Map<string, Round>();
-
-	for (const row of rows) {
-		const cityCode = toCityCode(
-			row[column("Code du département")] ?? "",
-			row[column("Code de la commune")] ?? "",
-		);
-
-		const registered = toNumber(row[column("Inscrits")]);
-		const voters = toNumber(row[column("Votants")]);
-		const expressed = toNumber(row[column("Exprimés")]);
-		const blank = toNumber(row[column("Blancs")]);
-		const invalid = toNumber(row[column("Nuls")]);
-
-		if (
-			firstCandidate < 0 ||
-			cityCode === undefined ||
-			!requested.has(cityCode) ||
-			registered === undefined ||
-			voters === undefined ||
-			expressed === undefined ||
-			blank === undefined ||
-			invalid === undefined ||
-			registered <= 0 ||
-			voters <= 0 ||
-			expressed <= 0
-		) {
-			continue;
-		}
-
-		const candidates = readCandidates(row, expressed, {
-			firstCandidate,
-			firstNameOffset,
-			lastNameOffset,
-			votesOffset,
-		});
-
-		candidates.sort((first, second) => {
-			return second.votes - first.votes;
-		});
-
-		result.set(cityCode, {
-			blankOrNullShare: toPercent(blank + invalid, voters),
-			candidates,
-			round,
-			turnout: toPercent(voters, registered),
-		});
-	}
-
-	return result;
 };

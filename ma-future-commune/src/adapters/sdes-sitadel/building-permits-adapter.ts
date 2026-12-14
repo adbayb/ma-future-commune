@@ -42,6 +42,15 @@ export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
 		this.now = now;
 	}
 
+	private static createTotals(): Totals {
+		return {
+			authorisedCollectiveDwellings: 0,
+			authorisedDwellings: 0,
+			months: 0,
+			startedDwellings: 0,
+		};
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getText, now } = this;
 		const today = now();
@@ -82,7 +91,9 @@ export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
 					}
 
 					const totalsByYear = totalsByCity.get(cityCode) ?? new Map<number, Totals>();
-					const totals = totalsByYear.get(year) ?? createTotals();
+
+					const totals =
+						totalsByYear.get(year) ?? SdesBuildingPermitsAdapter.createTotals();
 
 					if (row.TYPE_LGT === COLLECTIVE_TYPE) {
 						totals.authorisedCollectiveDwellings += authorised;
@@ -123,12 +134,3 @@ export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
 		});
 	}
 }
-
-const createTotals = (): Totals => {
-	return {
-		authorisedCollectiveDwellings: 0,
-		authorisedDwellings: 0,
-		months: 0,
-		startedDwellings: 0,
-	};
-};

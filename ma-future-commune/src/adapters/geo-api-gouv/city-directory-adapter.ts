@@ -32,6 +32,57 @@ export class GeoApiGouvCityDirectoryAdapter implements CityDirectoryPort {
 		this.options = options;
 	}
 
+	// GeoJSON point: `[longitude, latitude]`.
+	private static toCenter(value: unknown): City["center"] {
+		const [longitude, latitude] = toArray(toRecord(value).coordinates);
+
+		return typeof longitude === "number" && typeof latitude === "number"
+			? { latitude, longitude }
+			: undefined;
+	}
+
+	private static toCity(commune: Record<string, unknown>): City | undefined {
+		const code = toText(commune.code);
+		const name = toText(commune.nom);
+		const population = toNumber(commune.population);
+		const department = GeoApiGouvCityDirectoryAdapter.toTerritory(commune.departement);
+		const surface = toNumber(commune.surface);
+
+		if (
+			code === undefined ||
+			OVERSEAS_COLLECTIVITY_CODE_PREFIXES.some((prefix) => {
+				return code.startsWith(prefix);
+			}) ||
+			name === undefined ||
+			population === undefined ||
+			department === undefined
+		) {
+			return undefined;
+		}
+
+		return {
+			name,
+			areaKm2: surface === undefined ? undefined : surface / HECTARES_PER_KM2,
+			center: GeoApiGouvCityDirectoryAdapter.toCenter(commune.centre),
+			code,
+			department,
+			intercommunality: GeoApiGouvCityDirectoryAdapter.toTerritory(commune.epci),
+			population,
+			postalCodes: toArray(commune.codesPostaux).filter((postalCode) => {
+				return typeof postalCode === "string";
+			}),
+			region: GeoApiGouvCityDirectoryAdapter.toTerritory(commune.region),
+		};
+	}
+
+	private static toTerritory(value: unknown): Territory | undefined {
+		const territory = toRecord(value);
+		const code = toText(territory.code);
+		const name = toText(territory.nom);
+
+		return code === undefined || name === undefined ? undefined : { name, code };
+	}
+
 	public async findAll() {
 		this.cities ??= this.fetchCities();
 
@@ -43,60 +94,9 @@ export class GeoApiGouvCityDirectoryAdapter implements CityDirectoryPort {
 		const communes = toArray(await getJson(COMMUNES_URL));
 
 		return communes.flatMap((commune) => {
-			const city = toCity(toRecord(commune));
+			const city = GeoApiGouvCityDirectoryAdapter.toCity(toRecord(commune));
 
 			return city === undefined ? [] : [city];
 		});
 	}
 }
-
-const toCity = (commune: Record<string, unknown>): City | undefined => {
-	const code = toText(commune.code);
-	const name = toText(commune.nom);
-	const population = toNumber(commune.population);
-	const department = toTerritory(commune.departement);
-	const surface = toNumber(commune.surface);
-
-	if (
-		code === undefined ||
-		OVERSEAS_COLLECTIVITY_CODE_PREFIXES.some((prefix) => {
-			return code.startsWith(prefix);
-		}) ||
-		name === undefined ||
-		population === undefined ||
-		department === undefined
-	) {
-		return undefined;
-	}
-
-	return {
-		name,
-		areaKm2: surface === undefined ? undefined : surface / HECTARES_PER_KM2,
-		center: toCenter(commune.centre),
-		code,
-		department,
-		intercommunality: toTerritory(commune.epci),
-		population,
-		postalCodes: toArray(commune.codesPostaux).filter((postalCode) => {
-			return typeof postalCode === "string";
-		}),
-		region: toTerritory(commune.region),
-	};
-};
-
-// GeoJSON point: `[longitude, latitude]`.
-const toCenter = (value: unknown): City["center"] => {
-	const [longitude, latitude] = toArray(toRecord(value).coordinates);
-
-	return typeof longitude === "number" && typeof latitude === "number"
-		? { latitude, longitude }
-		: undefined;
-};
-
-const toTerritory = (value: unknown): Territory | undefined => {
-	const territory = toRecord(value);
-	const code = toText(territory.code);
-	const name = toText(territory.nom);
-
-	return code === undefined || name === undefined ? undefined : { name, code };
-};

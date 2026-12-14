@@ -19,6 +19,46 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 		this.getJson = getJson;
 	}
 
+	private static toPropertyMarket(
+		median: unknown,
+		salesCount: unknown,
+	): PropertyMarket | undefined {
+		const medianPricePerSquareMeter = toNumber(median);
+
+		return medianPricePerSquareMeter === undefined
+			? undefined
+			: {
+					medianPricePerSquareMeter: Math.round(medianPricePerSquareMeter),
+					salesCount: toNumber(salesCount),
+				};
+	}
+
+	/**
+	 * `cod111` covers houses and `cod121` apartments in the DV3F property typology.
+	 *
+	 * @param result - One yearly DV3F indicator row.
+	 * @returns The prices, or `undefined` when the row has no usable median.
+	 */
+	private static toYearlyPrices(result: Record<string, unknown>): undefined | YearlyPrices {
+		const year = toNumber(result.annee);
+
+		const houses = CeremaDv3fRealEstatePricesAdapter.toPropertyMarket(
+			result.pxm2_median_cod111,
+			result.nbtrans_cod111,
+		);
+
+		const apartments = CeremaDv3fRealEstatePricesAdapter.toPropertyMarket(
+			result.pxm2_median_cod121,
+			result.nbtrans_cod121,
+		);
+
+		if (year === undefined || (houses === undefined && apartments === undefined)) {
+			return undefined;
+		}
+
+		return { apartments, houses, year };
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getJson } = this;
 
@@ -34,7 +74,7 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 
 				const yearlyPrices = toArray(response.results)
 					.map((result) => {
-						return toYearlyPrices(toRecord(result));
+						return CeremaDv3fRealEstatePricesAdapter.toYearlyPrices(toRecord(result));
 					})
 					.filter((result) => {
 						return result !== undefined;
@@ -67,32 +107,3 @@ export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 		});
 	}
 }
-
-/**
- * `cod111` covers houses and `cod121` apartments in the DV3F property typology.
- *
- * @param result - One yearly DV3F indicator row.
- * @returns The prices, or `undefined` when the row has no usable median.
- */
-const toYearlyPrices = (result: Record<string, unknown>): undefined | YearlyPrices => {
-	const year = toNumber(result.annee);
-	const houses = toPropertyMarket(result.pxm2_median_cod111, result.nbtrans_cod111);
-	const apartments = toPropertyMarket(result.pxm2_median_cod121, result.nbtrans_cod121);
-
-	if (year === undefined || (houses === undefined && apartments === undefined)) {
-		return undefined;
-	}
-
-	return { apartments, houses, year };
-};
-
-const toPropertyMarket = (median: unknown, salesCount: unknown): PropertyMarket | undefined => {
-	const medianPricePerSquareMeter = toNumber(median);
-
-	return medianPricePerSquareMeter === undefined
-		? undefined
-		: {
-				medianPricePerSquareMeter: Math.round(medianPricePerSquareMeter),
-				salesCount: toNumber(salesCount),
-			};
-};

@@ -43,24 +43,24 @@ export class HttpError extends Error {
 		this.url = url;
 		this.name = "HttpError";
 	}
-}
 
-const toHttpError = async (url: string, response: Response) => {
-	let body: string | undefined;
+	public static async fromResponse(url: string, response: Response) {
+		let body: string | undefined;
 
-	try {
-		const text = await response.text();
+		try {
+			const text = await response.text();
 
-		body = text.slice(0, MAX_ERROR_BODY_LENGTH);
-	} catch {
-		body = undefined;
+			body = text.slice(0, MAX_ERROR_BODY_LENGTH);
+		} catch {
+			body = undefined;
+		}
+
+		return new HttpError(url, response.status, {
+			body,
+			retryAfter: response.headers.get("retry-after") ?? undefined,
+		});
 	}
-
-	return new HttpError(url, response.status, {
-		body,
-		retryAfter: response.headers.get("retry-after") ?? undefined,
-	});
-};
+}
 
 const RETRYABLE_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
 
@@ -89,36 +89,6 @@ export const isTransientHttpError = (error: unknown): boolean => {
 		error instanceof HttpTransportError ||
 		(error instanceof HttpError && RETRYABLE_STATUSES.has(error.status))
 	);
-};
-
-const isTransportFailure = (error: unknown): boolean => {
-	return (
-		error instanceof Error &&
-		(error.name === "AbortError" ||
-			error.name === "TimeoutError" ||
-			(error instanceof TypeError &&
-				(error.message === "fetch failed" || error.message === "terminated")) ||
-			("code" in error && typeof error.code === "string" && TRANSPORT_CODES.has(error.code)))
-	);
-};
-
-const retryDelay = (error: unknown, attempt: number): number => {
-	const header = error instanceof HttpError ? error.retryAfter : undefined;
-
-	if (header === undefined) {
-		return Math.min(30_000, 2 ** attempt * 1000);
-	}
-
-	const seconds = Number(header);
-	const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
-
-	return Math.min(30_000, requested > 0 ? requested : 2 ** attempt * 1000);
-};
-
-const sleep = async (durationMs: number) => {
-	return new Promise((resolve) => {
-		setTimeout(resolve, durationMs);
-	});
 };
 
 /**
@@ -230,71 +200,127 @@ const parseTotalLength = (contentRange: string | undefined) => {
 	return Number.isSafeInteger(total) ? total : undefined;
 };
 
-const createHttpClient = <Body>(
-	options: HttpClientOptions,
-	headers: Readonly<Record<string, string>>,
-	readBody: (response: Response) => Promise<Body>,
-): ((url: string, extraHeaders?: Readonly<Record<string, string>>) => Promise<Body>) => {
-	const {
-		concurrency = 4,
-		fetcher = fetch,
-		minIntervalMs = 0,
-		retries = 3,
-		timeoutMs = 30_000,
-	} = options;
+type HttpRequest<Body> = (
+	url: string,
+	extraHeaders?: Readonly<Record<string, string>>,
+) => Promise<Body>;
 
-	const waitingQueue: (() => void)[] = [];
-	let activeCount = 0;
-	let nextStartAt = 0;
+/** Queues, rate-limits, and retries the requests of one API host. */
+class HttpClient<Body> {
+	private activeCount = 0;
 
-	const acquire = async () => {
-		if (activeCount < concurrency) {
-			activeCount += 1;
+	private readonly concurrency: number;
+
+	private readonly fetcher: typeof fetch;
+
+	private readonly headers: Readonly<Record<string, string>>;
+
+	private readonly minIntervalMs: number;
+
+	private nextStartAt = 0;
+
+	private readonly readBody: (response: Response) => Promise<Body>;
+
+	private readonly retries: number;
+
+	private readonly timeoutMs: number;
+
+	private readonly waitingQueue: (() => void)[] = [];
+
+	public constructor(
+		options: HttpClientOptions,
+		headers: Readonly<Record<string, string>>,
+		readBody: (response: Response) => Promise<Body>,
+	) {
+		this.concurrency = options.concurrency ?? 4;
+		this.fetcher = options.fetcher ?? fetch;
+		this.minIntervalMs = options.minIntervalMs ?? 0;
+		this.retries = options.retries ?? 3;
+		this.timeoutMs = options.timeoutMs ?? 30_000;
+		this.headers = headers;
+		this.readBody = readBody;
+	}
+
+	private static getRetryDelay(error: unknown, attempt: number): number {
+		const header = error instanceof HttpError ? error.retryAfter : undefined;
+
+		if (header === undefined) {
+			return Math.min(30_000, 2 ** attempt * 1000);
+		}
+
+		const seconds = Number(header);
+
+		const requested = Number.isFinite(seconds)
+			? seconds * 1000
+			: Date.parse(header) - Date.now();
+
+		return Math.min(30_000, requested > 0 ? requested : 2 ** attempt * 1000);
+	}
+
+	private static isTransportFailure(error: unknown): boolean {
+		return (
+			error instanceof Error &&
+			(error.name === "AbortError" ||
+				error.name === "TimeoutError" ||
+				(error instanceof TypeError &&
+					(error.message === "fetch failed" || error.message === "terminated")) ||
+				("code" in error &&
+					typeof error.code === "string" &&
+					TRANSPORT_CODES.has(error.code)))
+		);
+	}
+
+	private static async sleep(durationMs: number) {
+		return new Promise((resolve) => {
+			setTimeout(resolve, durationMs);
+		});
+	}
+
+	public async request(url: string, extraHeaders: Readonly<Record<string, string>> = {}) {
+		await this.acquire();
+
+		try {
+			return await this.fetchBody(url, extraHeaders, 0);
+		} finally {
+			this.release();
+		}
+	}
+
+	private async acquire() {
+		if (this.activeCount < this.concurrency) {
+			this.activeCount += 1;
 		} else {
 			// The released slot is handed over as is, so `activeCount` stays unchanged.
 			await new Promise<void>((resolve) => {
-				waitingQueue.push(resolve);
+				this.waitingQueue.push(resolve);
 			});
 		}
 
 		const now = Date.now();
-		const startAt = Math.max(now, nextStartAt);
+		const startAt = Math.max(now, this.nextStartAt);
 
-		nextStartAt = startAt + minIntervalMs;
-		await sleep(startAt - now);
-	};
+		this.nextStartAt = startAt + this.minIntervalMs;
+		await HttpClient.sleep(startAt - now);
+	}
 
-	const release = () => {
-		const next = waitingQueue.shift();
-
-		if (next === undefined) {
-			activeCount -= 1;
-
-			return;
-		}
-
-		// Hands the slot over to the next request: the active count stays the same.
-		next();
-	};
-
-	const fetchBody = async (
+	private async fetchBody(
 		url: string,
 		extraHeaders: Readonly<Record<string, string>>,
 		attempt: number,
-	): Promise<Body> => {
+	): Promise<Body> {
 		try {
-			const response = await fetcher(url, {
-				headers: { ...headers, ...extraHeaders },
-				signal: AbortSignal.timeout(timeoutMs),
+			const response = await this.fetcher(url, {
+				headers: { ...this.headers, ...extraHeaders },
+				signal: AbortSignal.timeout(this.timeoutMs),
 			});
 
 			if (!response.ok) {
-				throw await toHttpError(url, response);
+				throw await HttpError.fromResponse(url, response);
 			}
 
-			return await readBody(response);
+			return await this.readBody(response);
 		} catch (error) {
-			const transportFailure = isTransportFailure(error);
+			const transportFailure = HttpClient.isTransportFailure(error);
 
 			if (
 				!transportFailure &&
@@ -304,7 +330,7 @@ const createHttpClient = <Body>(
 				throw error;
 			}
 
-			if (attempt >= retries) {
+			if (attempt >= this.retries) {
 				if (transportFailure) {
 					throw new HttpTransportError(url, error);
 				}
@@ -312,19 +338,34 @@ const createHttpClient = <Body>(
 				throw error;
 			}
 
-			await sleep(retryDelay(error, attempt));
+			await HttpClient.sleep(HttpClient.getRetryDelay(error, attempt));
 
-			return fetchBody(url, extraHeaders, attempt + 1);
+			return this.fetchBody(url, extraHeaders, attempt + 1);
 		}
-	};
+	}
 
-	return async (url, extraHeaders = {}) => {
-		await acquire();
+	private release() {
+		const next = this.waitingQueue.shift();
 
-		try {
-			return await fetchBody(url, extraHeaders, 0);
-		} finally {
-			release();
+		if (next === undefined) {
+			this.activeCount -= 1;
+
+			return;
 		}
+
+		// Hands the slot over to the next request: the active count stays the same.
+		next();
+	}
+}
+
+const createHttpClient = <Body>(
+	options: HttpClientOptions,
+	headers: Readonly<Record<string, string>>,
+	readBody: (response: Response) => Promise<Body>,
+): HttpRequest<Body> => {
+	const client = new HttpClient(options, headers, readBody);
+
+	return async (url, extraHeaders) => {
+		return client.request(url, extraHeaders);
 	};
 };

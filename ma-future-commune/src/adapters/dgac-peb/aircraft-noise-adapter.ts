@@ -52,32 +52,6 @@ const CONE_CONSTANT =
 const SCALE = toM(PARALLEL_1) / (CONE_CONSTANT * toT(PARALLEL_1) ** CONE_CONSTANT);
 const ORIGIN_RADIUS = SEMI_MAJOR_AXIS_M * SCALE * toT(ORIGIN_LATITUDE) ** CONE_CONSTANT;
 
-/*
- * Inverse Lambert-93 projection (EPSG:2154) to WGS84 longitude/latitude (degrees): the zone files
- * are published in Lambert-93, the commune contours in WGS84.
- */
-const toLongitudeLatitude = ([easting, northing]: readonly [number, number]) => {
-	const dx = easting - FALSE_EASTING_M;
-	const dy = ORIGIN_RADIUS - (northing - FALSE_NORTHING_M);
-	const radius = Math.sign(CONE_CONSTANT) * Math.hypot(dx, dy);
-	const t = (radius / (SEMI_MAJOR_AXIS_M * SCALE)) ** (1 / CONE_CONSTANT);
-	const longitude = Math.atan2(dx, dy) / CONE_CONSTANT + ORIGIN_LONGITUDE;
-	let latitude = Math.PI / 2 - 2 * Math.atan(t);
-
-	for (let iteration = 0; iteration < 8; iteration += 1) {
-		const sin = ECCENTRICITY * Math.sin(latitude);
-
-		latitude = Math.PI / 2 - 2 * Math.atan(t * ((1 - sin) / (1 + sin)) ** (ECCENTRICITY / 2));
-	}
-
-	return [(longitude * 180) / Math.PI, (latitude * 180) / Math.PI] as const;
-};
-
-// Departments (`2A`, `97X` for overseas) the requested communes belong to.
-const toDepartmentCode = (cityCode: string) => {
-	return cityCode.startsWith("97") ? cityCode.slice(0, 3) : cityCode.slice(0, 2);
-};
-
 /**
  * Noise exposure plans (PEB) of the airports (DGAC, data.gouv.fr dataset "Zonage des Plan
  * d'Exposition au Bruit", metropolitan France only, 2020): a commune is exposed to the strongest
@@ -94,6 +68,86 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 		this.getJson = getJson;
 	}
 
+	// Departments (`2A`, `97X` for overseas) the requested communes belong to.
+	private static toDepartmentCode(cityCode: string) {
+		return cityCode.startsWith("97") ? cityCode.slice(0, 3) : cityCode.slice(0, 2);
+	}
+
+	private static toEntry(
+		feature: Record<string, unknown>,
+		zones: readonly AirportZone[],
+		requested: ReadonlySet<string>,
+	) {
+		const cityCode = toText(toRecord(feature.properties).code);
+
+		if (cityCode === undefined || !requested.has(cityCode)) {
+			return undefined;
+		}
+
+		const polygons = toPolygons(toRecord(feature.geometry));
+
+		const matches = zones.filter(({ polygon }) => {
+			return polygons.some((contour) => {
+				return intersects(contour, polygon);
+			});
+		});
+
+		const strongest = matches[0]?.zone;
+
+		if (strongest === undefined) {
+			return undefined;
+		}
+
+		const noise: AircraftNoise = {
+			airports: [
+				...new Set(
+					matches.map(({ airport }) => {
+						return airport;
+					}),
+				),
+			].toSorted(),
+			exposedAreaPercentage: Math.round(
+				100 *
+					estimateOverlapShare(
+						polygons,
+						matches
+							.filter(({ zone }) => {
+								return zone === strongest;
+							})
+							.map(({ polygon }) => {
+								return polygon;
+							}),
+					),
+			),
+			year: DATA_YEAR,
+			zone: strongest,
+		};
+
+		return [cityCode, noise] as const;
+	}
+
+	/*
+	 * Inverse Lambert-93 projection (EPSG:2154) to WGS84 longitude/latitude (degrees): the zone files
+	 * are published in Lambert-93, the commune contours in WGS84.
+	 */
+	private static toLongitudeLatitude([easting, northing]: readonly [number, number]) {
+		const dx = easting - FALSE_EASTING_M;
+		const dy = ORIGIN_RADIUS - (northing - FALSE_NORTHING_M);
+		const radius = Math.sign(CONE_CONSTANT) * Math.hypot(dx, dy);
+		const t = (radius / (SEMI_MAJOR_AXIS_M * SCALE)) ** (1 / CONE_CONSTANT);
+		const longitude = Math.atan2(dx, dy) / CONE_CONSTANT + ORIGIN_LONGITUDE;
+		let latitude = Math.PI / 2 - 2 * Math.atan(t);
+
+		for (let iteration = 0; iteration < 8; iteration += 1) {
+			const sin = ECCENTRICITY * Math.sin(latitude);
+
+			latitude =
+				Math.PI / 2 - 2 * Math.atan(t * ((1 - sin) / (1 + sin)) ** (ECCENTRICITY / 2));
+		}
+
+		return [(longitude * 180) / Math.PI, (latitude * 180) / Math.PI] as const;
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		this.zones ??= this.fetchZones();
 
@@ -103,7 +157,7 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 		const departments = [
 			...new Set(
 				cityCodes.map((cityCode) => {
-					return toDepartmentCode(cityCode);
+					return DgacPebAircraftNoiseAdapter.toDepartmentCode(cityCode);
 				}),
 			),
 		];
@@ -124,7 +178,11 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 					);
 
 					for (const commune of toArray(collection.features)) {
-						const entry = toEntry(toRecord(commune), zones, requested);
+						const entry = DgacPebAircraftNoiseAdapter.toEntry(
+							toRecord(commune),
+							zones,
+							requested,
+						);
 
 						if (entry !== undefined) {
 							entries.push(entry);
@@ -152,7 +210,9 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 
 					return airport === undefined
 						? []
-						: toPolygons(toRecord(geometry), toLongitudeLatitude).map((polygon) => {
+						: toPolygons(toRecord(geometry), (point) => {
+								return DgacPebAircraftNoiseAdapter.toLongitudeLatitude(point);
+							}).map((polygon) => {
 								return { airport, polygon, zone };
 							});
 				});
@@ -162,56 +222,3 @@ export class DgacPebAircraftNoiseAdapter implements AircraftNoisePort {
 		return files.flat();
 	}
 }
-
-const toEntry = (
-	feature: Record<string, unknown>,
-	zones: readonly AirportZone[],
-	requested: ReadonlySet<string>,
-) => {
-	const cityCode = toText(toRecord(feature.properties).code);
-
-	if (cityCode === undefined || !requested.has(cityCode)) {
-		return undefined;
-	}
-
-	const polygons = toPolygons(toRecord(feature.geometry));
-
-	const matches = zones.filter(({ polygon }) => {
-		return polygons.some((contour) => {
-			return intersects(contour, polygon);
-		});
-	});
-
-	const strongest = matches[0]?.zone;
-
-	if (strongest === undefined) {
-		return undefined;
-	}
-
-	const noise: AircraftNoise = {
-		airports: [
-			...new Set(
-				matches.map(({ airport }) => {
-					return airport;
-				}),
-			),
-		].toSorted(),
-		exposedAreaPercentage: Math.round(
-			100 *
-				estimateOverlapShare(
-					polygons,
-					matches
-						.filter(({ zone }) => {
-							return zone === strongest;
-						})
-						.map(({ polygon }) => {
-							return polygon;
-						}),
-				),
-		),
-		year: DATA_YEAR,
-		zone: strongest,
-	};
-
-	return [cityCode, noise] as const;
-};

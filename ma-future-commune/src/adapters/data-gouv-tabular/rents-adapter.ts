@@ -35,25 +35,98 @@ const PAST_EDITIONS = [
 // Value of `TYPPRED` when the rent comes from the commune's own model rather than its area.
 const COMMUNE_PREDICTION = "commune";
 
-const range = (first: number, last: number) => {
-	return Array.from({ length: last - first + 1 }, (_, index) => {
-		return String(first + index);
-	});
-};
-
-// Paris, Lyon and Marseille are published by arrondissement only.
-const ARRONDISSEMENTS: Readonly<Record<string, readonly string[]>> = {
-	"13055": range(13_201, 13_216),
-	"69123": range(69_381, 69_389),
-	"75056": range(75_101, 75_120),
-};
-
 /** Predicted asking rents per square meter, from the data.gouv.fr tabular API. */
 export class DataGouvRentsAdapter implements RentsPort {
+	// Paris, Lyon and Marseille are published by arrondissement only.
+	private static readonly ARRONDISSEMENTS: Readonly<Record<string, readonly string[]>> = {
+		"13055": DataGouvRentsAdapter.range(13_201, 13_216),
+		"69123": DataGouvRentsAdapter.range(69_381, 69_389),
+		"75056": DataGouvRentsAdapter.range(75_101, 75_120),
+	};
+
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {
 		this.getJson = getJson;
+	}
+
+	private static async fetchMarkets(
+		getJson: GetJson,
+		resourceId: string,
+		cityCodes: readonly string[],
+	) {
+		const rows = await fetchTabularRows(getJson, resourceId, {
+			INSEE_C__in: cityCodes.join(","),
+			page_size: "50",
+		});
+
+		return new Map(
+			rows.flatMap((row) => {
+				const cityCode = toText(row.INSEE_C);
+				const rentPerSquareMeter = toNumber(row.loypredm2);
+
+				return cityCode === undefined ||
+					rentPerSquareMeter === undefined ||
+					rentPerSquareMeter <= 0
+					? []
+					: [
+							[
+								cityCode,
+								{
+									isEstimated: row.TYPPRED !== COMMUNE_PREDICTION,
+									listingCount: toNumber(row.nbobs_com) ?? 0,
+									rentPerSquareMeter,
+								} satisfies RentMarket,
+							] as const,
+						];
+			}),
+		);
+	}
+
+	/**
+	 * @param codes - Codes of the rows making up a commune (its arrondissements, or itself).
+	 * @param markets - Rents by row code.
+	 * @returns The rent of the commune, each row weighted by its number of listings.
+	 */
+	private static mergeMarkets(
+		codes: readonly string[],
+		markets: ReadonlyMap<string, RentMarket>,
+	) {
+		const parts = codes.flatMap((code) => {
+			const market = markets.get(code);
+
+			return market === undefined ? [] : [market];
+		});
+
+		const [first] = parts;
+
+		if (first === undefined || parts.length === 1) {
+			return first;
+		}
+
+		const listingCount = parts.reduce((total, part) => {
+			return total + part.listingCount;
+		}, 0);
+
+		return {
+			isEstimated: parts.some((part) => {
+				return part.isEstimated;
+			}),
+			listingCount,
+			rentPerSquareMeter:
+				parts.reduce((total, part) => {
+					return total + part.rentPerSquareMeter * Math.max(part.listingCount, 1);
+				}, 0) /
+				parts.reduce((total, part) => {
+					return total + Math.max(part.listingCount, 1);
+				}, 0),
+		} satisfies RentMarket;
+	}
+
+	private static range(first: number, last: number) {
+		return Array.from({ length: last - first + 1 }, (_, index) => {
+			return String(first + index);
+		});
 	}
 
 	public async findByCityCodes(cityCodes: readonly string[]) {
@@ -64,19 +137,27 @@ export class DataGouvRentsAdapter implements RentsPort {
 			cityCodes,
 			async fetchBatch(batch) {
 				const rowCodes = batch.flatMap((cityCode) => {
-					return ARRONDISSEMENTS[cityCode] ?? [cityCode];
+					return DataGouvRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [cityCode];
 				});
 
 				const [apartments, houses] = await Promise.all([
-					fetchMarkets(getJson, APARTMENT_RESOURCE_ID, rowCodes),
-					fetchMarkets(getJson, HOUSE_RESOURCE_ID, rowCodes),
+					DataGouvRentsAdapter.fetchMarkets(getJson, APARTMENT_RESOURCE_ID, rowCodes),
+					DataGouvRentsAdapter.fetchMarkets(getJson, HOUSE_RESOURCE_ID, rowCodes),
 				]);
 
 				const pastEditions = await Promise.all(
 					PAST_EDITIONS.map(async (edition) => {
 						const [pastApartments, pastHouses] = await Promise.all([
-							fetchMarkets(getJson, edition.apartmentResourceId, rowCodes),
-							fetchMarkets(getJson, edition.houseResourceId, rowCodes),
+							DataGouvRentsAdapter.fetchMarkets(
+								getJson,
+								edition.apartmentResourceId,
+								rowCodes,
+							),
+							DataGouvRentsAdapter.fetchMarkets(
+								getJson,
+								edition.houseResourceId,
+								rowCodes,
+							),
 						]);
 
 						return {
@@ -88,21 +169,24 @@ export class DataGouvRentsAdapter implements RentsPort {
 				);
 
 				return batch.flatMap((cityCode) => {
-					const codes = ARRONDISSEMENTS[cityCode] ?? [cityCode];
+					const codes = DataGouvRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [cityCode];
 
 					const rents: Rents = {
-						apartments: mergeMarkets(codes, apartments),
+						apartments: DataGouvRentsAdapter.mergeMarkets(codes, apartments),
 						history: [...pastEditions, { apartments, houses, year: YEAR }].map(
 							(edition) => {
 								return {
-									apartments: mergeMarkets(codes, edition.apartments)
+									apartments: DataGouvRentsAdapter.mergeMarkets(
+										codes,
+										edition.apartments,
+									)?.rentPerSquareMeter,
+									houses: DataGouvRentsAdapter.mergeMarkets(codes, edition.houses)
 										?.rentPerSquareMeter,
-									houses: mergeMarkets(codes, edition.houses)?.rentPerSquareMeter,
 									year: edition.year,
 								};
 							},
 						),
-						houses: mergeMarkets(codes, houses),
+						houses: DataGouvRentsAdapter.mergeMarkets(codes, houses),
 						year: YEAR,
 					};
 
@@ -115,69 +199,3 @@ export class DataGouvRentsAdapter implements RentsPort {
 		});
 	}
 }
-
-const fetchMarkets = async (getJson: GetJson, resourceId: string, cityCodes: readonly string[]) => {
-	const rows = await fetchTabularRows(getJson, resourceId, {
-		INSEE_C__in: cityCodes.join(","),
-		page_size: "50",
-	});
-
-	return new Map(
-		rows.flatMap((row) => {
-			const cityCode = toText(row.INSEE_C);
-			const rentPerSquareMeter = toNumber(row.loypredm2);
-
-			return cityCode === undefined ||
-				rentPerSquareMeter === undefined ||
-				rentPerSquareMeter <= 0
-				? []
-				: [
-						[
-							cityCode,
-							{
-								isEstimated: row.TYPPRED !== COMMUNE_PREDICTION,
-								listingCount: toNumber(row.nbobs_com) ?? 0,
-								rentPerSquareMeter,
-							} satisfies RentMarket,
-						] as const,
-					];
-		}),
-	);
-};
-
-/**
- * @param codes - Codes of the rows making up a commune (its arrondissements, or itself).
- * @param markets - Rents by row code.
- * @returns The rent of the commune, each row weighted by its number of listings.
- */
-const mergeMarkets = (codes: readonly string[], markets: ReadonlyMap<string, RentMarket>) => {
-	const parts = codes.flatMap((code) => {
-		const market = markets.get(code);
-
-		return market === undefined ? [] : [market];
-	});
-
-	const [first] = parts;
-
-	if (first === undefined || parts.length === 1) {
-		return first;
-	}
-
-	const listingCount = parts.reduce((total, part) => {
-		return total + part.listingCount;
-	}, 0);
-
-	return {
-		isEstimated: parts.some((part) => {
-			return part.isEstimated;
-		}),
-		listingCount,
-		rentPerSquareMeter:
-			parts.reduce((total, part) => {
-				return total + part.rentPerSquareMeter * Math.max(part.listingCount, 1);
-			}, 0) /
-			parts.reduce((total, part) => {
-				return total + Math.max(part.listingCount, 1);
-			}, 0),
-	} satisfies RentMarket;
-};

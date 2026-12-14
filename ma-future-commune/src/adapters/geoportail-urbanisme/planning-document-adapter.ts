@@ -31,6 +31,67 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 		this.getGpuJson = options.getGpuJson;
 	}
 
+	private static isMissingGrid(error: unknown, grid: string) {
+		if (!(error instanceof HttpError) || error.status !== 400 || error.body === undefined) {
+			return false;
+		}
+
+		let body: unknown;
+
+		try {
+			body = JSON.parse(error.body);
+		} catch {
+			return false;
+		}
+
+		const result = toRecord(body);
+		const violations = toArray(result.violations);
+		const violation = toRecord(violations[0]);
+
+		return (
+			result.code === 400 &&
+			result.message === "Validation failed" &&
+			violations.length === 1 &&
+			violation.property === "grid" &&
+			violation.message === `La valeur "${grid}" n'existe pas dans la table Grid.`
+		);
+	}
+
+	/**
+	 * A territory may list a safeguarded-sector plan (PSMV) or easements next to its main document.
+	 *
+	 * @param documents - The documents in force on a territory.
+	 * @returns The most recently approved planning document, if any.
+	 */
+	private static selectLatest(documents: readonly Record<string, unknown>[]) {
+		return documents
+			.flatMap((document): PlanningDocument[] => {
+				const kind = toText(document.type);
+
+				if (kind === undefined || !KINDS.has(kind)) {
+					return [];
+				}
+
+				const date = APPROVAL_DATE_PATTERN.exec(
+					toText(document.originalName) ?? "",
+				)?.groups;
+
+				return [
+					{
+						approvalDate:
+							date === undefined
+								? undefined
+								: `${date.year}-${date.month}-${date.day}`,
+						kind: kind as PlanningDocumentKind,
+					},
+				];
+			})
+			.toSorted((left, right) => {
+				return (left.approvalDate ?? "").localeCompare(right.approvalDate ?? "");
+			})
+			.at(-1);
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getGeoJson, getGpuJson } = this;
 
@@ -42,7 +103,7 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 					return toRecord(item);
 				});
 			} catch (error) {
-				if (isMissingGrid(error, grid)) {
+				if (GeoportailUrbanismePlanningDocumentAdapter.isMissingGrid(error, grid)) {
 					return [];
 				}
 
@@ -64,7 +125,8 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 					return [[cityCode, { approvalDate: undefined, kind: "RNU" }] as const];
 				}
 
-				let document = selectLatest(cityDocuments);
+				let document =
+					GeoportailUrbanismePlanningDocumentAdapter.selectLatest(cityDocuments);
 
 				if (document === undefined) {
 					const intercommunalityCode = toText(
@@ -75,7 +137,9 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 					document =
 						intercommunalityCode === undefined
 							? undefined
-							: selectLatest(await fetchDocuments(intercommunalityCode));
+							: GeoportailUrbanismePlanningDocumentAdapter.selectLatest(
+									await fetchDocuments(intercommunalityCode),
+								);
 				}
 
 				return document === undefined ? [] : [[cityCode, document] as const];
@@ -84,60 +148,3 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 		});
 	}
 }
-
-const isMissingGrid = (error: unknown, grid: string) => {
-	if (!(error instanceof HttpError) || error.status !== 400 || error.body === undefined) {
-		return false;
-	}
-
-	let body: unknown;
-
-	try {
-		body = JSON.parse(error.body);
-	} catch {
-		return false;
-	}
-
-	const result = toRecord(body);
-	const violations = toArray(result.violations);
-	const violation = toRecord(violations[0]);
-
-	return (
-		result.code === 400 &&
-		result.message === "Validation failed" &&
-		violations.length === 1 &&
-		violation.property === "grid" &&
-		violation.message === `La valeur "${grid}" n'existe pas dans la table Grid.`
-	);
-};
-
-/**
- * A territory may list a safeguarded-sector plan (PSMV) or easements next to its main document.
- *
- * @param documents - The documents in force on a territory.
- * @returns The most recently approved planning document, if any.
- */
-const selectLatest = (documents: readonly Record<string, unknown>[]) => {
-	return documents
-		.flatMap((document): PlanningDocument[] => {
-			const kind = toText(document.type);
-
-			if (kind === undefined || !KINDS.has(kind)) {
-				return [];
-			}
-
-			const date = APPROVAL_DATE_PATTERN.exec(toText(document.originalName) ?? "")?.groups;
-
-			return [
-				{
-					approvalDate:
-						date === undefined ? undefined : `${date.year}-${date.month}-${date.day}`,
-					kind: kind as PlanningDocumentKind,
-				},
-			];
-		})
-		.toSorted((left, right) => {
-			return (left.approvalDate ?? "").localeCompare(right.approvalDate ?? "");
-		})
-		.at(-1);
-};

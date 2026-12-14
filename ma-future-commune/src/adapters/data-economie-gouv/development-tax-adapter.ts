@@ -25,13 +25,63 @@ export class DataEconomieGouvDevelopmentTaxAdapter implements DevelopmentTaxPort
 		this.today = today;
 	}
 
+	/**
+	 * The deliberation taking effect last supersedes the previous ones.
+	 *
+	 * @param deliberations - The deliberations of a batch of communes.
+	 * @param cityCode - The commune.
+	 * @returns The date and highest rate of its latest deliberation, if any.
+	 */
+	private static getLatest(deliberations: readonly Deliberation[], cityCode: string) {
+		const own = deliberations.filter((deliberation) => {
+			return deliberation.cityCode === cityCode;
+		});
+
+		const date = own
+			.map((deliberation) => {
+				return deliberation.date;
+			})
+			.toSorted()
+			.at(-1);
+
+		if (date === undefined) {
+			return undefined;
+		}
+
+		const rates = own
+			.filter((deliberation) => {
+				return deliberation.date === date;
+			})
+			.map((deliberation) => {
+				return deliberation.rate;
+			});
+
+		return { date, maxRate: Math.max(...rates) };
+	}
+
+	/**
+	 * The dataset splits INSEE codes into department and commune numbers, e.g. `78` and `490`.
+	 *
+	 * @param cityCode - The INSEE code.
+	 * @returns Its department and commune parts.
+	 */
+	private static splitCityCode(cityCode: string) {
+		const departmentLength = cityCode.startsWith("97") ? 3 : 2;
+
+		return {
+			commune: cityCode.slice(departmentLength),
+			department: cityCode.slice(0, departmentLength),
+		};
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getJson, today } = this;
 
 		const fetchDeliberations = async (batch: readonly string[], parcelFilter: string) => {
 			const communes = batch
 				.map((cityCode) => {
-					const { commune, department } = splitCityCode(cityCode);
+					const { commune, department } =
+						DataEconomieGouvDevelopmentTaxAdapter.splitCityCode(cityCode);
 
 					return `(departement=${toOdsqlString(department)} AND commune=${toOdsqlString(commune)})`;
 				})
@@ -71,8 +121,16 @@ export class DataEconomieGouvDevelopmentTaxAdapter implements DevelopmentTaxPort
 				]);
 
 				return batch.flatMap((cityCode) => {
-					const base = getLatest(baseDeliberations, cityCode);
-					const sectors = getLatest(sectorDeliberations, cityCode);
+					const base = DataEconomieGouvDevelopmentTaxAdapter.getLatest(
+						baseDeliberations,
+						cityCode,
+					);
+
+					const sectors = DataEconomieGouvDevelopmentTaxAdapter.getLatest(
+						sectorDeliberations,
+						cityCode,
+					);
+
 					const date = base?.date ?? sectors?.date;
 
 					if (date === undefined) {
@@ -92,52 +150,3 @@ export class DataEconomieGouvDevelopmentTaxAdapter implements DevelopmentTaxPort
 		});
 	}
 }
-
-/**
- * The deliberation taking effect last supersedes the previous ones.
- *
- * @param deliberations - The deliberations of a batch of communes.
- * @param cityCode - The commune.
- * @returns The date and highest rate of its latest deliberation, if any.
- */
-const getLatest = (deliberations: readonly Deliberation[], cityCode: string) => {
-	const own = deliberations.filter((deliberation) => {
-		return deliberation.cityCode === cityCode;
-	});
-
-	const date = own
-		.map((deliberation) => {
-			return deliberation.date;
-		})
-		.toSorted()
-		.at(-1);
-
-	if (date === undefined) {
-		return undefined;
-	}
-
-	const rates = own
-		.filter((deliberation) => {
-			return deliberation.date === date;
-		})
-		.map((deliberation) => {
-			return deliberation.rate;
-		});
-
-	return { date, maxRate: Math.max(...rates) };
-};
-
-/**
- * The dataset splits INSEE codes into department and commune numbers, e.g. `78` and `490`.
- *
- * @param cityCode - The INSEE code.
- * @returns Its department and commune parts.
- */
-const splitCityCode = (cityCode: string) => {
-	const departmentLength = cityCode.startsWith("97") ? 3 : 2;
-
-	return {
-		commune: cityCode.slice(departmentLength),
-		department: cityCode.slice(0, departmentLength),
-	};
-};

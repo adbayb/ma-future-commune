@@ -58,6 +58,220 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 		this.options = options;
 	}
 
+	private static findNearest<Candidate extends Point>(
+		center: Point,
+		candidates: readonly Candidate[],
+		maxDistanceKm: number,
+	) {
+		let nearest: undefined | { candidate: Candidate; distanceKm: number };
+
+		for (const candidate of candidates) {
+			const distanceKm = MeteoFranceClimateAdapter.getDistanceKm(center, candidate);
+
+			if (
+				distanceKm <= maxDistanceKm &&
+				(nearest === undefined || distanceKm < nearest.distanceKm)
+			) {
+				nearest = { candidate, distanceKm };
+			}
+		}
+
+		return nearest;
+	}
+
+	private static getAnnualValueOfBlock(lines: readonly string[], title: string) {
+		const [first, second] = MeteoFranceClimateAdapter.getBlock(lines, title);
+
+		return MeteoFranceClimateAdapter.toAnnualValue(
+			first?.startsWith("Statistiques") ? second : first,
+		);
+	}
+
+	private static getAnnualValueOfRow(lines: readonly string[], pattern: RegExp) {
+		return MeteoFranceClimateAdapter.toAnnualValue(
+			lines.find((line) => {
+				return pattern.test(line);
+			}),
+		);
+	}
+
+	/*
+	 * Sheet layout (`;`-separated, UTF-8): a title line, an optional `Statistiques établies sur la
+	 * période AAAA-AAAA;` line, then the monthly row whose last value is the year. `.` means zero and
+	 * `-` a missing value.
+	 */
+	private static getBlock(lines: readonly string[], title: string) {
+		const index = lines.findIndex((line) => {
+			return line.startsWith(title);
+		});
+
+		return index === -1 ? [] : lines.slice(index + 1, index + 3);
+	}
+
+	/**
+	 * Great-circle distance (haversine).
+	 *
+	 * @param from - The first point.
+	 * @param to - The second point.
+	 * @returns The distance in km.
+	 */
+	private static getDistanceKm(from: Point, to: Point) {
+		const deltaLatitude = MeteoFranceClimateAdapter.toRadians(to.latitude - from.latitude);
+		const deltaLongitude = MeteoFranceClimateAdapter.toRadians(to.longitude - from.longitude);
+
+		const a =
+			Math.sin(deltaLatitude / 2) ** 2 +
+			Math.cos(MeteoFranceClimateAdapter.toRadians(from.latitude)) *
+				Math.cos(MeteoFranceClimateAdapter.toRadians(to.latitude)) *
+				Math.sin(deltaLongitude / 2) ** 2;
+
+		return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
+	}
+
+	private static parseSheet(
+		text: string,
+		location: Point,
+	): { station?: Station; sunshine?: SunshineStation } {
+		const lines = text.split(LINE_BREAK_PATTERN);
+
+		const meanTemperatureCelsius = MeteoFranceClimateAdapter.getAnnualValueOfBlock(
+			lines,
+			"Température moyenne (Moyenne",
+		);
+
+		const annualRainfallMm = MeteoFranceClimateAdapter.getAnnualValueOfBlock(
+			lines,
+			"Précipitations : Hauteur moyenne mensuelle",
+		);
+
+		const sunshineHoursPerYear = MeteoFranceClimateAdapter.getAnnualValueOfBlock(
+			lines,
+			"Durée d'insolation (Moyenne",
+		);
+
+		const sunshine =
+			sunshineHoursPerYear === undefined
+				? {}
+				: { sunshine: { ...location, sunshineHoursPerYear } };
+
+		const period =
+			PERIOD_PATTERN.exec(
+				MeteoFranceClimateAdapter.getBlock(lines, "Température moyenne (Moyenne")[0] ?? "",
+			)?.[1] ?? DEFAULT_PERIOD;
+
+		if (
+			meanTemperatureCelsius === undefined ||
+			annualRainfallMm === undefined ||
+			Number(period.slice(-4)) < MIN_PERIOD_END_YEAR
+		) {
+			return sunshine;
+		}
+
+		const header =
+			lines.find((line) => {
+				return line.includes("Indicatif");
+			}) ?? "";
+
+		const altitude = ALTITUDE_PATTERN.exec(header)?.[1];
+
+		return {
+			...sunshine,
+			station: {
+				...location,
+				name: header.split("Indicatif")[0]?.replace(TRAILING_SPACES_PATTERN, "") ?? "",
+				altitudeM: altitude === undefined ? undefined : Number(altitude),
+				annualRainfallMm,
+				frostDaysPerYear: MeteoFranceClimateAdapter.getAnnualValueOfRow(
+					lines,
+					FROST_DAYS_PATTERN,
+				),
+				hotDaysPerYear: MeteoFranceClimateAdapter.getAnnualValueOfRow(
+					lines,
+					HOT_DAYS_PATTERN,
+				),
+				meanTemperatureCelsius,
+				period,
+			},
+		};
+	}
+
+	private static roundKm(distanceKm: number) {
+		return Math.round(distanceKm * 10) / 10;
+	}
+
+	private static toAnnualValue(line: string | undefined) {
+		// Only value rows have an empty (or `Tx`/`Tn` threshold) label, unlike `Données non disponibles;`.
+		const cells = (line ?? "").split(";").map((cell) => {
+			return cell.trim();
+		});
+
+		if (cells[0] !== "" && !THRESHOLD_LABEL_PATTERN.test(cells[0] ?? "")) {
+			return undefined;
+		}
+
+		const annual = cells.at(-2);
+
+		if (annual === ".") {
+			return 0;
+		}
+
+		return annual === undefined || annual === "" || annual === "-"
+			? undefined
+			: toNumber(annual);
+	}
+
+	private static toClimate(
+		center: Point,
+		stations: readonly Station[],
+		sunshineStations: readonly SunshineStation[],
+	): Climate | undefined {
+		const nearest = MeteoFranceClimateAdapter.findNearest(
+			center,
+			stations,
+			MAX_STATION_DISTANCE_KM,
+		);
+
+		if (nearest === undefined) {
+			return undefined;
+		}
+
+		const { candidate: station } = nearest;
+
+		const sunshine = MeteoFranceClimateAdapter.findNearest(
+			center,
+			sunshineStations,
+			MAX_SUNSHINE_STATION_DISTANCE_KM,
+		);
+
+		return {
+			annualRainfallMm: station.annualRainfallMm,
+			frostDaysPerYear: station.frostDaysPerYear,
+			hotDaysPerYear: station.hotDaysPerYear,
+			meanTemperatureCelsius: station.meanTemperatureCelsius,
+			period: station.period,
+			stationAltitudeM: station.altitudeM,
+			stationDistanceKm: MeteoFranceClimateAdapter.roundKm(nearest.distanceKm),
+			stationName: station.name,
+			sunshineHoursPerYear: sunshine?.candidate.sunshineHoursPerYear,
+			sunshineStationDistanceKm:
+				sunshine === undefined
+					? undefined
+					: MeteoFranceClimateAdapter.roundKm(sunshine.distanceKm),
+		};
+	}
+
+	private static toPoint(value: unknown): Point | undefined {
+		const [longitude, latitude] = toArray(toRecord(value).coordinates);
+
+		return typeof longitude === "number" && typeof latitude === "number"
+			? { latitude, longitude }
+			: undefined;
+	}
+
+	private static toRadians(degrees: number) {
+		return (degrees * Math.PI) / 180;
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getJson } = this.options;
 
@@ -83,7 +297,7 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 				return toArray(communes).flatMap((commune) => {
 					const { centre, code } = toRecord(commune);
 					const cityCode = toText(code);
-					const center = toPoint(centre);
+					const center = MeteoFranceClimateAdapter.toPoint(centre);
 
 					if (
 						cityCode === undefined ||
@@ -93,7 +307,11 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 						return [];
 					}
 
-					const climate = toClimate(center, stations, sunshineStations);
+					const climate = MeteoFranceClimateAdapter.toClimate(
+						center,
+						stations,
+						sunshineStations,
+					);
 
 					return climate === undefined ? [] : [[cityCode, climate] as const];
 				});
@@ -112,14 +330,14 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 			features.map(async (feature) => {
 				const { geometry, properties } = toRecord(feature);
 				const id = toText(toRecord(properties).num);
-				const location = toPoint(geometry);
+				const location = MeteoFranceClimateAdapter.toPoint(geometry);
 
 				if (id === undefined || location === undefined) {
 					return {};
 				}
 
 				try {
-					return parseSheet(
+					return MeteoFranceClimateAdapter.parseSheet(
 						await getText(`${FICHES_URL}/FICHECLIM_${id}.data`),
 						location,
 					);
@@ -139,188 +357,3 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 		return sheets;
 	}
 }
-
-const toPoint = (value: unknown): Point | undefined => {
-	const [longitude, latitude] = toArray(toRecord(value).coordinates);
-
-	return typeof longitude === "number" && typeof latitude === "number"
-		? { latitude, longitude }
-		: undefined;
-};
-
-const toRadians = (degrees: number) => {
-	return (degrees * Math.PI) / 180;
-};
-
-/**
- * Great-circle distance (haversine).
- *
- * @param from - The first point.
- * @param to - The second point.
- * @returns The distance in km.
- */
-const getDistanceKm = (from: Point, to: Point) => {
-	const deltaLatitude = toRadians(to.latitude - from.latitude);
-	const deltaLongitude = toRadians(to.longitude - from.longitude);
-
-	const a =
-		Math.sin(deltaLatitude / 2) ** 2 +
-		Math.cos(toRadians(from.latitude)) *
-			Math.cos(toRadians(to.latitude)) *
-			Math.sin(deltaLongitude / 2) ** 2;
-
-	return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
-};
-
-const findNearest = <Candidate extends Point>(
-	center: Point,
-	candidates: readonly Candidate[],
-	maxDistanceKm: number,
-) => {
-	let nearest: undefined | { candidate: Candidate; distanceKm: number };
-
-	for (const candidate of candidates) {
-		const distanceKm = getDistanceKm(center, candidate);
-
-		if (
-			distanceKm <= maxDistanceKm &&
-			(nearest === undefined || distanceKm < nearest.distanceKm)
-		) {
-			nearest = { candidate, distanceKm };
-		}
-	}
-
-	return nearest;
-};
-
-const toClimate = (
-	center: Point,
-	stations: readonly Station[],
-	sunshineStations: readonly SunshineStation[],
-): Climate | undefined => {
-	const nearest = findNearest(center, stations, MAX_STATION_DISTANCE_KM);
-
-	if (nearest === undefined) {
-		return undefined;
-	}
-
-	const { candidate: station } = nearest;
-	const sunshine = findNearest(center, sunshineStations, MAX_SUNSHINE_STATION_DISTANCE_KM);
-
-	return {
-		annualRainfallMm: station.annualRainfallMm,
-		frostDaysPerYear: station.frostDaysPerYear,
-		hotDaysPerYear: station.hotDaysPerYear,
-		meanTemperatureCelsius: station.meanTemperatureCelsius,
-		period: station.period,
-		stationAltitudeM: station.altitudeM,
-		stationDistanceKm: roundKm(nearest.distanceKm),
-		stationName: station.name,
-		sunshineHoursPerYear: sunshine?.candidate.sunshineHoursPerYear,
-		sunshineStationDistanceKm:
-			sunshine === undefined ? undefined : roundKm(sunshine.distanceKm),
-	};
-};
-
-const roundKm = (distanceKm: number) => {
-	return Math.round(distanceKm * 10) / 10;
-};
-
-/*
- * Sheet layout (`;`-separated, UTF-8): a title line, an optional `Statistiques établies sur la
- * période AAAA-AAAA;` line, then the monthly row whose last value is the year. `.` means zero and
- * `-` a missing value.
- */
-const getBlock = (lines: readonly string[], title: string) => {
-	const index = lines.findIndex((line) => {
-		return line.startsWith(title);
-	});
-
-	return index === -1 ? [] : lines.slice(index + 1, index + 3);
-};
-
-const toAnnualValue = (line: string | undefined) => {
-	// Only value rows have an empty (or `Tx`/`Tn` threshold) label, unlike `Données non disponibles;`.
-	const cells = (line ?? "").split(";").map((cell) => {
-		return cell.trim();
-	});
-
-	if (cells[0] !== "" && !THRESHOLD_LABEL_PATTERN.test(cells[0] ?? "")) {
-		return undefined;
-	}
-
-	const annual = cells.at(-2);
-
-	if (annual === ".") {
-		return 0;
-	}
-
-	return annual === undefined || annual === "" || annual === "-" ? undefined : toNumber(annual);
-};
-
-const getAnnualValueOfBlock = (lines: readonly string[], title: string) => {
-	const [first, second] = getBlock(lines, title);
-
-	return toAnnualValue(first?.startsWith("Statistiques") ? second : first);
-};
-
-const getAnnualValueOfRow = (lines: readonly string[], pattern: RegExp) => {
-	return toAnnualValue(
-		lines.find((line) => {
-			return pattern.test(line);
-		}),
-	);
-};
-
-const parseSheet = (
-	text: string,
-	location: Point,
-): { station?: Station; sunshine?: SunshineStation } => {
-	const lines = text.split(LINE_BREAK_PATTERN);
-	const meanTemperatureCelsius = getAnnualValueOfBlock(lines, "Température moyenne (Moyenne");
-
-	const annualRainfallMm = getAnnualValueOfBlock(
-		lines,
-		"Précipitations : Hauteur moyenne mensuelle",
-	);
-
-	const sunshineHoursPerYear = getAnnualValueOfBlock(lines, "Durée d'insolation (Moyenne");
-
-	const sunshine =
-		sunshineHoursPerYear === undefined
-			? {}
-			: { sunshine: { ...location, sunshineHoursPerYear } };
-
-	const period =
-		PERIOD_PATTERN.exec(getBlock(lines, "Température moyenne (Moyenne")[0] ?? "")?.[1] ??
-		DEFAULT_PERIOD;
-
-	if (
-		meanTemperatureCelsius === undefined ||
-		annualRainfallMm === undefined ||
-		Number(period.slice(-4)) < MIN_PERIOD_END_YEAR
-	) {
-		return sunshine;
-	}
-
-	const header =
-		lines.find((line) => {
-			return line.includes("Indicatif");
-		}) ?? "";
-
-	const altitude = ALTITUDE_PATTERN.exec(header)?.[1];
-
-	return {
-		...sunshine,
-		station: {
-			...location,
-			name: header.split("Indicatif")[0]?.replace(TRAILING_SPACES_PATTERN, "") ?? "",
-			altitudeM: altitude === undefined ? undefined : Number(altitude),
-			annualRainfallMm,
-			frostDaysPerYear: getAnnualValueOfRow(lines, FROST_DAYS_PATTERN),
-			hotDaysPerYear: getAnnualValueOfRow(lines, HOT_DAYS_PATTERN),
-			meanTemperatureCelsius,
-			period,
-		},
-	};
-};

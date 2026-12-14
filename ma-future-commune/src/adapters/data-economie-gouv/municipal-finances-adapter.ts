@@ -34,6 +34,56 @@ export class DataEconomieGouvMunicipalFinancesAdapter implements MunicipalFinanc
 		this.getText = getText;
 	}
 
+	/**
+	 * @param department - The 3-character DGFiP department code (`001`, `02A`, `104`).
+	 * @param commune - The 3-digit commune number (`055`); overseas ones repeat the department
+	 *   digit (`411`).
+	 * @returns The INSEE commune code.
+	 */
+	private static toCityCode(department: string, commune: string) {
+		const overseasDepartment = OVERSEAS_DEPARTMENTS[department];
+
+		return overseasDepartment === undefined
+			? `${department.slice(1)}${commune}`
+			: `${overseasDepartment}${commune.slice(1)}`;
+	}
+
+	private static toFinances(
+		row: Record<string, string>,
+		year: number,
+	): MunicipalFinances | undefined {
+		const population = toNumber(row.pop1);
+		const annuityPerResident = toNumber(row.fannu);
+		const debtPerResident = toNumber(row.fdette);
+		const grossSavingsPerResident = toNumber(row.fcaf);
+		const investmentPerResident = toNumber(row.fequip);
+		const operatingExpensePerResident = toNumber(row.fcharge);
+		const operatingIncomePerResident = toNumber(row.fprod);
+
+		if (
+			population === undefined ||
+			annuityPerResident === undefined ||
+			debtPerResident === undefined ||
+			grossSavingsPerResident === undefined ||
+			investmentPerResident === undefined ||
+			operatingExpensePerResident === undefined ||
+			operatingIncomePerResident === undefined
+		) {
+			return undefined;
+		}
+
+		return {
+			annuityPerResident,
+			debtPerResident,
+			grossSavingsPerResident,
+			investmentPerResident,
+			operatingExpensePerResident,
+			operatingIncomePerResident,
+			population,
+			year,
+		};
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getText } = this;
 		const { datasetId, year } = await this.findLatestDataset();
@@ -55,8 +105,12 @@ export class DataEconomieGouvMunicipalFinancesAdapter implements MunicipalFinanc
 				const rows = parseCsv(text.replace(BYTE_ORDER_MARK, ""), ";");
 
 				return rows.flatMap((row) => {
-					const cityCode = toCityCode(row.dep ?? "", row.icom ?? "");
-					const finances = toFinances(row, year);
+					const cityCode = DataEconomieGouvMunicipalFinancesAdapter.toCityCode(
+						row.dep ?? "",
+						row.icom ?? "",
+					);
+
+					const finances = DataEconomieGouvMunicipalFinancesAdapter.toFinances(row, year);
 
 					return finances !== undefined && requested.has(cityCode)
 						? [[cityCode, finances] as const]
@@ -103,50 +157,3 @@ export class DataEconomieGouvMunicipalFinancesAdapter implements MunicipalFinanc
 		}
 	}
 }
-
-/**
- * @param department - The 3-character DGFiP department code (`001`, `02A`, `104`).
- * @param commune - The 3-digit commune number (`055`); overseas ones repeat the department digit
- *   (`411`).
- * @returns The INSEE commune code.
- */
-const toCityCode = (department: string, commune: string) => {
-	const overseasDepartment = OVERSEAS_DEPARTMENTS[department];
-
-	return overseasDepartment === undefined
-		? `${department.slice(1)}${commune}`
-		: `${overseasDepartment}${commune.slice(1)}`;
-};
-
-const toFinances = (row: Record<string, string>, year: number): MunicipalFinances | undefined => {
-	const population = toNumber(row.pop1);
-	const annuityPerResident = toNumber(row.fannu);
-	const debtPerResident = toNumber(row.fdette);
-	const grossSavingsPerResident = toNumber(row.fcaf);
-	const investmentPerResident = toNumber(row.fequip);
-	const operatingExpensePerResident = toNumber(row.fcharge);
-	const operatingIncomePerResident = toNumber(row.fprod);
-
-	if (
-		population === undefined ||
-		annuityPerResident === undefined ||
-		debtPerResident === undefined ||
-		grossSavingsPerResident === undefined ||
-		investmentPerResident === undefined ||
-		operatingExpensePerResident === undefined ||
-		operatingIncomePerResident === undefined
-	) {
-		return undefined;
-	}
-
-	return {
-		annuityPerResident,
-		debtPerResident,
-		grossSavingsPerResident,
-		investmentPerResident,
-		operatingExpensePerResident,
-		operatingIncomePerResident,
-		population,
-		year,
-	};
-};
