@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { Rents } from "../../hexagon";
-import { DataGouvRentsAdapter } from "./rents-adapter";
+import { DataGouvRentsAdapter } from "./data-gouv-rents-adapter";
 
 const row = (cityCode: string, rent: number, type: string, count: number) => {
 	return { INSEE_C: cityCode, loypredm2: rent, nbobs_com: count, TYPPRED: type };

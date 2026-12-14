@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { City } from "../../hexagon/domain/city";
-import { GeoApiGouvCityDirectoryAdapter } from "./city-directory-adapter";
+import { GeoApiGouvCityDirectoryAdapter } from "./geo-api-gouv-city-directory-adapter";
 
 describe("geoApiGouvCityDirectory with a stubbed API", () => {
 	test("should map communes of all sizes and fetch them once", async () => {

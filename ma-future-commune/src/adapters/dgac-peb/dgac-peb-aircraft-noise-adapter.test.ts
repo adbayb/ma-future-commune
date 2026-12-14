@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import type { GetJson } from "../http";
-import { DgacPebAircraftNoiseAdapter } from "./aircraft-noise-adapter";
+import { DgacPebAircraftNoiseAdapter } from "./dgac-peb-aircraft-noise-adapter";
 
 // Lambert-93 square of 2 km around the Agen airport reference point (about 0.59 E, 44.17 N).
 const toSquare = (x: number, y: number, half: number) => {

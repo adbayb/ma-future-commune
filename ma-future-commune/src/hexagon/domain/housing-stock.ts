@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /** Dwellings counted by the census. */
 export class HousingStock {

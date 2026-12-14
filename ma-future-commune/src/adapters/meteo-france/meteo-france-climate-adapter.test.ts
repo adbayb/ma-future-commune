@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { Climate } from "../../hexagon/domain/climate";
 import type { GetJson, GetText } from "../http";
-import { MeteoFranceClimateAdapter } from "./climate-adapter";
+import { MeteoFranceClimateAdapter } from "./meteo-france-climate-adapter";
 
 /*
  * Trimmed from the real sheets FICHECLIM_75114001.data (1991-2020, with sunshine) and

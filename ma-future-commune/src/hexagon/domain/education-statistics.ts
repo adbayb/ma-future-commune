@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /** Highest diploma of the population aged 15 or more out of school, as head counts. */
 export class EducationStatistics {

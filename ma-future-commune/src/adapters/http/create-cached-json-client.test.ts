@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createCachedJsonClient } from "./cached-json-client";
+import { createCachedJsonClient } from "./create-cached-json-client";
 
 const URL = "https://example.test/communes?code=44109";
 const CHECKPOINT_KEY = createHash("sha256").update(URL).digest("hex");

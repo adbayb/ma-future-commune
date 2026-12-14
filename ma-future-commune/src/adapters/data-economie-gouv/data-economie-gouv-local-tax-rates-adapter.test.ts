@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { LocalTaxRates } from "../../hexagon/domain/local-tax-rates";
-import { DataEconomieGouvLocalTaxRatesAdapter } from "./local-tax-rates-adapter";
+import { DataEconomieGouvLocalTaxRatesAdapter } from "./data-economie-gouv-local-tax-rates-adapter";
 
 describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
 	test("should query the rates of the latest fiscal year", async () => {

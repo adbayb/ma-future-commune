@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
-import { createMelodiFileSource } from "./melodi-file-source";
+import { createMelodiFileSource } from "./create-melodi-file-source";
 
 const CATALOG = {
 	product: [

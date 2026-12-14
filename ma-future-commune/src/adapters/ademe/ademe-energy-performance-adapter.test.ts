@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { EnergyPerformance } from "../../hexagon/domain/energy-performance";
-import { AdemeEnergyPerformanceAdapter } from "./energy-performance-adapter";
+import { AdemeEnergyPerformanceAdapter } from "./ademe-energy-performance-adapter";
 
 describe("ademeEnergyPerformance with a stubbed API", () => {
 	test("should aggregate the diagnostics per class and sum the arrondissements", async () => {

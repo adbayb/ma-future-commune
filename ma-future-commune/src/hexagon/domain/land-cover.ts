@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 export class LandCover {
 	/** Hectares of agricultural areas (arable land, permanent crops, pastures). */

@@ -12,7 +12,7 @@ export { EducationStatistics } from "./domain/education-statistics";
 export { EmploymentStatistics } from "./domain/employment-statistics";
 export { EnergyPerformance } from "./domain/energy-performance";
 export { HousingStock } from "./domain/housing-stock";
-export type { HousingZone } from "./domain/housing-zoning";
+export type { HousingZone } from "./domain/housing-zone";
 export { IncomeStatistics } from "./domain/income-statistics";
 export { LandCover } from "./domain/land-cover";
 export { LandSales } from "./domain/land-sales";

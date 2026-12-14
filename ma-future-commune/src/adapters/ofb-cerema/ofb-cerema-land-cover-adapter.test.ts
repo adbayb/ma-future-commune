@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { LandCover } from "../../hexagon/domain/land-cover";
-import { OfbCeremaLandCoverAdapter } from "./land-cover-adapter";
+import { OfbCeremaLandCoverAdapter } from "./ofb-cerema-land-cover-adapter";
 
 // Real rows of the OFB geoserver (WFS as CSV): overseas communes have no area.
 const LAND_COVER_CSV = `FID,insee_com,s1,s2,s3,s4,s5,id

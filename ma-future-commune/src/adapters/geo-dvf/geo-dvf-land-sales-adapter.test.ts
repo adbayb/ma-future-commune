@@ -2,7 +2,7 @@ import { gzipSync, strToU8 } from "fflate";
 import { describe, expect, test, vi } from "vitest";
 import { LandSales } from "../../hexagon/domain/land-sales";
 import { HttpError } from "../http";
-import { GeoDvfLandSalesAdapter } from "./land-sales-adapter";
+import { GeoDvfLandSalesAdapter } from "./geo-dvf-land-sales-adapter";
 
 const CSV = [
 	"code_commune,id_mutation,nature_mutation,valeur_fonciere,id_parcelle,surface_terrain,code_nature_culture,type_local",

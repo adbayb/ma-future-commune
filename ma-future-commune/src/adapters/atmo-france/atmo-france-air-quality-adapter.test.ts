@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { AirQuality } from "../../hexagon/domain/air-quality";
-import { AtmoFranceAirQualityAdapter } from "./air-quality-adapter";
+import { AtmoFranceAirQualityAdapter } from "./atmo-france-air-quality-adapter";
 
 const BAD_DAY_INDEX = new Map([
 	[1, 1],

@@ -1,7 +1,7 @@
 import type { AircraftNoise } from "../../domain/aircraft-noise";
 import type { CityBenchmark } from "../../domain/city-score";
 import type { Climate } from "../../domain/climate";
-import type { HousingZone } from "../../domain/housing-zoning";
+import type { HousingZone } from "../../domain/housing-zone";
 import type { LocalServices } from "../../domain/local-services";
 import type { MedicalAccess } from "../../domain/medical-access";
 import type { MunicipalFinances } from "../../domain/municipal-finances";

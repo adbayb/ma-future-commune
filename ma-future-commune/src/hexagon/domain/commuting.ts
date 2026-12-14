@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /**
  * Home-to-work commuting of the employed residents aged 15 or more (census definition), as head

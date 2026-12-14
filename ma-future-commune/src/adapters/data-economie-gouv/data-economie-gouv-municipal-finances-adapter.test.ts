@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { MunicipalFinances } from "../../hexagon/domain/municipal-finances";
-import { DataEconomieGouvMunicipalFinancesAdapter } from "./municipal-finances-adapter";
+import { DataEconomieGouvMunicipalFinancesAdapter } from "./data-economie-gouv-municipal-finances-adapter";
 
 const CSV = `﻿an;dep;icom;pop1;fprod;fcharge;fcaf;fdette;fannu;fequip
 2025;021;011;81;845.46;781.68;82.47;6.54;0.0;533.48

@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
 import { Transport } from "../../hexagon/domain/transport";
-import { SncfTransportAdapter } from "./transport-adapter";
+import { SncfTransportAdapter } from "./sncf-transport-adapter";
 
 describe(SncfTransportAdapter, () => {
 	test("should match future train services to communes and exclude buses and expired services", async () => {

@@ -1,4 +1,4 @@
-export { createCachedJsonClient } from "./cached-json-client";
+export { createCachedJsonClient } from "./create-cached-json-client";
 export type { GetBytes, GetJson, GetText, HttpClientOptions } from "./http-client";
 
 export {

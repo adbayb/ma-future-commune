@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
 import { MedicalAccess } from "../../hexagon/domain/medical-access";
-import { DreesMedicalAccessAdapter } from "./medical-access-adapter";
+import { DreesMedicalAccessAdapter } from "./drees-medical-access-adapter";
 
 const ATTACHMENT_URL =
 	"https://data.drees.solidarites-sante.gouv.fr/api/explore/v2.1/catalog/datasets/530_l-accessibilite-potentielle-localisee-apl/attachments/indicateur_d_apl_aux_medecins_generalistes_xlsx";

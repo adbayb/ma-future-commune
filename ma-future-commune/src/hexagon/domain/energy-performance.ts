@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /**
  * Energy performance diagnostics (DPE) of existing homes in a commune, since July 2021.

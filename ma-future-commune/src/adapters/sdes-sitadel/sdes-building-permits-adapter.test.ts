@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { SdesBuildingPermitsAdapter } from "./building-permits-adapter";
+import { SdesBuildingPermitsAdapter } from "./sdes-building-permits-adapter";
 
 const HEADER = '"ANNEE";"MOIS";"CODE_INSEE";"TYPE_LGT";"LOG_AUT";"LOG_COM";"SDP_AUT";"SDP_COM"';
 

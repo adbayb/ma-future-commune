@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /** Labour force aged 15 to 64, as head counts (census definition). */
 export class EmploymentStatistics {

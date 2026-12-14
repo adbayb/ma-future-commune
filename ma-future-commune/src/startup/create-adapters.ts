@@ -1,18 +1,28 @@
-import { AdemeEnergyPerformanceAdapter } from "../adapters/ademe/energy-performance-adapter";
-import { ArcepBroadbandCoverageAdapter } from "../adapters/arcep/broadband-coverage-adapter";
-import { AtmoFranceAirQualityAdapter } from "../adapters/atmo-france/air-quality-adapter";
-import { CeremaDv3fRealEstatePricesAdapter } from "../adapters/cerema-dv3f/real-estate-prices-adapter";
-import { DataEconomieGouvDevelopmentTaxAdapter } from "../adapters/data-economie-gouv/development-tax-adapter";
-import { DataEconomieGouvLocalTaxRatesAdapter } from "../adapters/data-economie-gouv/local-tax-rates-adapter";
-import { DataEconomieGouvMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/municipal-finances-adapter";
-import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/school-offer-adapter";
-import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/crime-statistics-adapter";
-import { DataGouvHousingZoningAdapter } from "../adapters/data-gouv-tabular/housing-zoning-adapter";
-import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/rents-adapter";
-import { DgacPebAircraftNoiseAdapter } from "../adapters/dgac-peb/aircraft-noise-adapter";
-import { DreesMedicalAccessAdapter } from "../adapters/drees/medical-access-adapter";
-import { FakeCityDataLookupAdapter } from "../adapters/fake/city-data-lookup";
-import { FakeCityDirectoryAdapter } from "../adapters/fake/city-directory-adapter";
+import { AdemeEnergyPerformanceAdapter } from "../adapters/ademe/ademe-energy-performance-adapter";
+import { ArcepBroadbandCoverageAdapter } from "../adapters/arcep/arcep-broadband-coverage-adapter";
+import { AtmoFranceAirQualityAdapter } from "../adapters/atmo-france/atmo-france-air-quality-adapter";
+import { CeremaDv3fRealEstatePricesAdapter } from "../adapters/cerema-dv3f/cerema-dv3f-real-estate-prices-adapter";
+import { DataEconomieGouvDevelopmentTaxAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-development-tax-adapter";
+import { DataEconomieGouvLocalTaxRatesAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-local-tax-rates-adapter";
+import { DataEconomieGouvMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/data-economie-gouv-municipal-finances-adapter";
+import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/data-education-gouv-school-offer-adapter";
+import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/data-gouv-crime-statistics-adapter";
+import { DataGouvHousingZoningAdapter } from "../adapters/data-gouv-tabular/data-gouv-housing-zoning-adapter";
+import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/data-gouv-rents-adapter";
+import { DgacPebAircraftNoiseAdapter } from "../adapters/dgac-peb/dgac-peb-aircraft-noise-adapter";
+import { DreesMedicalAccessAdapter } from "../adapters/drees/drees-medical-access-adapter";
+import { FakeCityDataLookupAdapter } from "../adapters/fake/fake-city-data-lookup-adapter";
+import { FakeCityDirectoryAdapter } from "../adapters/fake/fake-city-directory-adapter";
+import { SAMPLE_AIR_QUALITY } from "../adapters/fake/sample-air-quality";
+import { SAMPLE_AIRCRAFT_NOISE } from "../adapters/fake/sample-aircraft-noise";
+import { SAMPLE_BUILDING_PERMITS } from "../adapters/fake/sample-building-permits";
+import { SAMPLE_CLIMATE } from "../adapters/fake/sample-climate";
+import { SAMPLE_COMMUTING } from "../adapters/fake/sample-commuting";
+import { SAMPLE_ENERGY_PERFORMANCE } from "../adapters/fake/sample-energy-performance";
+import { SAMPLE_LAND_COVER } from "../adapters/fake/sample-land-cover";
+import { SAMPLE_MEDICAL_ACCESS } from "../adapters/fake/sample-medical-access";
+import { SAMPLE_MUNICIPAL_FINANCES } from "../adapters/fake/sample-municipal-finances";
+import { SAMPLE_PRESIDENTIAL_ELECTION } from "../adapters/fake/sample-presidential-election";
 import {
 	SAMPLE_AGE_STRUCTURE,
 	SAMPLE_BROADBAND_COVERAGE,
@@ -34,20 +44,10 @@ import {
 	SAMPLE_SCHOOL_OFFER,
 	SAMPLE_TRANSPORT,
 } from "../adapters/fake/samples";
-import { SAMPLE_AIR_QUALITY } from "../adapters/fake/samples-air-quality";
-import { SAMPLE_AIRCRAFT_NOISE } from "../adapters/fake/samples-aircraft-noise";
-import { SAMPLE_BUILDING_PERMITS } from "../adapters/fake/samples-building-permits";
-import { SAMPLE_CLIMATE } from "../adapters/fake/samples-climate";
-import { SAMPLE_COMMUTING } from "../adapters/fake/samples-commuting";
-import { SAMPLE_ENERGY_PERFORMANCE } from "../adapters/fake/samples-energy-performance";
-import { SAMPLE_LAND_COVER } from "../adapters/fake/samples-land-cover";
-import { SAMPLE_MEDICAL_ACCESS } from "../adapters/fake/samples-medical-access";
-import { SAMPLE_MUNICIPAL_FINANCES } from "../adapters/fake/samples-municipal-finances";
-import { SAMPLE_PRESIDENTIAL_ELECTION } from "../adapters/fake/samples-presidential-election";
-import { GeoApiGouvCityDirectoryAdapter } from "../adapters/geo-api-gouv/city-directory-adapter";
-import { GeoDvfLandSalesAdapter } from "../adapters/geo-dvf/land-sales-adapter";
-import { GeoportailUrbanismePlanningDocumentAdapter } from "../adapters/geoportail-urbanisme/planning-document-adapter";
-import { GeorisquesNaturalRisksAdapter } from "../adapters/georisques/natural-risks-adapter";
+import { GeoApiGouvCityDirectoryAdapter } from "../adapters/geo-api-gouv/geo-api-gouv-city-directory-adapter";
+import { GeoDvfLandSalesAdapter } from "../adapters/geo-dvf/geo-dvf-land-sales-adapter";
+import { GeoportailUrbanismePlanningDocumentAdapter } from "../adapters/geoportail-urbanisme/geoportail-urbanisme-planning-document-adapter";
+import { GeorisquesNaturalRisksAdapter } from "../adapters/georisques/georisques-natural-risks-adapter";
 import {
 	createBytesClient,
 	createCachedJsonClient,
@@ -55,21 +55,21 @@ import {
 	createTextClient,
 } from "../adapters/http";
 import type { HttpClientOptions } from "../adapters/http";
-import { IleDeFranceMobilitesTransportAdapter } from "../adapters/ile-de-france-mobilites/transport-adapter";
-import { InseeMelodiAgeStructureAdapter } from "../adapters/insee-melodi/age-structure-adapter";
-import { InseeMelodiCommutingAdapter } from "../adapters/insee-melodi/commuting-adapter";
-import { InseeMelodiEducationStatisticsAdapter } from "../adapters/insee-melodi/education-statistics-adapter";
-import { InseeMelodiEmploymentStatisticsAdapter } from "../adapters/insee-melodi/employment-statistics-adapter";
-import { InseeMelodiHousingStockAdapter } from "../adapters/insee-melodi/housing-stock-adapter";
-import { InseeMelodiIncomeStatisticsAdapter } from "../adapters/insee-melodi/income-statistics-adapter";
-import { InseeMelodiLocalServicesAdapter } from "../adapters/insee-melodi/local-services-adapter";
-import { createMelodiFileSource } from "../adapters/insee-melodi/melodi-file-source";
-import { InseeMelodiPopulationHistoryAdapter } from "../adapters/insee-melodi/population-history-adapter";
-import { MeteoFranceClimateAdapter } from "../adapters/meteo-france/climate-adapter";
-import { MinistereInterieurPresidentialElectionAdapter } from "../adapters/ministere-interieur/presidential-election-adapter";
-import { OfbCeremaLandCoverAdapter } from "../adapters/ofb-cerema/land-cover-adapter";
-import { SdesBuildingPermitsAdapter } from "../adapters/sdes-sitadel/building-permits-adapter";
-import { SncfTransportAdapter } from "../adapters/sncf/transport-adapter";
+import { IleDeFranceMobilitesTransportAdapter } from "../adapters/ile-de-france-mobilites/ile-de-france-mobilites-transport-adapter";
+import { createMelodiFileSource } from "../adapters/insee-melodi/create-melodi-file-source";
+import { InseeMelodiAgeStructureAdapter } from "../adapters/insee-melodi/insee-melodi-age-structure-adapter";
+import { InseeMelodiCommutingAdapter } from "../adapters/insee-melodi/insee-melodi-commuting-adapter";
+import { InseeMelodiEducationStatisticsAdapter } from "../adapters/insee-melodi/insee-melodi-education-statistics-adapter";
+import { InseeMelodiEmploymentStatisticsAdapter } from "../adapters/insee-melodi/insee-melodi-employment-statistics-adapter";
+import { InseeMelodiHousingStockAdapter } from "../adapters/insee-melodi/insee-melodi-housing-stock-adapter";
+import { InseeMelodiIncomeStatisticsAdapter } from "../adapters/insee-melodi/insee-melodi-income-statistics-adapter";
+import { InseeMelodiLocalServicesAdapter } from "../adapters/insee-melodi/insee-melodi-local-services-adapter";
+import { InseeMelodiPopulationHistoryAdapter } from "../adapters/insee-melodi/insee-melodi-population-history-adapter";
+import { MeteoFranceClimateAdapter } from "../adapters/meteo-france/meteo-france-climate-adapter";
+import { MinistereInterieurPresidentialElectionAdapter } from "../adapters/ministere-interieur/ministere-interieur-presidential-election-adapter";
+import { OfbCeremaLandCoverAdapter } from "../adapters/ofb-cerema/ofb-cerema-land-cover-adapter";
+import { SdesBuildingPermitsAdapter } from "../adapters/sdes-sitadel/sdes-building-permits-adapter";
+import { SncfTransportAdapter } from "../adapters/sncf/sncf-transport-adapter";
 import type { GetCityProfiles } from "../hexagon";
 
 type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];

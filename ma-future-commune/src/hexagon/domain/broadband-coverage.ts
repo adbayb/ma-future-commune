@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 export class BroadbandCoverage {
 	/** ISO date (`YYYY-MM-DD`) of the observation. */

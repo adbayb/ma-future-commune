@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { HttpError, HttpTransportError } from "../http";
-import { GeorisquesNaturalRisksAdapter } from "./natural-risks-adapter";
+import { GeorisquesNaturalRisksAdapter } from "./georisques-natural-risks-adapter";
 
 const stubClayRisk = (clayRisk: Record<string, unknown>) => {
 	// Every endpoint gets the same body: only the risk report carries `risquesNaturels`.

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { PresidentialElection } from "../../hexagon/domain/presidential-election";
-import { MinistereInterieurPresidentialElectionAdapter } from "./presidential-election-adapter";
+import { MinistereInterieurPresidentialElectionAdapter } from "./ministere-interieur-presidential-election-adapter";
 
 const HEADER =
 	"Code du département;Libellé du département;Code de la commune;Libellé de la commune;Etat saisie;Inscrits;Abstentions;% Abs/Ins;Votants;% Vot/Ins;Blancs;% Blancs/Ins;% Blancs/Vot;Nuls;% Nuls/Ins;% Nuls/Vot;Exprimés;% Exp/Ins;% Exp/Vot";

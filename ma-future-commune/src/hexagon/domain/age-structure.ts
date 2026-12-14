@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /** Population by age group at the census, as head counts. The groups add up to the population. */
 export class AgeStructure {

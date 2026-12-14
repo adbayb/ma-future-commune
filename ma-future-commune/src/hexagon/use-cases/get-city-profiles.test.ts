@@ -1,6 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { FakeCityDataLookupAdapter } from "../../adapters/fake/city-data-lookup";
-import { FakeCityDirectoryAdapter } from "../../adapters/fake/city-directory-adapter";
+import { FakeCityDataLookupAdapter } from "../../adapters/fake/fake-city-data-lookup-adapter";
+import { FakeCityDirectoryAdapter } from "../../adapters/fake/fake-city-directory-adapter";
+import { SAMPLE_AIR_QUALITY } from "../../adapters/fake/sample-air-quality";
+import { SAMPLE_AIRCRAFT_NOISE } from "../../adapters/fake/sample-aircraft-noise";
+import { SAMPLE_BUILDING_PERMITS } from "../../adapters/fake/sample-building-permits";
+import { SAMPLE_CLIMATE } from "../../adapters/fake/sample-climate";
+import { SAMPLE_COMMUTING } from "../../adapters/fake/sample-commuting";
+import { SAMPLE_ENERGY_PERFORMANCE } from "../../adapters/fake/sample-energy-performance";
+import { SAMPLE_LAND_COVER } from "../../adapters/fake/sample-land-cover";
+import { SAMPLE_MEDICAL_ACCESS } from "../../adapters/fake/sample-medical-access";
+import { SAMPLE_MUNICIPAL_FINANCES } from "../../adapters/fake/sample-municipal-finances";
+import { SAMPLE_PRESIDENTIAL_ELECTION } from "../../adapters/fake/sample-presidential-election";
 import {
 	SAMPLE_AGE_STRUCTURE,
 	SAMPLE_BROADBAND_COVERAGE,
@@ -21,16 +31,6 @@ import {
 	SAMPLE_RENTS,
 	SAMPLE_SCHOOL_OFFER,
 } from "../../adapters/fake/samples";
-import { SAMPLE_AIR_QUALITY } from "../../adapters/fake/samples-air-quality";
-import { SAMPLE_AIRCRAFT_NOISE } from "../../adapters/fake/samples-aircraft-noise";
-import { SAMPLE_BUILDING_PERMITS } from "../../adapters/fake/samples-building-permits";
-import { SAMPLE_CLIMATE } from "../../adapters/fake/samples-climate";
-import { SAMPLE_COMMUTING } from "../../adapters/fake/samples-commuting";
-import { SAMPLE_ENERGY_PERFORMANCE } from "../../adapters/fake/samples-energy-performance";
-import { SAMPLE_LAND_COVER } from "../../adapters/fake/samples-land-cover";
-import { SAMPLE_MEDICAL_ACCESS } from "../../adapters/fake/samples-medical-access";
-import { SAMPLE_MUNICIPAL_FINANCES } from "../../adapters/fake/samples-municipal-finances";
-import { SAMPLE_PRESIDENTIAL_ELECTION } from "../../adapters/fake/samples-presidential-election";
 import { City } from "../domain/city";
 import { CrimeStatistics } from "../domain/crime-statistics";
 import { GetCityProfiles } from "./get-city-profiles";

@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { Commuting } from "../../hexagon/domain/commuting";
-import { InseeMelodiCommutingAdapter } from "./commuting-adapter";
+import { InseeMelodiCommutingAdapter } from "./insee-melodi-commuting-adapter";
 import type { MelodiObservation, MelodiSource } from "./melodi";
 
 // Real 2023 values of Nantes (44109), as published in DS_RP_NAVETTES_PRINC.

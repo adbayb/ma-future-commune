@@ -1,4 +1,4 @@
-import { toPercentage } from "./percentage";
+import { toPercentage } from "./to-percentage";
 
 /**
  * Daily ATMO air quality index of a commune over a calendar year (1 good, 2 average, 3 degraded, 4

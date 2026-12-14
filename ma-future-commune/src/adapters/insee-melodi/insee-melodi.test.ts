@@ -1,9 +1,9 @@
 import { describe, expect, test, vi } from "vitest";
 import { EducationStatistics } from "../../hexagon/domain/education-statistics";
 import { IncomeStatistics } from "../../hexagon/domain/income-statistics";
-import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
-import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
-import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
+import { InseeMelodiEducationStatisticsAdapter } from "./insee-melodi-education-statistics-adapter";
+import { InseeMelodiHousingStockAdapter } from "./insee-melodi-housing-stock-adapter";
+import { InseeMelodiIncomeStatisticsAdapter } from "./insee-melodi-income-statistics-adapter";
 import type { MelodiObservation, MelodiSource } from "./melodi";
 
 const observation = (

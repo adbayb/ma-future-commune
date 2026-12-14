@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { GeorisquesNaturalRisksAdapter } from "../../adapters/georisques/natural-risks-adapter";
+import { GeorisquesNaturalRisksAdapter } from "../../adapters/georisques/georisques-natural-risks-adapter";
 import { HttpError } from "../../adapters/http";
 import { createFakeAdapters } from "../create-adapters";
 import {

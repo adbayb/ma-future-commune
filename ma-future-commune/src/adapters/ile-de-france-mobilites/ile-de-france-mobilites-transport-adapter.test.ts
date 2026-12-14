@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { Transport } from "../../hexagon/domain/transport";
-import { IleDeFranceMobilitesTransportAdapter } from "./transport-adapter";
+import { IleDeFranceMobilitesTransportAdapter } from "./ile-de-france-mobilites-transport-adapter";
 
 describe("ileDeFranceMobilitesTransport", () => {
 	test("should group rail stops and locate planned stations by commune", async () => {

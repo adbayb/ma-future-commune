@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { PlanningDocument } from "../../hexagon/domain/planning-document";
 import { createJsonClient, HttpError } from "../http";
-import { GeoportailUrbanismePlanningDocumentAdapter } from "./planning-document-adapter";
+import { GeoportailUrbanismePlanningDocumentAdapter } from "./geoportail-urbanisme-planning-document-adapter";
 
 const missingGrid = (grid: string) => {
 	return {
