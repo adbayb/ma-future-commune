@@ -233,6 +233,7 @@ jobs:
             group: github-pages
             cancel-in-progress: false
         permissions:
+            actions: read
             contents: read
             id-token: write
             pages: write
@@ -275,6 +276,23 @@ jobs:
                   # Unique per attempt: re-runs keep earlier artifacts, and deploy-pages rejects duplicate names.
                   name: github-pages-${{ github.run_attempt }}
                   path: ma-future-commune/dist
+            - name: Wait for the Pages artifact to be listed
+              env:
+                  ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+              run: |
+                  # A large artifact can take a few seconds to show up in the run's artifact list:
+                  # deploy-pages then fails with 'No artifacts named ...' although the upload succeeded.
+                  for attempt in $(seq 1 18); do
+                    count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq "[.artifacts[] | select(.name == \"$ARTIFACT_NAME\")] | length")
+                    if [ "$count" = "1" ]; then
+                      echo "Artifact $ARTIFACT_NAME listed after $attempt check(s)."
+                      sleep 30
+                      exit 0
+                    fi
+                    sleep 10
+                  done
+                  echo "Artifact $ARTIFACT_NAME is still not listed after 3 minutes." >&2
+                  exit 1
             - name: Deploy to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
