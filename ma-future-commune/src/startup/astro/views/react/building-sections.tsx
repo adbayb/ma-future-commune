@@ -1,4 +1,4 @@
-import { Callout, Card, Grid, Progress, Stack, Typography } from "@adbayb/design-system";
+import { Callout, Card, Grid, Progress, Stack, Table, Typography } from "@adbayb/design-system";
 import { useContext } from "react";
 import type { GetCityProfilesPort, HousingZone } from "../../../../hexagon";
 import {
@@ -7,7 +7,6 @@ import {
 	NationalMediansContext,
 	UNAVAILABLE_LABEL,
 	CellComparison,
-	ScrollableTable,
 } from "./data-display";
 import {
 	formatArea,
@@ -213,7 +212,7 @@ export const Services = ({ broadband, localServices, population }: ServicesProps
 				</Typography>
 			) : (
 				<>
-					<ScrollableTable
+					<Table
 						columns={[
 							{
 								key: "label",
@@ -480,7 +479,7 @@ export const Safety = ({ crime }: { crime: CrimeOutput }) => {
 			alignItems="stretch"
 			gap={8}
 		>
-			<ScrollableTable
+			<Table
 				columns={[
 					{
 						key: "label",

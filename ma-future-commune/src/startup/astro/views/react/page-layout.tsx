@@ -2,6 +2,7 @@ import {
 	Box,
 	Callout,
 	DesignSystemProvider,
+	Image,
 	Link,
 	Page,
 	Stack,
@@ -45,12 +46,11 @@ export const PageLayout = ({
 							display="flex"
 							gap={2}
 						>
-							<img
-								alt=""
-								height="24"
-								src={toHref(baseUrl, "favicon.svg")}
-								style={{ height: 24, width: 24 }}
-								width="24"
+							<Image
+								accessibilityLabel=""
+								height={24}
+								source={toHref(baseUrl, "favicon.svg")}
+								width={24}
 							/>
 							<Link
 								hasTrailingIcon={false}
@@ -119,11 +119,7 @@ export const PageLayout = ({
 									)}. Les années de référence varient selon les sources.`}
 								</Typography>
 							)}
-							<Box
-								as="p"
-								color="foregroundSecondary"
-								fontSize="sm"
-							>
+							<Typography variant="caption">
 								Ce projet est ouvert aux contributions :{" "}
 								<Link
 									href={REPOSITORY_URL}
@@ -131,7 +127,7 @@ export const PageLayout = ({
 								>
 									proposez une amélioration sur GitHub
 								</Link>
-							</Box>
+							</Typography>
 						</Stack>
 					</Box>
 				</Stack>

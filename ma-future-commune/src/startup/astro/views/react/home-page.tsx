@@ -128,7 +128,6 @@ export const HomePage = ({
 								display="flex"
 								flexWrap="wrap"
 								gap={4}
-								unsafe_style={{ listStyle: "none", margin: 0, padding: 0 }}
 							>
 								<Box as="li">
 									<Typography

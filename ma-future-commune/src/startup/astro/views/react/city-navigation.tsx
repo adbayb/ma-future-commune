@@ -1,4 +1,4 @@
-import { Box, Link } from "@adbayb/design-system";
+import { Box, Disclosure, Link } from "@adbayb/design-system";
 
 const THEMES = [
 	{ id: "marche-immobilier", label: "Marché immobilier" },
@@ -54,28 +54,18 @@ export const CityNavigation = () => {
 			>
 				{getLinks()}
 			</Box>
-			<Box
-				as="details"
-				data-toc-menu=""
-			>
-				<Box
-					as="summary"
-					color="foregroundPrimary"
-					cursor="pointer"
-					fontWeight="semibold"
-					paddingVertical={1}
-				>
-					Sommaire
-				</Box>
-				<Box
-					display="flex"
-					flexDirection="column"
-					gap={3}
-					paddingTop={2}
-					unsafe_style={{ maxHeight: "60vh", overflowY: "auto" }}
-				>
-					{getLinks()}
-				</Box>
+			<Box data-toc-menu="">
+				<Disclosure title="Sommaire">
+					<Box
+						display="flex"
+						flexDirection="column"
+						gap={3}
+						paddingTop={2}
+						unsafe_style={{ maxHeight: "60vh", overflowY: "auto" }}
+					>
+						{getLinks()}
+					</Box>
+				</Disclosure>
 			</Box>
 		</Box>
 	);

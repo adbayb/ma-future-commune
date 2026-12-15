@@ -8,38 +8,19 @@ import type { SearchIndex } from "./search-index";
 const MAX_SUGGESTIONS = 30;
 const IDLE_LOAD_DELAY_MS = 1000;
 
-// The card eyebrow already names the field: keep the label for assistive technologies only.
-const VISUALLY_HIDDEN = {
-	border: 0,
-	clip: "rect(0 0 0 0)",
-	height: 1,
-	margin: -1,
-	overflow: "hidden",
-	padding: 0,
-	position: "absolute",
-	whiteSpace: "nowrap",
-	width: 1,
-} as const;
-
 type CitySearchProps = {
 	baseUrl: string;
 	options: { label: string; value: string }[];
 	placeholder?: string;
-	/**
-	 * Fetch the full index once the browser is idle (home) rather than on first focus only (city
-	 * pages).
-	 */
-	shouldLoadWhenIdle?: boolean;
 };
 
 export const CitySearch = ({
 	baseUrl,
 	options: initialOptions,
 	placeholder = "Nom de la commune, par exemple Nantes",
-	shouldLoadWhenIdle = true,
 }: CitySearchProps) => {
 	const [options, setOptions] = useState(initialOptions);
-	const [selectedCity, setSelectedCity] = useState("");
+	const [isLoading, setIsLoading] = useState(true);
 	const hasRequestedIndex = useRef(false);
 
 	/*
@@ -64,13 +45,11 @@ export const CitySearch = ({
 			// Keep the largest communes: the search still works for them, and the browse page lists all.
 			hasRequestedIndex.current = false;
 		}
+
+		setIsLoading(false);
 	}, [baseUrl]);
 
 	useEffect(() => {
-		if (!shouldLoadWhenIdle) {
-			return;
-		}
-
 		const timeout = setTimeout(() => {
 			void loadIndex();
 		}, IDLE_LOAD_DELAY_MS);
@@ -78,33 +57,25 @@ export const CitySearch = ({
 		return () => {
 			clearTimeout(timeout);
 		};
-	}, [loadIndex, shouldLoadWhenIdle]);
+	}, [loadIndex]);
 
 	return (
 		<DesignSystemProvider language="fr">
-			<Box
-				id={SEARCH_ID}
-				onFocus={() => {
-					void loadIndex();
-				}}
-			>
-				<label
-					htmlFor="commune-select"
-					style={VISUALLY_HIDDEN}
-				>
-					Rechercher une commune
-				</label>
+			<Box id={SEARCH_ID}>
 				<Combobox
 					id="commune-select"
+					accessibilityLabel="Rechercher une commune"
+					isLoading={isLoading}
 					maxVisibleOptions={MAX_SUGGESTIONS}
 					onChange={(href) => {
-						setSelectedCity(href);
 						// Picking a commune is an explicit choice: go straight to its page.
 						globalThis.location.assign(href);
 					}}
+					onOpen={() => {
+						void loadIndex();
+					}}
 					options={options}
 					placeholder={placeholder}
-					value={selectedCity}
 				/>
 			</Box>
 		</DesignSystemProvider>

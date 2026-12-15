@@ -9,6 +9,7 @@ import {
 	PageHeader,
 	Progress,
 	Stack,
+	Table,
 	Typography,
 } from "@adbayb/design-system";
 import type { BadgeProps } from "@adbayb/design-system";
@@ -27,7 +28,6 @@ import {
 	LabeledBlock,
 	ScoreFigure,
 	UNAVAILABLE_LABEL,
-	ScrollableTable,
 } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import {
@@ -782,7 +782,7 @@ const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 			alignItems="stretch"
 			gap={8}
 		>
-			<ScrollableTable
+			<Table
 				columns={[
 					{
 						key: "label",
@@ -1011,7 +1011,7 @@ const PriceHistory = ({
 				})}
 			</Grid>
 			{sales.length > 0 && (
-				<ScrollableTable
+				<Table
 					columns={[
 						{
 							key: "year",
@@ -1040,7 +1040,7 @@ const PriceHistory = ({
 				/>
 			)}
 			{rentHistory.length > 0 && (
-				<ScrollableTable
+				<Table
 					columns={[
 						{
 							key: "year",
@@ -1288,7 +1288,7 @@ const NaturalRisks = ({
 			</Grid>
 			{naturalRisks.naturalDisasterEvents !== undefined &&
 				naturalRisks.naturalDisasterEvents.length > 0 && (
-					<ScrollableTable
+					<Table
 						columns={[
 							{
 								key: "date",

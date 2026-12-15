@@ -1,6 +1,6 @@
-import { Callout, Grid, Stack, Typography } from "@adbayb/design-system";
+import { Callout, Grid, Stack, Table, Typography } from "@adbayb/design-system";
 import type { GetCityProfilesPort } from "../../../../hexagon";
-import { DataSubSection, KeyFigure, LabeledBlock, ScrollableTable } from "./data-display";
+import { DataSubSection, KeyFigure, LabeledBlock } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import { formatEuros, formatInteger, formatOptional, formatPercent, yearHint } from "./format";
 
@@ -469,7 +469,7 @@ export const ElectionSection = ({ profile }: ProfileProps) => {
 								label={`${round.round === 1 ? "1er" : "2d"} tour : participation ${formatPercent(round.turnout)}, blancs et nuls ${formatPercent(round.blankOrNullShare)}`}
 								icon="list"
 							>
-								<ScrollableTable
+								<Table
 									columns={[
 										{
 											key: "name",

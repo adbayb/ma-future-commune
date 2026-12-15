@@ -1,15 +1,5 @@
-import {
-	Badge,
-	Box,
-	Card,
-	Icon,
-	Link,
-	Section,
-	Stack,
-	Table,
-	Typography,
-} from "@adbayb/design-system";
-import type { IconName, TableProps } from "@adbayb/design-system";
+import { Badge, Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
+import type { IconName } from "@adbayb/design-system";
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { getMetricComparison } from "./national-medians";
@@ -304,26 +294,6 @@ const SourceLinks = ({ sources }: { sources: readonly { label: string; href: str
 				);
 			})}
 		</Stack>
-	);
-};
-
-/*
- * A table wider than the screen scrolls on its own instead of widening the whole page. `isFixedLayout`
- * gives every column the same width, so that stacked tables line up.
- */
-export const ScrollableTable = <Row extends Record<string, unknown>>({
-	isFixedLayout = false,
-	...props
-}: TableProps<Row> & { isFixedLayout?: boolean }) => {
-	return (
-		<Box
-			data-fixed-table={isFixedLayout ? "" : undefined}
-			maxWidth="100%"
-			minWidth={0}
-			unsafe_style={{ overflowX: "auto" }}
-		>
-			<Table {...props} />
-		</Box>
 	);
 };
 

@@ -1,4 +1,4 @@
-import { Box, Link, PageHeader, Stack, TextInput } from "@adbayb/design-system";
+import { Box, Disclosure, Link, PageHeader, Stack, TextInput } from "@adbayb/design-system";
 import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, getDepartmentAnchor } from "./format";
 import { PageLayout } from "./page-layout";
@@ -90,43 +90,33 @@ export const CitiesPage = ({
 				>
 					{departments.map(({ department, departmentCities }) => {
 						return (
-							<Box
-								as="details"
+							<Disclosure
 								id={getDepartmentAnchor(department.code)}
 								key={department.code}
-								data-department
+								title={
+									<>
+										<Box
+											as="span"
+											fontFamily="display"
+											fontSize="lg"
+											fontWeight="bold"
+										>
+											{`${department.name} (${department.code})`}
+										</Box>
+										<Box
+											as="span"
+											color="foregroundSecondary"
+											fontSize="sm"
+										>
+											{` · ${formatInteger(departmentCities.length)} ${departmentCities.length > 1 ? "communes" : "commune"}`}
+										</Box>
+									</>
+								}
 							>
-								<Box
-									as="summary"
-									cursor="pointer"
-									paddingVertical={2}
-									unsafe_style={{ listStyle: "revert" }}
-								>
-									<Box
-										as="span"
-										fontFamily="display"
-										fontSize="lg"
-										fontWeight="bold"
-									>
-										{`${department.name} (${department.code})`}
-									</Box>
-									<Box
-										as="span"
-										color="foregroundSecondary"
-										fontSize="sm"
-									>
-										{` · ${formatInteger(departmentCities.length)} ${departmentCities.length > 1 ? "communes" : "commune"}`}
-									</Box>
-								</Box>
 								<Box
 									as="ul"
 									paddingVertical={3}
-									unsafe_style={{
-										columnWidth: "14rem",
-										listStyle: "none",
-										margin: 0,
-										padding: 0,
-									}}
+									unsafe_style={{ columnWidth: "14rem" }}
 								>
 									{departmentCities.map((city) => {
 										return (
@@ -142,7 +132,7 @@ export const CitiesPage = ({
 										);
 									})}
 								</Box>
-							</Box>
+							</Disclosure>
 						);
 					})}
 				</Box>
