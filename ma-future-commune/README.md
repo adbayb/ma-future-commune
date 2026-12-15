@@ -204,6 +204,44 @@ Ces données sont publiées sous [Licence Ouverte Etalab 2.0](https://www.etalab
 
 <br>
 
+## 📝 À faire
+
+### Comparer des communes entre elles
+
+> Retour utilisateur : « J’ajouterais la possibilité de comparer des villes entre elles, quand on recherche dans plusieurs villes cela peut être intéressant. »
+
+Pertinent : le site est un comparateur, les visiteurs présélectionnent plusieurs communes, et les scores par profil (acheteur, investisseur, locataire) existent déjà. Aujourd'hui, la comparaison se fait en ouvrant plusieurs onglets.
+
+**Contrainte** : le site est statique (environ 35 000 pages, pas de serveur). La comparaison s'exécute donc dans le navigateur, et les pages commune ne contiennent aucun JSON réutilisable.
+
+**Première version (périmètre minimal)**
+
+1. **Résumé par commune** : un fichier `ville/<slug>/resume.json` (environ 1 à 2 Ko), généré depuis le `profile` que reçoit déjà `startup/astro/pages/city.astro`. Il contient :
+    - les trois scores par profil et leur couverture ;
+    - une dizaine d'indicateurs clés : prix au m², loyer, rendement brut, taxe foncière, niveau de vie médian, chômage, cambriolages, évolution de la population, etc. ;
+    - pour chaque indicateur, le sens « meilleur » (plus bas ou plus haut), repris de `lowerIsBetter` dans `hexagon/domain/city-benchmark.ts` pour ne pas dupliquer cette connaissance.
+    - Surcoût attendu : environ 50 Mo, très en deçà du budget CI de 900 Mo. Un index global unique est écarté : trop lourd à télécharger.
+2. **Page `/comparer/?villes=slug-a,slug-b[,slug-c]`** : page statique unique, adresse partageable, déclarée dans `ROUTES` de `astro.config.ts` (entrée `compare.astro` sous `startup/astro/pages/`).
+3. **Vue de comparaison** : îlot React sous `startup/astro/views/react/` qui télécharge uniquement les 2 ou 3 résumés demandés et affiche un tableau (colonnes : communes ; lignes : scores puis indicateurs). La meilleure valeur de chaque ligne est mise en évidence. Les communes s'ajoutent et se retirent avec le composant `CitySearch` existant (3 communes maximum). Sans JavaScript, un message l'indique et renvoie vers les fiches.
+4. **Point d'entrée** : un lien « Comparer » à côté du sélecteur de commune de la fiche, vers `/comparer/?villes=<commune courante>`.
+
+**Hors périmètre de la première version** : carte, graphiques, sélection mémorisée (`localStorage`), bouton « comparer » sur chaque carte de liste, comparaison de tous les indicateurs de la fiche (la page renvoie vers chaque fiche pour le détail).
+
+**Contraintes d'architecture** (voir [Architecture hexagonale](#architecture-hexagonale))
+
+- Le format du résumé et sa construction restent dans `startup/astro/`, sur le modèle de `search-index.json.ts` ; aucun import de composition depuis les vues.
+- Aucune nouvelle entité de domaine : le résumé est une vue des sorties existantes du port `GetCityProfilesPort`.
+
+**Tests**
+
+- Construction du résumé (indicateurs absents, couverture insuffisante, sens « meilleur »).
+- Lecture et validation du paramètre `villes` (doublons, slug inconnu, plus de 3 communes).
+- Mise en évidence de la meilleure valeur, y compris en cas d'égalité ou de valeur manquante.
+
+**Critères de fin** : `pnpm check` et `pnpm test` verts, taille compressée du site sous le budget CI, et comparaison de 2 à 3 communes utilisable sur mobile.
+
+<br>
+
 ## ✍️ Contribution
 
 Les contributions sont les bienvenues : voir le [guide de contribution](https://github.com/adbayb/ma-future-commune/blob/main/CONTRIBUTING.md).
