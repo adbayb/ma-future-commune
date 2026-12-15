@@ -16,6 +16,7 @@ const PROGRESS_LOG_INTERVAL_MS = 5 * 60 * 1000;
 const MIN_UNEXPECTED_FAILURE_BUDGET = 10;
 const MAX_UNEXPECTED_FAILURE_SHARE = 0.01;
 const MAX_LISTED_CODES = 5;
+const MAX_LOGGED_BODY_LENGTH = 300;
 
 // A national batch holds every commune: list a few, so that the cause stays readable in the logs.
 const summarizeBatch = (batch: readonly string[]) => {
@@ -100,7 +101,14 @@ export const lookupInBatches = async <Data>(
 					);
 				}
 
-				console.warn(`[${source}] Unexpected failure for ${batch[0]}:`, error);
+				console.warn(
+					`[${source}] Unexpected failure for ${batch[0]}:`,
+					error,
+					// The body is hidden from the error output: a short excerpt keeps the cause diagnosable.
+					...(error instanceof HttpError && error.body !== undefined
+						? [`Response body: ${error.body.slice(0, MAX_LOGGED_BODY_LENGTH)}`]
+						: []),
+				);
 
 				return [];
 			}

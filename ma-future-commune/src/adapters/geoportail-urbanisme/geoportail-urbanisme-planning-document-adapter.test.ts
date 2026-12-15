@@ -117,6 +117,7 @@ describe("géoportail planning documents", () => {
 		expect(warning).toHaveBeenCalledWith(
 			"[Géoportail de l'urbanisme] Unexpected failure for 02001:",
 			expect.objectContaining({ status: response.status }),
+			expect.stringContaining("Response body:"),
 		);
 	});
 
