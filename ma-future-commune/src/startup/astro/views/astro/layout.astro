@@ -11,9 +11,14 @@ import {
 type Props = {
 	title: string;
 	description: string;
+	/** Keeps the page out of search results (error pages). */
+	noindex?: boolean;
+	/** Schema.org JSON-LD objects describing the page. */
+	structuredData?: readonly Record<string, unknown>[];
 };
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false, structuredData = [] } = Astro.props;
+const canonicalUrl = Astro.site === undefined ? undefined : new URL(Astro.url.pathname, Astro.site).href;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/u, "/");
 const renderedHtml = await Astro.slots.render("default");
 // The dev server has no build step to write the shared icon sprite.
@@ -42,6 +47,28 @@ const inlineStyleSheets = import.meta.env.DEV
 		/>
 		<title>{title}</title>
 		<meta name="theme-color" content="#eef1fb" />
+		{noindex ? <meta name="robots" content="noindex" /> : null}
+		{canonicalUrl === undefined || noindex ? null : <link rel="canonical" href={canonicalUrl} />}
+		<link rel="sitemap" type="application/xml" href={`${baseUrl}sitemap.xml`} />
+		<meta property="og:site_name" content="Ma future commune" />
+		<meta property="og:locale" content="fr_FR" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{canonicalUrl === undefined || noindex ? null : <meta property="og:url" content={canonicalUrl} />}
+		{
+			Astro.site === undefined ? null : (
+				<meta property="og:image" content={new URL(`${baseUrl}apple-touch-icon.png`, Astro.site).href} />
+			)
+		}
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		{
+			structuredData.map((data) => (
+				<script is:inline type="application/ld+json" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
+			))
+		}
 		<style is:global>
 			/* Anchored sections stop below the sticky table of contents. */
 			html {

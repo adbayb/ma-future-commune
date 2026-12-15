@@ -58,6 +58,16 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 		this.options = options;
 	}
 
+	private static describe(error: unknown): string {
+		if (!(error instanceof Error)) {
+			return String(error);
+		}
+
+		return error.cause === undefined
+			? error.message
+			: `${error.message} (${MeteoFranceClimateAdapter.describe(error.cause)})`;
+	}
+
 	private static findNearest<Candidate extends Point>(
 		center: Point,
 		candidates: readonly Candidate[],
@@ -343,7 +353,10 @@ export class MeteoFranceClimateAdapter implements ClimatePort {
 					);
 				} catch (error) {
 					failures += 1;
-					console.warn(`[Météo-France (climat)] Sheet unavailable for ${id}:`, error);
+
+					console.warn(
+						`[Météo-France (climat)] Sheet unavailable for ${id}: ${MeteoFranceClimateAdapter.describe(error)}`,
+					);
 
 					return {};
 				}
