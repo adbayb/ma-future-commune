@@ -24,9 +24,20 @@ const VISUALLY_HIDDEN = {
 type CitySearchProps = {
 	baseUrl: string;
 	options: { label: string; value: string }[];
+	placeholder?: string;
+	/**
+	 * Fetch the full index once the browser is idle (home) rather than on first focus only (city
+	 * pages).
+	 */
+	shouldLoadWhenIdle?: boolean;
 };
 
-export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps) => {
+export const CitySearch = ({
+	baseUrl,
+	options: initialOptions,
+	placeholder = "Nom de la commune, par exemple Nantes",
+	shouldLoadWhenIdle = true,
+}: CitySearchProps) => {
 	const [options, setOptions] = useState(initialOptions);
 	const [selectedCity, setSelectedCity] = useState("");
 	const hasRequestedIndex = useRef(false);
@@ -56,6 +67,10 @@ export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps
 	}, [baseUrl]);
 
 	useEffect(() => {
+		if (!shouldLoadWhenIdle) {
+			return;
+		}
+
 		const timeout = setTimeout(() => {
 			void loadIndex();
 		}, IDLE_LOAD_DELAY_MS);
@@ -63,7 +78,7 @@ export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps
 		return () => {
 			clearTimeout(timeout);
 		};
-	}, [loadIndex]);
+	}, [loadIndex, shouldLoadWhenIdle]);
 
 	return (
 		<DesignSystemProvider language="fr">
@@ -88,7 +103,7 @@ export const CitySearch = ({ baseUrl, options: initialOptions }: CitySearchProps
 						globalThis.location.assign(href);
 					}}
 					options={options}
-					placeholder="Nom de la commune, par exemple Nantes"
+					placeholder={placeholder}
 					value={selectedCity}
 				/>
 			</Box>

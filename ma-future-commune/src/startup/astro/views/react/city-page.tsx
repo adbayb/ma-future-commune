@@ -1,6 +1,7 @@
 import {
 	Badge,
 	Card,
+	Box,
 	Breadcrumb,
 	Callout,
 	Grid,
@@ -12,6 +13,7 @@ import {
 } from "@adbayb/design-system";
 import type { BadgeProps } from "@adbayb/design-system";
 import { useContext } from "react";
+import type { ReactNode } from "react";
 import type { GetCityProfilesPort } from "../../../../hexagon";
 import { Building, PopulationAndHousing, Safety, Services } from "./building-sections";
 import { CityNavigation } from "./city-navigation";
@@ -53,6 +55,8 @@ import { TransportSection } from "./transport-section";
 
 type CityPageProps = {
 	baseUrl: string;
+	/** Commune switcher rendered next to the breadcrumb (hydrated by the Astro page). */
+	headerSearch?: ReactNode;
 	isDemoData: boolean;
 	nationalMedians?: NationalMedians | undefined;
 	profile: CityProfileOutput;
@@ -79,6 +83,7 @@ const NO_MEDIANS = {};
 
 export const CityPage = ({
 	baseUrl,
+	headerSearch,
 	isDemoData,
 	nationalMedians = NO_MEDIANS,
 	profile,
@@ -103,19 +108,35 @@ export const CityPage = ({
 						gap={8}
 						paddingBottom={8}
 					>
-						<Breadcrumb
-							items={[
-								{ label: "Accueil", href: toHref(baseUrl) },
-								{
-									label: `${profile.department.name} (${profile.department.code})`,
-									href: toHref(
-										baseUrl,
-										`villes/#${getDepartmentAnchor(profile.department.code)}`,
-									),
-								},
-								{ label: profile.name },
-							]}
-						/>
+						<Box
+							alignItems="center"
+							display="flex"
+							flexWrap="wrap"
+							gap={4}
+							justifyContent="space-between"
+						>
+							<Breadcrumb
+								items={[
+									{ label: "Accueil", href: toHref(baseUrl) },
+									{
+										label: `${profile.department.name} (${profile.department.code})`,
+										href: toHref(
+											baseUrl,
+											`villes/#${getDepartmentAnchor(profile.department.code)}`,
+										),
+									},
+									{ label: profile.name },
+								]}
+							/>
+							{headerSearch !== undefined && (
+								<Box
+									data-city-search=""
+									unsafe_style={{ flex: "1 1 16rem", maxWidth: "24rem" }}
+								>
+									{headerSearch}
+								</Box>
+							)}
+						</Box>
 						<Stack
 							alignItems="stretch"
 							gap={4}

@@ -1,6 +1,7 @@
 ---
 import type { GetCityProfilesPort } from "../../../../../hexagon";
 import Layout from "../layout.astro";
+import { CitySearch } from "../../react/city-search";
 import { CityPage } from "../../react/city-page";
 import type { NationalMedians } from "../../react/national-medians";
 
@@ -57,7 +58,19 @@ const structuredData = [
 		nationalMedians={nationalMedians}
 		profile={profile}
 		snapshotExportedAt={snapshotExportedAt}
-	/>
+	>
+		<CitySearch
+			slot="header-search"
+			baseUrl={import.meta.env.BASE_URL}
+			options={[]}
+			placeholder="Changer de commune"
+			shouldLoadWhenIdle={false}
+			client:idle
+		/>
+	</CityPage>
+	<noscript slot="scripts">
+		<style>[data-city-search] { display: none; }</style>
+	</noscript>
 	<script is:inline slot="scripts">
 		// Closes the table of contents menu of narrow screens once a link is followed.
 		document.querySelectorAll("[data-toc-menu] a").forEach((link) => {
