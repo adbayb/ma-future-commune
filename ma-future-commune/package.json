@@ -16,6 +16,7 @@
 	"scripts": {
 		"build": "pnpm prepare:public && astro build",
 		"ingest": "tsx src/startup/snapshot/index.ts",
+		"check:dead-code": "knip",
 		"prepare:public": "mkdir -p public && cp -R ./node_modules/@adbayb/design-system/public/. ./public/",
 		"start": "astro preview",
 		"test": "vitest --run --passWithNoTests --typecheck --reporter=verbose",
@@ -29,12 +30,13 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@astrojs/react": "7.1.9",
-		"@types/node": "26.6.11",
+		"@astrojs/react": "7.1.10",
+		"@types/node": "26.6.12",
 		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
-		"astro": "7.4.14",
-		"tsx": "4.23.15",
+		"astro": "7.5.1",
+		"knip": "6.56.0",
+		"tsx": "4.23.16",
 		"vitest": "5.1.2"
 	}
 }

@@ -23,7 +23,7 @@ const toBbox = (rings: readonly Ring[]) => {
 	return [minX, minY, maxX, maxY] as const;
 };
 
-export const toPolygon = (rings: readonly Ring[]): Polygon => {
+const toPolygon = (rings: readonly Ring[]): Polygon => {
 	return { bbox: toBbox(rings), rings };
 };
 
@@ -86,7 +86,7 @@ const overlaps = (a: Polygon, b: Polygon) => {
 };
 
 // Even-odd rule over all rings, so holes are excluded.
-export const contains = (polygon: Polygon, [x, y]: Position) => {
+const contains = (polygon: Polygon, [x, y]: Position) => {
 	let inside = false;
 
 	for (const ring of polygon.rings) {

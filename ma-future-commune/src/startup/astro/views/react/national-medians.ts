@@ -67,7 +67,7 @@ export const ratio = (count: number | undefined, population: number) => {
  * Metrics compared with the national median, by identifier. A figure joins the comparison by naming
  * its identifier.
  */
-export const METRICS = {
+const METRICS = {
 	"age.senior": {
 		difference: "points",
 		format: percent,
@@ -571,11 +571,11 @@ const getMedian = (values: number[]) => {
 	return ((sorted[middle] ?? 0) + upper) / 2;
 };
 
-export const getFacilityMetric = (kind: string) => {
+const getFacilityMetric = (kind: string) => {
 	return `${FACILITY_PREFIX}${kind}`;
 };
 
-export const getOffenceMetric = (label: string) => {
+const getOffenceMetric = (label: string) => {
 	return `${OFFENCE_PREFIX}${label}`;
 };
 
