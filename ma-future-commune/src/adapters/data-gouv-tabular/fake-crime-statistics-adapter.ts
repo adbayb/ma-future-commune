@@ -1,6 +1,6 @@
 import { CrimeStatistics } from "../../hexagon";
 import type { CrimeStatisticsPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -89,7 +89,7 @@ const SAMPLE: Readonly<Record<string, CrimeStatistics>> = {
 
 /** Demo data of crime statistics, served in place of the data.gouv.fr crime statistics. */
 export class FakeCrimeStatisticsAdapter
-	extends CityDataLookupAdapter<CrimeStatistics>
+	extends FakeCityDataLookupAdapter<CrimeStatistics>
 	implements CrimeStatisticsPort
 {
 	public constructor() {

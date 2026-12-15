@@ -1,6 +1,6 @@
 import { Climate } from "../../hexagon";
 import type { ClimatePort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 // Real values from the Météo-France climatological sheets (fiches climatologiques), nearest stations.
 const SAMPLE: Readonly<Record<string, Climate>> = {
@@ -188,7 +188,7 @@ const SAMPLE: Readonly<Record<string, Climate>> = {
 };
 
 /** Demo data of climate, served in place of Météo-France. */
-export class FakeClimateAdapter extends CityDataLookupAdapter<Climate> implements ClimatePort {
+export class FakeClimateAdapter extends FakeCityDataLookupAdapter<Climate> implements ClimatePort {
 	public constructor() {
 		super(SAMPLE);
 	}

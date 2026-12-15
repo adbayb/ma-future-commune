@@ -1,6 +1,6 @@
 import { MunicipalFinances } from "../../hexagon";
 import type { MunicipalFinancesPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const YEAR = 2025;
 
@@ -52,7 +52,7 @@ const SAMPLE: Readonly<Record<string, MunicipalFinances>> = {
 
 /** Demo data of municipal finances, served in place of the real provider. */
 export class FakeMunicipalFinancesAdapter
-	extends CityDataLookupAdapter<MunicipalFinances>
+	extends FakeCityDataLookupAdapter<MunicipalFinances>
 	implements MunicipalFinancesPort
 {
 	public constructor() {

@@ -1,6 +1,6 @@
 import { LandSales } from "../../hexagon";
 import type { LandSalesPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const SAMPLE: Readonly<Record<string, LandSales>> = {
 	"44109": new LandSales({
@@ -34,7 +34,7 @@ const SAMPLE: Readonly<Record<string, LandSales>> = {
 
 /** Demo data of land sales, served in place of DVF. */
 export class FakeLandSalesAdapter
-	extends CityDataLookupAdapter<LandSales>
+	extends FakeCityDataLookupAdapter<LandSales>
 	implements LandSalesPort
 {
 	public constructor() {

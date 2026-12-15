@@ -1,6 +1,6 @@
 import { MedicalAccess } from "../../hexagon";
 import type { MedicalAccessPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const YEAR = 2024;
 
@@ -34,7 +34,7 @@ const SAMPLE: Readonly<Record<string, MedicalAccess>> = {
 
 /** Demo data of medical access, served in place of DREES. */
 export class FakeMedicalAccessAdapter
-	extends CityDataLookupAdapter<MedicalAccess>
+	extends FakeCityDataLookupAdapter<MedicalAccess>
 	implements MedicalAccessPort
 {
 	public constructor() {

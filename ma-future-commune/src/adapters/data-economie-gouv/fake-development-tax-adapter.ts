@@ -1,6 +1,6 @@
 import { DevelopmentTax } from "../../hexagon";
 import type { DevelopmentTaxPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const SAMPLE: Readonly<Record<string, DevelopmentTax>> = {
 	"44109": new DevelopmentTax({ baseRate: 5, maxSectorRate: 20, year: 2026 }),
@@ -10,7 +10,7 @@ const SAMPLE: Readonly<Record<string, DevelopmentTax>> = {
 
 /** Demo data of development tax, served in place of data.economie.gouv.fr. */
 export class FakeDevelopmentTaxAdapter
-	extends CityDataLookupAdapter<DevelopmentTax>
+	extends FakeCityDataLookupAdapter<DevelopmentTax>
 	implements DevelopmentTaxPort
 {
 	public constructor() {

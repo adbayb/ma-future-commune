@@ -1,6 +1,6 @@
 import { Transport } from "../../hexagon";
 import type { TransportPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const SAMPLE: Readonly<Record<string, Transport>> = {
 	"44109": new Transport({
@@ -20,7 +20,7 @@ const SAMPLE: Readonly<Record<string, Transport>> = {
 
 /** Demo data of transport lines, served in place of the real provider. */
 export class FakeTransportAdapter
-	extends CityDataLookupAdapter<Transport>
+	extends FakeCityDataLookupAdapter<Transport>
 	implements TransportPort
 {
 	public constructor() {

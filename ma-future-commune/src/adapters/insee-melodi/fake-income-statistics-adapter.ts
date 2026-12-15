@@ -1,6 +1,6 @@
 import { IncomeStatistics } from "../../hexagon";
 import type { IncomeStatisticsPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{ code: "78646" },
@@ -33,7 +33,7 @@ const SAMPLE: Readonly<Record<string, IncomeStatistics>> = {
 
 /** Demo data of income statistics, served in place of INSEE Melodi. */
 export class FakeIncomeStatisticsAdapter
-	extends CityDataLookupAdapter<IncomeStatistics>
+	extends FakeCityDataLookupAdapter<IncomeStatistics>
 	implements IncomeStatisticsPort
 {
 	public constructor() {

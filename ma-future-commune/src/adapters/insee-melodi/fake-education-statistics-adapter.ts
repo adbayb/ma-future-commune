@@ -1,6 +1,6 @@
 import { EducationStatistics } from "../../hexagon";
 import type { EducationStatisticsPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const SAMPLE: Readonly<Record<string, EducationStatistics>> = {
 	"44109": new EducationStatistics({
@@ -35,7 +35,7 @@ const SAMPLE: Readonly<Record<string, EducationStatistics>> = {
 
 /** Demo data of education statistics, served in place of INSEE Melodi. */
 export class FakeEducationStatisticsAdapter
-	extends CityDataLookupAdapter<EducationStatistics>
+	extends FakeCityDataLookupAdapter<EducationStatistics>
 	implements EducationStatisticsPort
 {
 	public constructor() {

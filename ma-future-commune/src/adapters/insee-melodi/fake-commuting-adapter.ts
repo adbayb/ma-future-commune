@@ -1,6 +1,6 @@
 import { Commuting } from "../../hexagon";
 import type { CommutingPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 /** Census 2023 (INSEE, DS_RP_NAVETTES_PRINC): real values of the sample communes with data. */
 const SAMPLE: Readonly<Record<string, Commuting>> = {
@@ -288,7 +288,7 @@ const SAMPLE: Readonly<Record<string, Commuting>> = {
 
 /** Demo data of commuting, served in place of INSEE Melodi. */
 export class FakeCommutingAdapter
-	extends CityDataLookupAdapter<Commuting>
+	extends FakeCityDataLookupAdapter<Commuting>
 	implements CommutingPort
 {
 	public constructor() {

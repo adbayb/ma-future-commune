@@ -1,6 +1,6 @@
 import { PopulationHistory } from "../../hexagon";
 import type { PopulationHistoryPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -79,7 +79,7 @@ const SAMPLE: Readonly<Record<string, PopulationHistory>> = {
 
 /** Demo data of population history, served in place of the real provider. */
 export class FakePopulationHistoryAdapter
-	extends CityDataLookupAdapter<PopulationHistory>
+	extends FakeCityDataLookupAdapter<PopulationHistory>
 	implements PopulationHistoryPort
 {
 	public constructor() {

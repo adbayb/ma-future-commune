@@ -1,6 +1,6 @@
 import { AirQuality } from "../../hexagon";
 import type { AirQualityPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const YEAR = 2025;
 
@@ -67,7 +67,7 @@ const SAMPLE: Readonly<Record<string, AirQuality>> = {
 
 /** Demo data of air quality, served in place of Atmo France. */
 export class FakeAirQualityAdapter
-	extends CityDataLookupAdapter<AirQuality>
+	extends FakeCityDataLookupAdapter<AirQuality>
 	implements AirQualityPort
 {
 	public constructor() {

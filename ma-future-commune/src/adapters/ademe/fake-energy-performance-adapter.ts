@@ -1,6 +1,6 @@
 import { EnergyPerformance } from "../../hexagon";
 import type { EnergyPerformancePort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const sample = (counts: readonly [number, number, number, number, number, number, number]) => {
 	const [A, B, C, D, E, F, G] = counts;
@@ -36,7 +36,7 @@ const SAMPLE: Readonly<Record<string, EnergyPerformance>> = {
 
 /** Demo data of energy performance, served in place of ADEME. */
 export class FakeEnergyPerformanceAdapter
-	extends CityDataLookupAdapter<EnergyPerformance>
+	extends FakeCityDataLookupAdapter<EnergyPerformance>
 	implements EnergyPerformancePort
 {
 	public constructor() {

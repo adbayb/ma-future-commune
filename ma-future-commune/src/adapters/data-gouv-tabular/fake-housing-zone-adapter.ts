@@ -1,6 +1,6 @@
 import { HousingZone } from "../../hexagon";
 import type { HousingZonePort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{ code: "78646" },
@@ -28,7 +28,7 @@ const SAMPLE: Readonly<Record<string, HousingZone>> = {
 
 /** Demo data of housing zoning, served in place of data.gouv.fr tabular files. */
 export class FakeHousingZoneAdapter
-	extends CityDataLookupAdapter<HousingZone>
+	extends FakeCityDataLookupAdapter<HousingZone>
 	implements HousingZonePort
 {
 	public constructor() {

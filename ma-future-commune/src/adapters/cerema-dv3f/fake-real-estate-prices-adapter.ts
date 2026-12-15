@@ -1,6 +1,6 @@
 import { RealEstatePrices } from "../../hexagon";
 import type { RealEstatePricesPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -96,7 +96,7 @@ const SAMPLE = withPriceHistory({
 
 /** Demo data of real estate prices, served in place of the real provider. */
 export class FakeRealEstatePricesAdapter
-	extends CityDataLookupAdapter<RealEstatePrices>
+	extends FakeCityDataLookupAdapter<RealEstatePrices>
 	implements RealEstatePricesPort
 {
 	public constructor() {

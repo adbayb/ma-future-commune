@@ -1,6 +1,6 @@
 import { NaturalRisks } from "../../hexagon";
 import type { NaturalRisksPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -81,7 +81,7 @@ const SAMPLE: Readonly<Record<string, NaturalRisks>> = {
 
 /** Demo data of natural risks, served in place of the real provider. */
 export class FakeNaturalRisksAdapter
-	extends CityDataLookupAdapter<NaturalRisks>
+	extends FakeCityDataLookupAdapter<NaturalRisks>
 	implements NaturalRisksPort
 {
 	public constructor() {

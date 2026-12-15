@@ -1,6 +1,6 @@
 import { BuildingPermits } from "../../hexagon";
 import type { BuildingPermitsPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 // Real Sitadel figures (SDES, 2021-2025) for the sample communes.
 const toPermits = (rows: readonly (readonly [number, number, number])[]): BuildingPermits => {
@@ -129,7 +129,7 @@ const SAMPLE: Readonly<Record<string, BuildingPermits>> = {
 
 /** Demo data of building permits, served in place of SDES Sitadel. */
 export class FakeBuildingPermitsAdapter
-	extends CityDataLookupAdapter<BuildingPermits>
+	extends FakeCityDataLookupAdapter<BuildingPermits>
 	implements BuildingPermitsPort
 {
 	public constructor() {

@@ -1,6 +1,6 @@
 import { BroadbandCoverage } from "../../hexagon";
 import type { BroadbandCoveragePort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -70,7 +70,7 @@ const SAMPLE: Readonly<Record<string, BroadbandCoverage>> = {
 
 /** Demo data of broadband coverage, served in place of ARCEP. */
 export class FakeBroadbandCoverageAdapter
-	extends CityDataLookupAdapter<BroadbandCoverage>
+	extends FakeCityDataLookupAdapter<BroadbandCoverage>
 	implements BroadbandCoveragePort
 {
 	public constructor() {

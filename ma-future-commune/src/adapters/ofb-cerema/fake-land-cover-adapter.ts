@@ -1,6 +1,6 @@
 import { LandCover } from "../../hexagon";
 import type { LandCoverPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const YEAR = 2018;
 
@@ -119,7 +119,7 @@ const SAMPLE: Readonly<Record<string, LandCover>> = {
 
 /** Demo data of land cover, served in place of OFB and Cerema. */
 export class FakeLandCoverAdapter
-	extends CityDataLookupAdapter<LandCover>
+	extends FakeCityDataLookupAdapter<LandCover>
 	implements LandCoverPort
 {
 	public constructor() {

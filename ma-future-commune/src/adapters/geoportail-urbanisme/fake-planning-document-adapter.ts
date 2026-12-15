@@ -1,6 +1,6 @@
 import { PlanningDocument } from "../../hexagon";
 import type { PlanningDocumentPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const SAMPLE: Readonly<Record<string, PlanningDocument>> = {
 	"44109": new PlanningDocument({ approvalDate: "2026-05-18", kind: "PLUi" }),
@@ -11,7 +11,7 @@ const SAMPLE: Readonly<Record<string, PlanningDocument>> = {
 
 /** Demo data of planning documents, served in place of the real provider. */
 export class FakePlanningDocumentAdapter
-	extends CityDataLookupAdapter<PlanningDocument>
+	extends FakeCityDataLookupAdapter<PlanningDocument>
 	implements PlanningDocumentPort
 {
 	public constructor() {

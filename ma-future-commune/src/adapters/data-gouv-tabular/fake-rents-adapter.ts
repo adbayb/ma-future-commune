@@ -1,6 +1,6 @@
 import { Rents } from "../../hexagon";
 import type { RentsPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -98,7 +98,7 @@ const SAMPLE = withRentHistory({
 });
 
 /** Demo data of rents, served in place of the real provider. */
-export class FakeRentsAdapter extends CityDataLookupAdapter<Rents> implements RentsPort {
+export class FakeRentsAdapter extends FakeCityDataLookupAdapter<Rents> implements RentsPort {
 	public constructor() {
 		super(SAMPLE);
 	}

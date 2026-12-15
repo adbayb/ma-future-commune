@@ -3,7 +3,7 @@ import { FakeEnergyPerformanceAdapter } from "../../adapters/ademe/fake-energy-p
 import { FakeBroadbandCoverageAdapter } from "../../adapters/arcep/fake-broadband-coverage-adapter";
 import { FakeAirQualityAdapter } from "../../adapters/atmo-france/fake-air-quality-adapter";
 import { FakeRealEstatePricesAdapter } from "../../adapters/cerema-dv3f/fake-real-estate-prices-adapter";
-import { CityDataLookupAdapter } from "../../adapters/city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../../adapters/city-data-lookup/fake-city-data-lookup-adapter";
 import { FakeDevelopmentTaxAdapter } from "../../adapters/data-economie-gouv/fake-development-tax-adapter";
 import { FakeLocalTaxRatesAdapter } from "../../adapters/data-economie-gouv/fake-local-tax-rates-adapter";
 import { FakeMunicipalFinancesAdapter } from "../../adapters/data-economie-gouv/fake-municipal-finances-adapter";
@@ -87,7 +87,7 @@ const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> =
 		realEstatePrices: new FakeRealEstatePricesAdapter(),
 		rents: new FakeRentsAdapter(),
 		schoolOffer: new FakeSchoolOfferAdapter(),
-		transport: new CityDataLookupAdapter({}),
+		transport: new FakeCityDataLookupAdapter({}),
 		...overrides,
 	});
 };
@@ -141,7 +141,7 @@ describe("getCityProfiles with fake adapters", () => {
 
 	test("should keep the rents without a yield when sale prices are missing", async () => {
 		const profile = await getProfile("nantes-44109", {
-			realEstatePrices: new CityDataLookupAdapter({}),
+			realEstatePrices: new FakeCityDataLookupAdapter({}),
 		});
 
 		expect(profile?.rents?.apartments?.rentPerSquareMeter).toBe(14.5);
@@ -176,7 +176,7 @@ describe("getCityProfiles with fake adapters", () => {
 					return [...large, ...small];
 				},
 			},
-			crimeStatistics: new CityDataLookupAdapter(crime),
+			crimeStatistics: new FakeCityDataLookupAdapter(crime),
 		}).getCityProfiles();
 
 		const byCode = new Map(
@@ -211,9 +211,9 @@ describe("getCityProfiles with fake adapters", () => {
 
 	test("should leave a section undefined when its source has no data for the commune", async () => {
 		const profile = await getProfile("vannes-56260", {
-			educationStatistics: new CityDataLookupAdapter({}),
-			localTaxRates: new CityDataLookupAdapter({}),
-			naturalRisks: new CityDataLookupAdapter({}),
+			educationStatistics: new FakeCityDataLookupAdapter({}),
+			localTaxRates: new FakeCityDataLookupAdapter({}),
+			naturalRisks: new FakeCityDataLookupAdapter({}),
 		});
 
 		expect(profile?.education).toBeUndefined();
@@ -312,9 +312,9 @@ describe("getCityProfiles with the living-conditions sources", () => {
 
 	test("should keep a commune without any of these sources", async () => {
 		const profile = await getProfile("nantes-44109", {
-			airQuality: new CityDataLookupAdapter({}),
-			climate: new CityDataLookupAdapter({}),
-			municipalFinances: new CityDataLookupAdapter({}),
+			airQuality: new FakeCityDataLookupAdapter({}),
+			climate: new FakeCityDataLookupAdapter({}),
+			municipalFinances: new FakeCityDataLookupAdapter({}),
 		});
 
 		expect(profile?.airQuality).toBeUndefined();
@@ -332,7 +332,7 @@ describe("getCityProfiles with aircraft noise", () => {
 
 	test("should leave a commune without plan unexposed", async () => {
 		const profile = await getProfile("nantes-44109", {
-			aircraftNoise: new CityDataLookupAdapter({}),
+			aircraftNoise: new FakeCityDataLookupAdapter({}),
 		});
 
 		expect(profile?.aircraftNoise).toBeUndefined();

@@ -1,6 +1,6 @@
 import { AircraftNoise } from "../../hexagon";
 import type { AircraftNoisePort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 /*
  * Real values computed from the DGAC noise exposure plans (PEB, 2020) and commune contours; communes
@@ -65,7 +65,7 @@ const SAMPLE: Readonly<Record<string, AircraftNoise>> = {
 
 /** Demo data of aircraft noise, served in place of the DGAC noise exposure plans. */
 export class FakeAircraftNoiseAdapter
-	extends CityDataLookupAdapter<AircraftNoise>
+	extends FakeCityDataLookupAdapter<AircraftNoise>
 	implements AircraftNoisePort
 {
 	public constructor() {

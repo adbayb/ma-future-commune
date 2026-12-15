@@ -1,6 +1,6 @@
 import { LocalTaxRates } from "../../hexagon";
 import type { LocalTaxRatesPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{ code: "78646", tax: 38 },
@@ -60,7 +60,7 @@ const SAMPLE: Readonly<Record<string, LocalTaxRates>> = {
 
 /** Demo data of local tax rates, served in place of data.economie.gouv.fr. */
 export class FakeLocalTaxRatesAdapter
-	extends CityDataLookupAdapter<LocalTaxRates>
+	extends FakeCityDataLookupAdapter<LocalTaxRates>
 	implements LocalTaxRatesPort
 {
 	public constructor() {

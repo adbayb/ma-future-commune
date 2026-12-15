@@ -1,6 +1,6 @@
 import { PresidentialElection } from "../../hexagon";
 import type { PresidentialElectionPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 /*
  * Final results of the 2022 presidential election (Ministère de l'Intérieur). Round 1 only lists
@@ -362,7 +362,7 @@ const SAMPLE: Readonly<Record<string, PresidentialElection>> = {
 
 /** Demo data of presidential election results, served in place of the real provider. */
 export class FakePresidentialElectionAdapter
-	extends CityDataLookupAdapter<PresidentialElection>
+	extends FakeCityDataLookupAdapter<PresidentialElection>
 	implements PresidentialElectionPort
 {
 	public constructor() {

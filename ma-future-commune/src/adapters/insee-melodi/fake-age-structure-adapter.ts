@@ -1,6 +1,6 @@
 import { AgeStructure } from "../../hexagon";
 import type { AgeStructurePort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{
@@ -101,7 +101,7 @@ const SAMPLE: Readonly<Record<string, AgeStructure>> = {
 
 /** Demo data of age structure, served in place of INSEE Melodi. */
 export class FakeAgeStructureAdapter
-	extends CityDataLookupAdapter<AgeStructure>
+	extends FakeCityDataLookupAdapter<AgeStructure>
 	implements AgeStructurePort
 {
 	public constructor() {

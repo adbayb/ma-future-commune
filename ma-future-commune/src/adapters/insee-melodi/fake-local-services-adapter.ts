@@ -1,6 +1,6 @@
 import { LocalServices } from "../../hexagon";
 import type { LocalServicesPort } from "../../hexagon";
-import { CityDataLookupAdapter } from "../city-data-lookup/city-data-lookup-adapter";
+import { FakeCityDataLookupAdapter } from "../city-data-lookup/fake-city-data-lookup-adapter";
 
 const DEMO_COMPARISON_CITIES = [
 	{ code: "78646", population: 85_000 },
@@ -92,7 +92,7 @@ const SAMPLE: Readonly<Record<string, LocalServices>> = {
 
 /** Demo data of local services, served in place of INSEE Melodi. */
 export class FakeLocalServicesAdapter
-	extends CityDataLookupAdapter<LocalServices>
+	extends FakeCityDataLookupAdapter<LocalServices>
 	implements LocalServicesPort
 {
 	public constructor() {
