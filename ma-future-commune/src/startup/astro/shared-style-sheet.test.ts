@@ -13,7 +13,7 @@ describe(prefixFontUrls, () => {
 
 	test("should block text rendering until fonts are loaded", () => {
 		expect(prefixFontUrls("@font-face{font-display:swap;src:url(x)}", "/base/")).toBe(
-			"@font-face{font-display:block;src:url(x)}",
+			"@font-face{font-display:optional;src:url(x)}",
 		);
 	});
 });

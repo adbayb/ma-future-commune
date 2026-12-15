@@ -12,18 +12,19 @@ const FONT_URL_PATTERN = /url\((["']?)((?:InterTight|Geist)[^"')]+)\1\)/gu;
 type SharedGlobal = typeof globalThis & { [GET_STYLE_SHEETS]?: GetStyleSheets };
 
 /**
- * Prefix the design system font URLs with the site base path and block text rendering until the
- * (preloaded) fonts are there: `swap` paints the fallback font first, then reflows the text once
- * the font arrives, which shows as a flicker and a layout shift on reload.
+ * Prefix the design system font URLs with the site base path and text rendering from reflowing:
+ * `swap` paints the fallback font first, then reflows the text once the font arrives (flicker and
+ * layout shift on reload). `optional` waits a very short time for the (preloaded) font and
+ * otherwise keeps the fallback for that page view, so the text never moves.
  *
  * @param css - Style sheet content.
  * @param baseUrl - Site base path ending with a slash.
- * @returns The style sheet with absolute font URLs and blocking font display.
+ * @returns The style sheet with absolute font URLs and a non-reflowing font display.
  */
 export const prefixFontUrls = (css: string, baseUrl: string) => {
 	return css
 		.replaceAll(FONT_URL_PATTERN, `url("${baseUrl}$2")`)
-		.replaceAll("font-display:swap", "font-display:block");
+		.replaceAll("font-display:swap", "font-display:optional");
 };
 
 /**
