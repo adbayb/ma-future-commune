@@ -23,6 +23,7 @@ const getLinks = () => {
 				backgroundColor={{ _hover: "backgroundSecondaryHover", base: "none" }}
 				borderRadius="full"
 				color="foregroundSecondary"
+				cursor="pointer"
 				data-toc-link=""
 				display="inline-flex"
 				fontSize="sm"
