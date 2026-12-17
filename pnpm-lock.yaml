@@ -192,8 +192,8 @@ importers:
   ma-future-commune:
     dependencies:
       '@adbayb/design-system':
-        specifier: ^0.13.0
-        version: 0.13.0(react@19.3.1)
+        specifier: ^0.14.0
+        version: 0.14.0(react@19.3.1)
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -234,8 +234,8 @@ importers:
 
 packages:
 
-  '@adbayb/design-system@0.13.0':
-    resolution: {integrity: sha512-ABTLC+p8/r88K2EeRGB52Ucb4ngemMJasuzCrENX7M0vci9t1EShbPMwl5sMAYg0uCqmKLmaGS5kV5GtA7EJrQ==}
+  '@adbayb/design-system@0.14.0':
+    resolution: {integrity: sha512-gC1nbrC+2d4YTp79iAFoGNQA471Zgs0OK3Epy5UtjdcRT0tY0Ll8vxQ3+oZCLKUXHBY0ti1Au9V2AhrbNrHHiw==}
     peerDependencies:
       react: ^19.0.0
       react-native: ^0.88.1
@@ -3366,7 +3366,7 @@ packages:
 
 snapshots:
 
-  '@adbayb/design-system@0.13.0(react@19.3.1)':
+  '@adbayb/design-system@0.14.0(react@19.3.1)':
     dependencies:
       coulis: 0.25.0
       csstype: 3.2.4
