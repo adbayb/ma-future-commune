@@ -59,7 +59,6 @@ type KeyFigureProps = {
 	/** Pinned to the bottom edge of the card, so that it lines up across a row of cards. */
 	footer?: ReactNode;
 	hint?: string | undefined;
-	icon: IconName;
 	value: string | undefined;
 };
 
@@ -70,7 +69,6 @@ export const KeyFigure = ({
 	comparison: givenComparison,
 	footer,
 	hint,
-	icon,
 	value,
 }: KeyFigureProps) => {
 	const medians = useContext(NationalMediansContext);
@@ -101,7 +99,6 @@ export const KeyFigure = ({
 					</Stack>
 				)
 			}
-			icon={icon}
 		>
 			{children}
 		</Card>
@@ -111,12 +108,11 @@ export const KeyFigure = ({
 type ScoreFigureProps = {
 	label: string;
 	hint: string;
-	icon: IconName;
 	score: number | undefined;
 };
 
 // The band badge sits in the footer, so that it lines up on the bottom edge of a row of cards.
-export const ScoreFigure = ({ label, hint, icon, score }: ScoreFigureProps) => {
+export const ScoreFigure = ({ label, hint, score }: ScoreFigureProps) => {
 	if (score === undefined) {
 		return;
 	}
@@ -137,7 +133,6 @@ export const ScoreFigure = ({ label, hint, icon, score }: ScoreFigureProps) => {
 					</Stack>
 				)
 			}
-			icon={icon}
 		/>
 	);
 };

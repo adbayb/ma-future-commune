@@ -1,4 +1,11 @@
-import { Box, Combobox, DesignSystemProvider } from "@adbayb/design-system";
+import {
+	Box,
+	Combobox,
+	DesignSystemProvider,
+	Link,
+	Stack,
+	Typography,
+} from "@adbayb/design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toHref } from "./format";
 import { SEARCH_ID } from "./home-page";
@@ -21,6 +28,7 @@ export const CitySearch = ({
 }: CitySearchProps) => {
 	const [options, setOptions] = useState(initialOptions);
 	const [isLoading, setIsLoading] = useState(true);
+	const [isIncomplete, setIsIncomplete] = useState(false);
 	const hasRequestedIndex = useRef(false);
 
 	/*
@@ -40,10 +48,14 @@ export const CitySearch = ({
 
 			if (response.ok && Array.isArray(index)) {
 				setOptions(toSearchOptions(index as SearchIndex, baseUrl));
+				setIsIncomplete(false);
+			} else {
+				setIsIncomplete(true);
 			}
 		} catch {
 			// Keep the largest communes: the search still works for them, and the browse page lists all.
 			hasRequestedIndex.current = false;
+			setIsIncomplete(true);
 		}
 
 		setIsLoading(false);
@@ -62,21 +74,39 @@ export const CitySearch = ({
 	return (
 		<DesignSystemProvider language="fr">
 			<Box id={SEARCH_ID}>
-				<Combobox
-					id="commune-select"
-					accessibilityLabel="Rechercher une commune"
-					isLoading={isLoading}
-					maxVisibleOptions={MAX_SUGGESTIONS}
-					onChange={(href) => {
-						// Picking a commune is an explicit choice: go straight to its page.
-						globalThis.location.assign(href);
-					}}
-					onOpen={() => {
-						void loadIndex();
-					}}
-					options={options}
-					placeholder={placeholder}
-				/>
+				<Stack
+					alignItems="stretch"
+					gap={2}
+				>
+					<Combobox
+						id="commune-select"
+						accessibilityLabel="Rechercher une commune"
+						isLoading={isLoading}
+						maxVisibleOptions={MAX_SUGGESTIONS}
+						onChange={(href) => {
+							// Picking a commune is an explicit choice: go straight to its page.
+							globalThis.location.assign(href);
+						}}
+						onOpen={() => {
+							void loadIndex();
+						}}
+						options={options}
+						placeholder={placeholder}
+					/>
+					{isIncomplete && (
+						<Typography
+							color="foregroundSecondary"
+							variant="caption"
+						>
+							{
+								"La liste complète n’a pas pu être chargée : seules les plus grandes communes sont proposées. "
+							}
+							<Link href={toHref(baseUrl, "villes/")}>
+								Parcourir toutes les communes
+							</Link>
+						</Typography>
+					)}
+				</Stack>
 			</Box>
 		</DesignSystemProvider>
 	);
