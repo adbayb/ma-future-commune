@@ -4,7 +4,6 @@ import {
 	DesignSystemProvider,
 	Link,
 	Stack,
-	Surface,
 	Typography,
 } from "@adbayb/design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,18 +17,12 @@ const IDLE_LOAD_DELAY_MS = 1000;
 
 type CitySearchProps = {
 	baseUrl: string;
-	/**
-	 * Set when the search is rendered in a pane: its island is a separate React root, so it cannot
-	 * inherit the pane.
-	 */
-	isOnSurface?: boolean;
 	options: { label: string; value: string }[];
 	placeholder?: string;
 };
 
 export const CitySearch = ({
 	baseUrl,
-	isOnSurface = false,
 	options: initialOptions,
 	placeholder = "Nom de la commune",
 }: CitySearchProps) => {
@@ -114,9 +107,5 @@ export const CitySearch = ({
 		</Box>
 	);
 
-	return (
-		<DesignSystemProvider language="fr">
-			{isOnSurface ? <Surface>{search}</Surface> : search}
-		</DesignSystemProvider>
-	);
+	return <DesignSystemProvider language="fr">{search}</DesignSystemProvider>;
 };

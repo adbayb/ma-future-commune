@@ -1,14 +1,4 @@
-import {
-	Box,
-	Card,
-	Grid,
-	Link,
-	PageHeader,
-	Separator,
-	Stack,
-	Steps,
-	Typography,
-} from "@adbayb/design-system";
+import { Box, Grid, Link, PageHeader, Separator, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, toHref } from "./format";
@@ -49,21 +39,6 @@ const TOPICS = [
 	},
 ] as const;
 
-const STEPS = [
-	{
-		title: "Choisissez",
-		text: "Recherchez une commune par son nom, ou parcourez-les par département.",
-	},
-	{
-		title: "Explorez",
-		text: "Consultez ses indicateurs, chacun situé par rapport à la médiane des communes couvertes.",
-	},
-	{
-		title: "Comparez",
-		text: "Lisez les scores acheteur, locataire et investisseur de la commune et la façon dont ils sont calculés.",
-	},
-] as const;
-
 const POPULAR_CITIES_COUNT = 5;
 
 export const HomePage = ({
@@ -101,56 +76,55 @@ export const HomePage = ({
 				>
 					<PageHeader
 						title="Ma future commune"
-						description={`Pour louer, acheter ou faire construire : fiscalité, logement, sécurité, transports, écoles et risques de ${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
-						subtitle="Comparez les communes pour trouver celle qui vous correspond."
+						description="Pour louer, acheter ou faire construire."
+						subtitle="Consultez les indicateurs d’une commune pour savoir si elle vous correspond."
 					/>
-					<Card
-						eyebrow="Trouver une commune"
-						icon="search"
+					<Stack
+						alignItems="stretch"
+						gap={5}
 					>
-						<Stack
-							alignItems="stretch"
-							gap={5}
+						{children}
+						<Box
+							as="ul"
+							alignItems="center"
+							display="flex"
+							flexWrap="wrap"
+							gap={4}
 						>
-							{children}
-							<Box
-								as="ul"
-								alignItems="center"
-								display="flex"
-								flexWrap="wrap"
-								gap={4}
-							>
-								<Box as="li">
-									<Typography
-										color="foregroundSecondary"
-										variant="body"
-									>
-										Plus grandes communes :
-									</Typography>
-								</Box>
-								{popularCities.map((city) => {
-									return (
-										<Box
-											as="li"
-											key={city.code}
-										>
-											<Link
-												hasTrailingIcon={false}
-												href={getCityHref(baseUrl, city.slug)}
-											>
-												{city.name}
-											</Link>
-										</Box>
-									);
-								})}
-								<Box as="li">
-									<Link href={toHref(baseUrl, "villes/")}>
-										Toutes les communes
-									</Link>
-								</Box>
+							<Box as="li">
+								<Typography
+									color="foregroundSecondary"
+									variant="body"
+								>
+									Plus grandes communes :
+								</Typography>
 							</Box>
-						</Stack>
-					</Card>
+							{popularCities.map((city) => {
+								return (
+									<Box
+										as="li"
+										key={city.code}
+									>
+										<Link
+											hasTrailingIcon={false}
+											href={getCityHref(baseUrl, city.slug)}
+										>
+											{city.name}
+										</Link>
+									</Box>
+								);
+							})}
+							<Box as="li">
+								<Link href={toHref(baseUrl, "villes/")}>Toutes les communes</Link>
+							</Box>
+						</Box>
+						<Typography
+							color="foregroundSecondary"
+							variant="caption"
+						>
+							{`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departmentsCount)} départements.`}
+						</Typography>
+					</Stack>
 				</Stack>
 				<Separator />
 				<Stack
@@ -187,21 +161,6 @@ export const HomePage = ({
 							);
 						})}
 					</Grid>
-				</Stack>
-				<Separator />
-				<Stack
-					alignItems="stretch"
-					gap={6}
-				>
-					<Typography variant="subTitle">Comment ça marche</Typography>
-					<Steps
-						items={STEPS.map((step) => {
-							return {
-								title: step.title,
-								description: step.text,
-							};
-						})}
-					/>
 					<Link
 						href={toHref(baseUrl, "score/")}
 						icon="arrowRight"

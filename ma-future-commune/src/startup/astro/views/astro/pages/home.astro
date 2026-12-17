@@ -31,7 +31,7 @@ const searchOptions = toSearchOptions(
 			url: new URL(import.meta.env.BASE_URL, Astro.site).href,
 		},
 	]}
-	description="Comparez les communes françaises pour choisir où vivre : fiscalité, logement, sécurité, transports, écoles et risques."
+	description="Consultez les indicateurs des communes françaises pour choisir où vivre : fiscalité, logement, sécurité, transports, écoles et risques."
 	title="Ma future commune : choisir où vivre"
 >
 	<HomePage
@@ -42,7 +42,6 @@ const searchOptions = toSearchOptions(
 	>
 		<CitySearch
 			baseUrl={import.meta.env.BASE_URL}
-			isOnSurface
 			options={searchOptions}
 			client:load
 		/>
