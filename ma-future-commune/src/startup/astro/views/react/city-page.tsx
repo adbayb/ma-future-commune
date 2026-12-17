@@ -155,12 +155,10 @@ export const CityPage = ({
 						gap={8}
 						paddingBottom={14}
 					>
-						<KeyFigures profile={profile} />
-						{hasScore(profile) && (
-							<Link href={toHref(baseUrl, "score/")}>
-								Comprendre le calcul des scores
-							</Link>
-						)}
+						<KeyFigures
+							baseUrl={baseUrl}
+							profile={profile}
+						/>
 					</Stack>
 
 					<CityNavigation />
@@ -559,7 +557,7 @@ const hasScore = (profile: CityProfileOutput) => {
 	});
 };
 
-const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
+const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfileOutput }) => {
 	const medians = useContext(NationalMediansContext);
 
 	const burglary = profile.crime?.offences.find((offence) => {
@@ -591,7 +589,10 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 					color="foregroundSecondary"
 					variant="caption"
 				>
-					Indices indicatifs ; plus élevé est favorable.
+					Indices indicatifs ; plus élevé est favorable.{" "}
+					{hasScore(profile) && (
+						<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul</Link>
+					)}
 				</Typography>
 				<Separator />
 				<Grid

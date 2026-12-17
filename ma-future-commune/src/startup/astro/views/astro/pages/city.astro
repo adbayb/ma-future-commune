@@ -78,4 +78,30 @@ const structuredData = [
 			});
 		});
 	</script>
+	<script is:inline slot="scripts">
+		// Marks the table of contents link of the section being read as the current one.
+		const links = [...document.querySelectorAll("[data-toc-inline] [data-toc-link]")];
+
+		const sections = links
+			.map((link) => {return document.querySelector(link.getAttribute("href"))})
+			.filter(Boolean);
+
+		const markCurrent = () => {
+			const line = window.innerHeight * 0.3;
+			const current = sections.findLast((section) => {return section.getBoundingClientRect().top <= line});
+
+			for (const link of links) {
+				const isCurrent = current !== undefined && link.getAttribute("href") === `#${current.id}`;
+
+				if (isCurrent) {
+					link.setAttribute("aria-current", "true");
+				} else {
+					link.removeAttribute("aria-current");
+				}
+			}
+		};
+
+		addEventListener("scroll", markCurrent, { passive: true });
+		markCurrent();
+	</script>
 </Layout>

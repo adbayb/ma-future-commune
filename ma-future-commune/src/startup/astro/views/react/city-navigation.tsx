@@ -1,25 +1,46 @@
-import { Box, Disclosure, Link } from "@adbayb/design-system";
+import { Box, Disclosure, Icon } from "@adbayb/design-system";
+import type { IconName } from "@adbayb/design-system";
 
-const THEMES = [
-	{ id: "marche-immobilier", label: "Marché immobilier" },
-	{ id: "fiscalite-finances", label: "Fiscalité" },
-	{ id: "construction", label: "Construction" },
-	{ id: "habitants", label: "Population et société" },
-	{ id: "services-mobilite", label: "Services et mobilité" },
-	{ id: "environnement", label: "Cadre de vie" },
-	{ id: "securite-risques", label: "Sécurité et risques" },
-] as const;
+// Same ids and icons as the theme sections of the page.
+const THEMES: readonly { id: string; label: string; icon: IconName }[] = [
+	{ id: "marche-immobilier", label: "Marché", icon: "box" },
+	{ id: "fiscalite-finances", label: "Fiscalité", icon: "calendar" },
+	{ id: "construction", label: "Construction", icon: "pencil" },
+	{ id: "habitants", label: "Population", icon: "assign" },
+	{ id: "services-mobilite", label: "Services", icon: "bolt" },
+	{ id: "environnement", label: "Cadre de vie", icon: "droplet" },
+	{ id: "securite-risques", label: "Sécurité", icon: "alertOctagon" },
+];
 
+// A pill link: the current section is marked `aria-current` by the page script and styled in the layout.
 const getLinks = () => {
-	return THEMES.map(({ id, label }) => {
+	return THEMES.map(({ id, label, icon }) => {
 		return (
-			<Link
+			<Box
+				as="a"
 				key={id}
-				hasTrailingIcon={false}
+				alignItems="center"
+				backgroundColor={{ _hover: "backgroundSecondaryHover", base: "none" }}
+				borderRadius="full"
+				color="foregroundSecondary"
+				data-toc-link=""
+				display="inline-flex"
+				fontSize="sm"
+				fontWeight="medium"
+				gap={1.5}
 				href={`#${id}`}
+				paddingHorizontal={3}
+				paddingVertical={1.5}
+				textDecoration="none"
+				transition="fast"
+				transitionProperty={["background-color", "color"]}
 			>
+				<Icon
+					name={icon}
+					size={16}
+				/>
 				{label}
-			</Link>
+			</Box>
 		);
 	});
 };
@@ -42,15 +63,15 @@ export const CityNavigation = () => {
 			borderStyle="solid"
 			borderWidth={1}
 			marginBottom={4}
-			paddingHorizontal={4}
-			paddingVertical={2}
+			paddingHorizontal={2}
+			paddingVertical={1.5}
 			unsafe_style={{ position: "sticky", top: 8, zIndex: 20 }}
 		>
 			<Box
 				alignItems="center"
 				data-toc-inline=""
 				flexWrap="wrap"
-				gap={5}
+				gap={1}
 			>
 				{getLinks()}
 			</Box>

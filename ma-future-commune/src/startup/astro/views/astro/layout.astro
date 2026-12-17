@@ -90,6 +90,12 @@ const inlineStyleSheets = import.meta.env.DEV
 				}
 			}
 
+			/* The section being read: set by the page script on the table of contents link. */
+			[data-toc-link][aria-current] {
+				background-color: var(--colors-backgroundSecondaryActive);
+				color: var(--colors-foregroundPrimary);
+			}
+
 			@media (prefers-reduced-motion: no-preference) {
 				html {
 					scroll-behavior: smooth;

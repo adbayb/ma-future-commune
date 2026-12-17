@@ -204,7 +204,7 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		expect(html).not.toContain("Comprendre le calcul des scores");
+		expect(html).not.toContain("Comprendre le calcul");
 		expect(html).toContain("avis des habitants sur Ville Idéale");
 	});
 
