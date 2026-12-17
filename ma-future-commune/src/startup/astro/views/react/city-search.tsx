@@ -24,7 +24,7 @@ type CitySearchProps = {
 export const CitySearch = ({
 	baseUrl,
 	options: initialOptions,
-	placeholder = "Nom de la commune, par exemple Nantes",
+	placeholder = "Nom de la commune",
 }: CitySearchProps) => {
 	const [options, setOptions] = useState(initialOptions);
 	const [isLoading, setIsLoading] = useState(true);
