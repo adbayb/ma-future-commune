@@ -1,5 +1,5 @@
 ---
-import { getCriticalStyleSheets, getStyleSheets } from "@adbayb/design-system";
+import { getCriticalStyleSheets, getStyleSheets, theme } from "@adbayb/design-system";
 import { BUILD_VERSION } from "../../build-version";
 import { shareIcons } from "../../shared-icon-sprite";
 import {
@@ -46,7 +46,7 @@ const inlineStyleSheets = import.meta.env.DEV
 			content="width=device-width, initial-scale=1"
 		/>
 		<title>{title}</title>
-		<meta name="theme-color" content="#eef1fb" />
+		<meta name="theme-color" content={theme.colors.backgroundCanvas} />
 		{noindex ? <meta name="robots" content="noindex" /> : null}
 		{canonicalUrl === undefined || noindex ? null : <link rel="canonical" href={canonicalUrl} />}
 		<link rel="sitemap" type="application/xml" href={`${baseUrl}sitemap.xml`} />
