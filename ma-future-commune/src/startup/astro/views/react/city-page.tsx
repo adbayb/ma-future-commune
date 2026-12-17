@@ -589,9 +589,13 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 					color="foregroundSecondary"
 					variant="caption"
 				>
-					Indices indicatifs ; plus élevé est favorable.{" "}
-					{hasScore(profile) && (
-						<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul</Link>
+					{hasScore(profile) ? (
+						<>
+							<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul</Link>{" "}
+							(indices indicatifs ; plus élevé est favorable)
+						</>
+					) : (
+						"Indices indicatifs ; plus élevé est favorable."
 					)}
 				</Typography>
 				<Separator />
