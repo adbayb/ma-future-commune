@@ -4,6 +4,7 @@ import {
 	DesignSystemProvider,
 	Link,
 	Stack,
+	Surface,
 	Typography,
 } from "@adbayb/design-system";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,12 +18,18 @@ const IDLE_LOAD_DELAY_MS = 1000;
 
 type CitySearchProps = {
 	baseUrl: string;
+	/**
+	 * Set when the search is rendered in a pane: its island is a separate React root, so it cannot
+	 * inherit the pane.
+	 */
+	isOnSurface?: boolean;
 	options: { label: string; value: string }[];
 	placeholder?: string;
 };
 
 export const CitySearch = ({
 	baseUrl,
+	isOnSurface = false,
 	options: initialOptions,
 	placeholder = "Nom de la commune",
 }: CitySearchProps) => {
@@ -71,43 +78,45 @@ export const CitySearch = ({
 		};
 	}, [loadIndex]);
 
+	const search = (
+		<Box id={SEARCH_ID}>
+			<Stack
+				alignItems="stretch"
+				gap={2}
+			>
+				<Combobox
+					id="commune-select"
+					accessibilityLabel="Rechercher une commune"
+					isLoading={isLoading}
+					maxVisibleOptions={MAX_SUGGESTIONS}
+					onChange={(href) => {
+						// Picking a commune is an explicit choice: go straight to its page.
+						globalThis.location.assign(href);
+					}}
+					onOpen={() => {
+						void loadIndex();
+					}}
+					options={options}
+					placeholder={placeholder}
+				/>
+				{isIncomplete && (
+					<Typography
+						color="foregroundSecondary"
+						variant="caption"
+					>
+						{
+							"La liste complète n’a pas pu être chargée : seules les plus grandes communes sont proposées. "
+						}
+						<Link href={toHref(baseUrl, "villes/")}>Parcourir toutes les communes</Link>
+					</Typography>
+				)}
+			</Stack>
+		</Box>
+	);
+
 	return (
 		<DesignSystemProvider language="fr">
-			<Box id={SEARCH_ID}>
-				<Stack
-					alignItems="stretch"
-					gap={2}
-				>
-					<Combobox
-						id="commune-select"
-						accessibilityLabel="Rechercher une commune"
-						isLoading={isLoading}
-						maxVisibleOptions={MAX_SUGGESTIONS}
-						onChange={(href) => {
-							// Picking a commune is an explicit choice: go straight to its page.
-							globalThis.location.assign(href);
-						}}
-						onOpen={() => {
-							void loadIndex();
-						}}
-						options={options}
-						placeholder={placeholder}
-					/>
-					{isIncomplete && (
-						<Typography
-							color="foregroundSecondary"
-							variant="caption"
-						>
-							{
-								"La liste complète n’a pas pu être chargée : seules les plus grandes communes sont proposées. "
-							}
-							<Link href={toHref(baseUrl, "villes/")}>
-								Parcourir toutes les communes
-							</Link>
-						</Typography>
-					)}
-				</Stack>
-			</Box>
+			{isOnSurface ? <Surface>{search}</Surface> : search}
 		</DesignSystemProvider>
 	);
 };
