@@ -13,7 +13,7 @@ export const NationalMediansContext = createContext<NationalMedians>({});
  * The gap takes the color of its reading. The median is a neutral outlined chip, the same on every card and
  * unlike any badge variant (note and accent are both violet), to spot it at a glance.
  */
-const TONE_VARIANTS = { favorable: "success", neutral: "accent", unfavorable: "warning" } as const;
+const TONE_VARIANTS = { favorable: "success", neutral: "note", unfavorable: "warning" } as const;
 
 export const ComparisonChips = ({ comparison }: { comparison: Comparison | undefined }) => {
 	if (comparison === undefined) {
