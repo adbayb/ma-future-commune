@@ -31,10 +31,8 @@ const getLinks = () => {
 				gap={1.5}
 				href={`#${id}`}
 				paddingHorizontal={3}
-				paddingVertical={1.5}
 				textDecoration="none"
-				transition="fast"
-				transitionProperty={["background-color", "color"]}
+				unsafe_style={{ height: 32, lineHeight: "20px" }}
 			>
 				<Icon
 					name={icon}
