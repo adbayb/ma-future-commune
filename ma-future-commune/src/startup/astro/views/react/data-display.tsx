@@ -9,10 +9,7 @@ import { SCORE_BANDS } from "./score-bands";
 /** Medians of every commune, to place a figure against the country. Empty outside a city page. */
 export const NationalMediansContext = createContext<NationalMedians>({});
 
-/*
- * The gap takes the color of its reading. The median is a neutral outlined chip, the same on every card and
- * unlike any badge variant (note and accent are both violet), to spot it at a glance.
- */
+// The gap takes the color of its reading; the median it refers to is plain caption text.
 const TONE_VARIANTS = { favorable: "success", neutral: "note", unfavorable: "warning" } as const;
 
 export const ComparisonChips = ({ comparison }: { comparison: Comparison | undefined }) => {
@@ -22,6 +19,7 @@ export const ComparisonChips = ({ comparison }: { comparison: Comparison | undef
 
 	return (
 		<Stack
+			alignItems="center"
 			flexWrap="wrap"
 			gap={2}
 			orientation="horizontal"
@@ -29,20 +27,162 @@ export const ComparisonChips = ({ comparison }: { comparison: Comparison | undef
 			<Badge variant={TONE_VARIANTS[comparison.tone]}>{comparison.gap}</Badge>
 			<Box
 				as="span"
-				borderColor="borderStrong"
-				borderRadius="md"
-				borderStyle="solid"
-				borderWidth={1}
-				color="foregroundSecondary"
-				display="inline-flex"
+				color="foregroundTertiary"
 				fontSize="xs"
-				fontWeight="medium"
-				lineHeight="normal"
-				paddingHorizontal={2}
-				paddingVertical={0.5}
 			>
-				{`Médiane : ${comparison.median}`}
+				{`médiane ${comparison.median}`}
 			</Box>
+		</Stack>
+	);
+};
+
+// Inside a `FigureTable`, a `KeyFigure` renders as a row instead of a card.
+const FigureListContext = createContext(false);
+
+// One pane for a dense group of figures: aligned rows (label, value, comparison), not a card each.
+export const FigureTable = ({ children }: { children: ReactNode }) => {
+	return (
+		<Box
+			backdropFilter="frosted"
+			backgroundColor="backgroundSurface"
+			borderColor="borderPrimary"
+			borderRadius="2xl"
+			borderStyle="solid"
+			borderWidth={1}
+			overflow="hidden"
+			paddingHorizontal={5}
+		>
+			<FigureListContext.Provider value>
+				<Box unsafe_style={{ marginTop: -1 }}>{children}</Box>
+			</FigureListContext.Provider>
+		</Box>
+	);
+};
+
+const FigureRow = ({
+	children,
+	label,
+	comparison,
+	footer,
+	hint,
+	value,
+}: {
+	children: ReactNode;
+	label: string;
+	comparison: Comparison | undefined;
+	footer: ReactNode;
+	hint: string | undefined;
+	value: string;
+}) => {
+	return (
+		<Box
+			alignItems="center"
+			borderColor="borderPrimary"
+			borderTopStyle="solid"
+			borderTopWidth={1}
+			display="flex"
+			flexWrap="wrap"
+			gap={6}
+			paddingVertical={4}
+		>
+			<Box unsafe_style={{ flex: "3 1 16rem", minWidth: 0 }}>
+				<Typography variant="body">{label}</Typography>
+				{hint !== undefined && (
+					<Typography
+						color="foregroundSecondary"
+						variant="caption"
+					>
+						{hint}
+					</Typography>
+				)}
+				{children}
+				{footer}
+			</Box>
+			<Box
+				color="foregroundPrimary"
+				fontFamily="display"
+				fontSize="xl"
+				fontWeight="semibold"
+				letterSpacing="-0.01em"
+				lineHeight="tight"
+				unsafe_style={{ flex: "1 1 9rem", minWidth: 0 }}
+			>
+				{value}
+			</Box>
+			<Box unsafe_style={{ flex: "3 1 18rem", minWidth: 0 }}>
+				<ComparisonChips comparison={comparison} />
+			</Box>
+		</Box>
+	);
+};
+
+// Inside a `HighlightedPanel`, figures render as plain cells of one shared card.
+const HighlightedPanelContext = createContext(false);
+
+// The figures that lead a page, grouped in one regular card.
+export const HighlightedPanel = ({ children }: { children: ReactNode }) => {
+	return (
+		<Card>
+			<HighlightedPanelContext.Provider value>
+				<Stack
+					alignItems="stretch"
+					gap={6}
+					paddingVertical={2}
+				>
+					{children}
+				</Stack>
+			</HighlightedPanelContext.Provider>
+		</Card>
+	);
+};
+
+const PanelCell = ({
+	children,
+	label,
+	footer,
+	hint,
+	size,
+	value,
+}: {
+	children?: ReactNode;
+	label: string;
+	footer?: ReactNode;
+	hint?: string | undefined;
+	size: "large" | "medium";
+	value: string;
+}) => {
+	return (
+		<Stack
+			alignItems="stretch"
+			gap={1}
+		>
+			<Typography
+				color="foregroundSecondary"
+				variant="caption"
+			>
+				{label}
+			</Typography>
+			<Box
+				as="p"
+				color="foregroundPrimary"
+				fontFamily="display"
+				fontSize={size === "large" ? "4xl" : "2xl"}
+				fontWeight="bold"
+				letterSpacing="-0.02em"
+				lineHeight="tight"
+			>
+				{value}
+			</Box>
+			{hint !== undefined && (
+				<Typography
+					color="foregroundSecondary"
+					variant="caption"
+				>
+					{hint}
+				</Typography>
+			)}
+			{children}
+			{footer !== undefined && <Box paddingTop={1}>{footer}</Box>}
 		</Stack>
 	);
 };
@@ -72,6 +212,8 @@ export const KeyFigure = ({
 	value,
 }: KeyFigureProps) => {
 	const medians = useContext(NationalMediansContext);
+	const isInList = useContext(FigureListContext);
+	const isInPanel = useContext(HighlightedPanelContext);
 
 	if (value === undefined) {
 		return;
@@ -82,6 +224,34 @@ export const KeyFigure = ({
 		(compare === undefined
 			? undefined
 			: getMetricComparison(compare.metric, compare.value, medians));
+
+	if (isInList) {
+		return (
+			<FigureRow
+				label={label}
+				comparison={comparison}
+				footer={footer}
+				hint={hint}
+				value={value}
+			>
+				{children}
+			</FigureRow>
+		);
+	}
+
+	if (isInPanel) {
+		return (
+			<PanelCell
+				label={label}
+				footer={<ComparisonChips comparison={comparison} />}
+				hint={hint}
+				size="medium"
+				value={value}
+			>
+				{children}
+			</PanelCell>
+		);
+	}
 
 	return (
 		<Card
@@ -107,7 +277,7 @@ export const KeyFigure = ({
 
 type ScoreFigureProps = {
 	label: string;
-	hint: string;
+	hint: string | undefined;
 	score: number | undefined;
 };
 
@@ -122,10 +292,8 @@ export const ScoreFigure = ({ label, hint, score }: ScoreFigureProps) => {
 	});
 
 	return (
-		<Card
-			title={`${score} / 100`}
-			description={hint}
-			eyebrow={label}
+		<PanelCell
+			label={label}
 			footer={
 				band === undefined ? undefined : (
 					<Stack orientation="horizontal">
@@ -133,6 +301,9 @@ export const ScoreFigure = ({ label, hint, score }: ScoreFigureProps) => {
 					</Stack>
 				)
 			}
+			hint={hint}
+			size="large"
+			value={`${score} / 100`}
 		/>
 	);
 };
@@ -271,24 +442,37 @@ export const DataSubSection = ({
 
 const SourceLinks = ({ sources }: { sources: readonly { label: string; href: string }[] }) => {
 	return (
-		<Stack
-			flexWrap="wrap"
-			gap={2}
-			orientation="horizontal"
+		<Box
+			as="details"
+			color="foregroundSecondary"
+			fontSize="sm"
 		>
-			<Typography variant="caption">Sources :</Typography>
-			{sources.map((source) => {
-				return (
-					<Link
-						key={source.href}
-						href={source.href}
-						isExternal
-					>
-						{source.label}
-					</Link>
-				);
-			})}
-		</Stack>
+			<Box
+				as="summary"
+				color="foregroundAccent"
+				cursor="pointer"
+			>
+				{sources.length > 1 ? `Voir les ${sources.length} sources` : "Voir la source"}
+			</Box>
+			<Stack
+				flexWrap="wrap"
+				gap={3}
+				marginTop={2}
+				orientation="horizontal"
+			>
+				{sources.map((source) => {
+					return (
+						<Link
+							key={source.href}
+							href={source.href}
+							isExternal
+						>
+							{source.label}
+						</Link>
+					);
+				})}
+			</Stack>
+		</Box>
 	);
 };
 

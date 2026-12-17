@@ -90,7 +90,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.age?.youthIndex;
 		},
-		reading: ["population plus jeune", "population plus âgée"],
+		reading: ["plus jeune", "plus âgée"],
 	},
 	"air.badDays": {
 		difference: "points",
@@ -122,7 +122,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.buildingPermits?.perThousandDwellings;
 		},
-		reading: ["construction plus dynamique", "construction moins dynamique"],
+		reading: ["plus dynamique", "moins dynamique"],
 	},
 	"climate.frostDays": {
 		difference: "relative",
@@ -166,7 +166,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.commuting?.activeModesShare;
 		},
-		reading: ["davantage à pied ou à vélo", "moins à pied ou à vélo"],
+		reading: ["plus à pied/vélo", "moins à pied/vélo"],
 	},
 	"commuting.car": {
 		difference: "points",
@@ -174,7 +174,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.commuting?.carShare;
 		},
-		reading: ["plus dépendant de la voiture", "moins dépendant de la voiture"],
+		reading: ["plus de voiture", "moins de voiture"],
 	},
 	"commuting.localWork": {
 		difference: "points",
@@ -182,7 +182,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.commuting?.localWorkShare;
 		},
-		reading: ["davantage d'emplois sur place", "moins d'emplois sur place"],
+		reading: ["plus d'emplois", "moins d'emplois"],
 	},
 	"commuting.publicTransport": {
 		difference: "points",
@@ -190,7 +190,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.commuting?.publicTransportShare;
 		},
-		reading: ["davantage de transports en commun", "moins de transports en commun"],
+		reading: ["plus de transports", "moins de transports"],
 	},
 	"density": {
 		difference: "relative",
@@ -216,7 +216,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.education?.higherEducationShare;
 		},
-		reading: ["plus de diplômés du supérieur", "moins de diplômés du supérieur"],
+		reading: ["plus de diplômés", "moins de diplômés"],
 	},
 	"education.noDiploma": {
 		difference: "points",
@@ -224,7 +224,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.education?.noDiplomaShare;
 		},
-		reading: ["davantage sans diplôme", "moins sans diplôme"],
+		reading: ["plus sans diplôme", "moins sans diplôme"],
 	},
 	"energy.efficient": {
 		difference: "points",
@@ -261,7 +261,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.municipalFinances?.investmentPerResident;
 		},
-		reading: ["investit davantage", "investit moins"],
+		reading: ["investit plus", "investit moins"],
 	},
 	"finances.repaymentYears": {
 		difference: "relative",
@@ -303,7 +303,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.housing?.houseShare;
 		},
-		reading: ["davantage de maisons", "moins de maisons"],
+		reading: ["plus de maisons", "moins de maisons"],
 	},
 	"housing.ownerOccupied": {
 		difference: "points",
@@ -319,7 +319,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.housing?.secondaryResidenceShare;
 		},
-		reading: ["davantage de résidences secondaires", "moins de résidences secondaires"],
+		reading: ["plus de secondaires", "moins de secondaires"],
 	},
 	"housing.socialRental": {
 		difference: "points",
@@ -327,7 +327,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.housing?.socialRentalShare;
 		},
-		reading: ["davantage de logement social", "moins de logement social"],
+		reading: ["plus de HLM", "moins de HLM"],
 	},
 	"housing.vacancy": {
 		difference: "points",
@@ -335,7 +335,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.housing?.vacancyShare;
 		},
-		reading: ["marché moins tendu", "marché plus tendu"],
+		reading: ["moins tendu", "plus tendu"],
 	},
 	"income.median": {
 		difference: "relative",
@@ -405,7 +405,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.landPrices?.medianPlotArea;
 		},
-		reading: ["terrains plus grands", "terrains plus petits"],
+		reading: ["plus grands", "plus petits"],
 	},
 	"population": {
 		difference: "relative",
@@ -451,7 +451,7 @@ const METRICS = {
 		read: (profile) => {
 			return profile.rents?.grossYield;
 		},
-		reading: ["rendement plus élevé", "rendement plus faible"],
+		reading: ["plus élevé", "plus faible"],
 	},
 	"sale.apartments": {
 		difference: "relative",
@@ -692,7 +692,7 @@ export const compareWithMedian = ({
 	const isBelow = value < median * (1 - ABOUT_EQUAL);
 
 	if (gap === undefined || (!isAbove && !isBelow)) {
-		return { gap: "proche de la médiane", median: format(median), tone: "neutral" };
+		return { gap: "proche", median: format(median), tone: "neutral" };
 	}
 
 	if (reading === "good" || reading === "bad") {

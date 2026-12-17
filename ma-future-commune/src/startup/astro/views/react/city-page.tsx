@@ -8,6 +8,7 @@ import {
 	Link,
 	PageHeader,
 	Progress,
+	Separator,
 	Stack,
 	Table,
 	Typography,
@@ -26,6 +27,7 @@ import {
 	KeyFigure,
 	NationalMediansContext,
 	LabeledBlock,
+	HighlightedPanel,
 	ScoreFigure,
 	UNAVAILABLE_LABEL,
 } from "./data-display";
@@ -145,22 +147,6 @@ export const CityPage = ({
 								title={profile.name}
 								description={describeCity(profile)}
 							/>
-							<Stack
-								flexWrap="wrap"
-								gap={2}
-								orientation="horizontal"
-							>
-								{profile.postalCodes.map((postalCode) => {
-									return (
-										<Badge
-											key={postalCode}
-											icon="box"
-										>
-											{postalCode}
-										</Badge>
-									);
-								})}
-							</Stack>
 						</Stack>
 					</Stack>
 
@@ -585,85 +571,93 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 			alignItems="stretch"
 			gap={4}
 		>
-			<Grid
-				gap={4}
-				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
-			>
-				{PERSONA_SCORES.map(({ label, persona }) => {
-					return (
-						<ScoreFigure
-							key={persona}
-							label={label}
-							hint={getScoreHint(profile, persona)}
-							score={profile.benchmark.scores[persona].score}
-						/>
-					);
-				})}
-			</Grid>
-			<Grid
-				gap={4}
-				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
-			>
-				<KeyFigure
-					label="Cambriolages de logement"
-					comparison={getOffenceComparison(
-						"Cambriolages de logement",
-						burglary?.ratePerThousand,
-						medians,
-					)}
-					hint={getBurglaryHint(profile)}
-
-					value={formatOptional(burglary?.ratePerThousand, (rate) => {
-						return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
+			<HighlightedPanel>
+				<Grid
+					gap={4}
+					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+				>
+					{PERSONA_SCORES.map(({ label, persona }) => {
+						return (
+							<ScoreFigure
+								key={persona}
+								label={label}
+								hint={getScoreHint(profile, persona)}
+								score={profile.benchmark.scores[persona].score}
+							/>
+						);
 					})}
-				/>
-				<KeyFigure
-					label="Prix médian d'un terrain"
-					compare={{
-						metric: "landPrice.median",
-						value: profile.landPrices?.medianPricePerSquareMeter,
-					}}
-					hint={
-						profile.landPrices === undefined
-							? undefined
-							: `Terrain à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}.`
-					}
+				</Grid>
+				<Typography
+					color="foregroundSecondary"
+					variant="caption"
+				>
+					Indices indicatifs ; plus élevé est favorable.
+				</Typography>
+				<Separator />
+				<Grid
+					gap={4}
+					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+				>
+					<KeyFigure
+						label="Cambriolages de logement"
+						comparison={getOffenceComparison(
+							"Cambriolages de logement",
+							burglary?.ratePerThousand,
+							medians,
+						)}
+						hint={getBurglaryHint(profile)}
 
-					value={formatOptional(
-						profile.landPrices?.medianPricePerSquareMeter,
-						(value) => {
-							return `${formatEuros(value)} / m²`;
-						},
-					)}
-				/>
-				<KeyFigure
-					label="Taxe foncière (bâti)"
-					compare={{
-						metric: "tax.developedLand",
-						value: profile.localTaxes?.developedLandRate,
-					}}
-					hint={
-						profile.localTaxes === undefined
-							? undefined
-							: `Taux global voté en ${profile.localTaxes.year}.`
-					}
+						value={formatOptional(burglary?.ratePerThousand, (rate) => {
+							return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
+						})}
+					/>
+					<KeyFigure
+						label="Prix médian d'un terrain"
+						compare={{
+							metric: "landPrice.median",
+							value: profile.landPrices?.medianPricePerSquareMeter,
+						}}
+						hint={
+							profile.landPrices === undefined
+								? undefined
+								: `Terrain à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}.`
+						}
 
-					value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
-				/>
-			</Grid>
-			<Card
-				description="Avis volontaires et subjectifs, pas forcément représentatifs."
-				eyebrow="Avis des habitants"
-				footer={
-					<Link
-						href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
-						isExternal
-					>
-						Consulter les avis sur Ville Idéale
-					</Link>
-				}
-				icon="heart"
-			/>
+						value={formatOptional(
+							profile.landPrices?.medianPricePerSquareMeter,
+							(value) => {
+								return `${formatEuros(value)} / m²`;
+							},
+						)}
+					/>
+					<KeyFigure
+						label="Taxe foncière (bâti)"
+						compare={{
+							metric: "tax.developedLand",
+							value: profile.localTaxes?.developedLandRate,
+						}}
+						hint={
+							profile.localTaxes === undefined
+								? undefined
+								: `Taux global voté en ${profile.localTaxes.year}.`
+						}
+
+						value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
+					/>
+				</Grid>
+			</HighlightedPanel>
+			<Typography
+				color="foregroundSecondary"
+				variant="caption"
+			>
+				Avis volontaires et subjectifs, pas forcément représentatifs :{" "}
+				<Link
+					href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+					isExternal
+				>
+					avis des habitants sur Ville Idéale
+				</Link>
+			</Typography>
 		</Stack>
 	);
 };
@@ -688,11 +682,10 @@ const getScoreHint = (
 	persona: (typeof PERSONA_SCORES)[number]["persona"],
 ) => {
 	const { coverage, score } = profile.benchmark.scores[persona];
-	const base = "Indice indicatif ; plus élevé est favorable.";
 
 	return score === undefined || coverage === undefined || coverage >= 100
-		? base
-		: `${base} ${coverage} % de la pondération disponible.`;
+		? undefined
+		: `${coverage} % de la pondération disponible.`;
 };
 
 const getBurglaryHint = (profile: CityProfileOutput) => {
@@ -1330,12 +1323,14 @@ const capitalize = (text: string) => {
 	return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 };
 
-const describeCity = ({ code, department, intercommunality, region }: CityProfileOutput) => {
+const describeCity = ({ code, intercommunality, postalCodes, region }: CityProfileOutput) => {
 	return [
-		region === undefined ? undefined : `Région ${region.name}`,
-		`Département ${department.name} (${department.code})`,
+		region?.name,
 		intercommunality?.name,
-		`Code INSEE ${code}`,
+		postalCodes.length === 0
+			? undefined
+			: `${postalCodes.length > 1 ? "Codes postaux" : "Code postal"} ${postalCodes.join(", ")}`,
+		`INSEE ${code}`,
 	]
 		.filter((part) => {
 			return part !== undefined;

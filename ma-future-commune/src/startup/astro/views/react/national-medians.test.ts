@@ -75,7 +75,7 @@ describe(compareWithMedian, () => {
 				reading: "good",
 				value: 100.2,
 			})?.gap,
-		).toBe("proche de la médiane");
+		).toBe("proche");
 
 		expect(
 			compareWithMedian({

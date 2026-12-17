@@ -85,11 +85,9 @@ describe(CityPage, () => {
 		);
 
 		expect(html).toContain('href="https://www.ville-ideale.fr/nantes_44109"');
-		expect(html).toContain("Avis des habitants");
-		expect(html).toContain("Consulter les avis sur Ville Idéale");
 
 		expect(html).toMatch(
-			/Avis volontaires et subjectifs[\s\S]*?Consulter les avis sur Ville Idéale/u,
+			/Avis volontaires et subjectifs[\s\S]*?avis des habitants sur Ville Idéale/u,
 		);
 	});
 
@@ -207,7 +205,7 @@ describe(CityPage, () => {
 		);
 
 		expect(html).not.toContain("Comprendre le calcul des scores");
-		expect(html).toContain("Consulter les avis sur Ville Idéale");
+		expect(html).toContain("avis des habitants sur Ville Idéale");
 	});
 
 	test("should highlight the burglary rate and retain the recorded count as context", async () => {
@@ -528,7 +526,7 @@ describe(CityPage, () => {
 			/>,
 		);
 
-		expect(html).toContain("Médiane : ");
+		expect(html).toContain("médiane ");
 		expect(html).toMatch(/(favorable|défavorable)/u);
 	});
 
