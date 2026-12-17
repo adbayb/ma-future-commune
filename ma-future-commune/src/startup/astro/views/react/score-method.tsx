@@ -89,7 +89,7 @@ export const SCORE_PROFILES: readonly Profile[] = [
 			["Aléas physiques (séisme, retrait-gonflement des argiles)", 3],
 			["Arrêtés de catastrophe naturelle", 2],
 		],
-		icon: "sparkle",
+		icon: "bolt",
 	},
 ];
 

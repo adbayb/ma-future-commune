@@ -1,7 +1,6 @@
 import {
 	Box,
 	Card,
-	Feature,
 	Grid,
 	Link,
 	PageHeader,
@@ -30,44 +29,36 @@ type HomePageProps = {
 const TOPICS = [
 	{
 		label: "Fiscalité locale",
-		icon: "calendar",
 		text: "Taux de taxe foncière et estimation pour une maison.",
 	},
 	{
 		label: "Immobilier",
-		icon: "board",
 		text: "Prix médians au mètre carré des maisons et appartements.",
 	},
 	{
 		label: "Revenus et emploi",
-		icon: "assign",
 		text: "Niveau de vie médian, pauvreté et chômage.",
 	},
 	{
 		label: "Éducation",
-		icon: "book",
 		text: "Diplômes de la population et établissements scolaires.",
 	},
 	{
 		label: "Risques",
-		icon: "alertTriangle",
 		text: "Sismicité, radon, inondations et catastrophes naturelles.",
 	},
 ] as const;
 
 const STEPS = [
 	{
-		label: "Étape 1",
 		title: "Choisissez",
 		text: "Recherchez une commune par son nom, ou parcourez-les par département.",
 	},
 	{
-		label: "Étape 2",
 		title: "Explorez",
 		text: "Consultez ses indicateurs, chacun situé par rapport à la médiane des communes couvertes.",
 	},
 	{
-		label: "Étape 3",
 		title: "Comparez",
 		text: "Lisez les scores acheteur, locataire et investisseur de la commune et la façon dont ils sont calculés.",
 	},
@@ -134,7 +125,7 @@ export const HomePage = ({
 										color="foregroundSecondary"
 										variant="body"
 									>
-										Populaires :
+										Plus grandes communes :
 									</Typography>
 								</Box>
 								{popularCities.map((city) => {
@@ -173,13 +164,26 @@ export const HomePage = ({
 					>
 						{TOPICS.map((topic) => {
 							return (
-								<Feature
+								<Stack
 									key={topic.label}
-									title={topic.label}
-									icon={topic.icon}
+									alignItems="stretch"
+									gap={1}
 								>
-									{topic.text}
-								</Feature>
+									<Box
+										as="h3"
+										color="foregroundPrimary"
+										fontSize="base"
+										fontWeight="bold"
+									>
+										{topic.label}
+									</Box>
+									<Typography
+										color="foregroundSecondary"
+										variant="body"
+									>
+										{topic.text}
+									</Typography>
+								</Stack>
 							);
 						})}
 					</Grid>
@@ -193,7 +197,7 @@ export const HomePage = ({
 					<Steps
 						items={STEPS.map((step) => {
 							return {
-								title: `${step.label} · ${step.title}`,
+								title: step.title,
 								description: step.text,
 							};
 						})}

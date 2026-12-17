@@ -249,7 +249,7 @@ export const CityPage = ({
 						id="environnement"
 						title="Cadre de vie et nuisances"
 						description="Occupation du sol, climat, air et bruit."
-						icon="sparkle"
+						icon="droplet"
 					>
 						<LivingEnvironmentSection profile={profile} />
 						<NoiseSection profile={profile} />
@@ -393,7 +393,6 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 								value: profile.income?.medianLivingStandard,
 							}}
 							hint={`Par unité de consommation. ${yearHint(profile.income?.year) ?? ""}`.trim()}
-							icon="sparkle"
 							value={formatOptional(
 								profile.income?.medianLivingStandard,
 								formatEuros,
@@ -406,7 +405,6 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 								value: profile.income?.povertyRate,
 							}}
 							hint="Sous 60 % du niveau de vie médian national."
-							icon="alertTriangle"
 							value={formatOptional(profile.income?.povertyRate, formatPercent)}
 						/>
 						<KeyFigure
@@ -416,7 +414,6 @@ const HabitantsTheme = ({ available, profile }: ThemeProps) => {
 								value: profile.employment?.unemploymentRate,
 							}}
 							hint={`Au sens du recensement. ${yearHint(profile.employment?.year) ?? ""}`.trim()}
-							icon="assign"
 							value={formatOptional(
 								profile.employment?.unemploymentRate,
 								formatPercent,
@@ -470,7 +467,6 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 								profile.schools.primarySchools,
 								profile.population,
 							)}
-							icon="book"
 							value={formatInteger(profile.schools.primarySchools)}
 						/>
 						<KeyFigure
@@ -486,7 +482,6 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 								profile.schools.middleSchools,
 								profile.population,
 							)}
-							icon="book"
 							value={formatInteger(profile.schools.middleSchools)}
 						/>
 						<KeyFigure
@@ -502,7 +497,6 @@ const ServicesTheme = ({ available, profile }: ThemeProps) => {
 								profile.schools.highSchools,
 								profile.population,
 							)}
-							icon="book"
 							value={formatInteger(profile.schools.highSchools)}
 						/>
 					</Grid>
@@ -595,13 +589,12 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 				gap={4}
 				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 			>
-				{PERSONA_SCORES.map(({ label, icon, persona }) => {
+				{PERSONA_SCORES.map(({ label, persona }) => {
 					return (
 						<ScoreFigure
 							key={persona}
 							label={label}
 							hint={getScoreHint(profile, persona)}
-							icon={icon}
 							score={profile.benchmark.scores[persona].score}
 						/>
 					);
@@ -619,7 +612,6 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 						medians,
 					)}
 					hint={getBurglaryHint(profile)}
-					icon="alertTriangle"
 
 					value={formatOptional(burglary?.ratePerThousand, (rate) => {
 						return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
@@ -636,7 +628,6 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 							? undefined
 							: `Terrain à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}.`
 					}
-					icon="grid"
 
 					value={formatOptional(
 						profile.landPrices?.medianPricePerSquareMeter,
@@ -656,7 +647,6 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 							? undefined
 							: `Taux global voté en ${profile.localTaxes.year}.`
 					}
-					icon="calendar"
 
 					value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
 				/>
@@ -681,17 +671,14 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 const PERSONA_SCORES = [
 	{
 		label: "Score acheteur",
-		icon: "box",
 		persona: "buyer",
 	},
 	{
 		label: "Score locataire",
-		icon: "heart",
 		persona: "tenant",
 	},
 	{
 		label: "Score investisseur",
-		icon: "sparkle",
 		persona: "investor",
 	},
 ] as const;
@@ -864,7 +851,6 @@ const RealEstate = ({
 									? `Ventes ${realEstate.year}`
 									: `${formatInteger(market.salesCount)} ventes en ${realEstate.year}`
 							}
-							icon="star"
 
 							value={formatOptional(market?.medianPricePerSquareMeter, (value) => {
 								return `${formatEuros(value)} / m²`;
@@ -890,7 +876,6 @@ const RealEstate = ({
 									value: market?.rentPerSquareMeter,
 								}}
 								hint={getRentHint(rents, market)}
-								icon="calendar"
 
 								value={formatOptional(market?.rentPerSquareMeter, (value) => {
 									return `${value.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} € / m² / mois`;
@@ -902,7 +887,6 @@ const RealEstate = ({
 						label="Rendement locatif brut"
 						compare={{ metric: "rent.yield", value: rents.grossYield }}
 						hint="Loyer annuel d'annonce sur prix d'achat, avant charges et impôts."
-						icon="star"
 
 						value={formatOptional(rents.grossYield, formatPercent)}
 					/>
@@ -972,13 +956,12 @@ const PriceHistory = ({
 	const rentHistory = rents?.history ?? [];
 
 	const figures = [
-		{ label: "Prix des maisons", history: sales, icon: "star", market: "houses" },
-		{ label: "Prix des appartements", history: sales, icon: "star", market: "apartments" },
-		{ label: "Loyer des maisons", history: rentHistory, icon: "calendar", market: "houses" },
+		{ label: "Prix des maisons", history: sales, market: "houses" },
+		{ label: "Prix des appartements", history: sales, market: "apartments" },
+		{ label: "Loyer des maisons", history: rentHistory, market: "houses" },
 		{
 			label: "Loyer des appartements",
 			history: rentHistory,
-			icon: "calendar",
 			market: "apartments",
 		},
 	] as const;
@@ -992,7 +975,7 @@ const PriceHistory = ({
 				gap={4}
 				minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 			>
-				{figures.map(({ label, history, icon, market }) => {
+				{figures.map(({ label, history, market }) => {
 					const evolution = getEvolution(history, market);
 
 					return (
@@ -1004,7 +987,6 @@ const PriceHistory = ({
 									? undefined
 									: `Entre ${evolution.firstYear} et ${evolution.lastYear}.`
 							}
-							icon={icon}
 							value={formatEvolution(evolution)}
 						/>
 					);
@@ -1208,7 +1190,6 @@ const NaturalRisks = ({
 						)
 					}
 					hint="Zone de 1 à 5 : règles parasismiques."
-					icon="alertTriangle"
 					value={formatOptional(naturalRisks.seismicZone, (zone) => {
 						return `Zone ${zone}`;
 					})}
@@ -1224,7 +1205,6 @@ const NaturalRisks = ({
 						)
 					}
 					hint="Sol argileux : fissures possibles des fondations."
-					icon="droplet"
 					value={clay === undefined ? undefined : capitalize(clay.label)}
 				/>
 				<KeyFigure
@@ -1238,7 +1218,6 @@ const NaturalRisks = ({
 						)
 					}
 					hint="Catégorie de 1 à 3 : gaz du sol, à ventiler."
-					icon="bolt"
 					value={formatOptional(naturalRisks.radonPotential, (category) => {
 						return `Catégorie ${category}`;
 					})}
@@ -1252,7 +1231,6 @@ const NaturalRisks = ({
 					label="Catastrophes naturelles"
 					compare={{ metric: "disasters", value: naturalRisks.naturalDisasterCount }}
 					hint="Reconnaissances CatNat depuis 1982 : plusieurs peuvent viser un même événement."
-					icon="alertOctagon"
 					value={formatOptional(naturalRisks.naturalDisasterCount, formatInteger)}
 				/>
 				{naturalRisks.hazards.length === 0 ? (

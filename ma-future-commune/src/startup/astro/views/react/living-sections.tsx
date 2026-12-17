@@ -48,7 +48,6 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							value: municipalFinances.debtPerResident,
 						}}
 						hint={`Encours au 31 décembre. ${yearHint(municipalFinances.year) ?? ""}`.trim()}
-						icon="board"
 						value={formatPerResident(municipalFinances.debtPerResident)}
 					/>
 					<KeyFigure
@@ -58,7 +57,6 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							value: municipalFinances.debtRepaymentYears,
 						}}
 						hint="Années d'épargne pour rembourser : sain sous 8 ans, critique au-delà de 12."
-						icon="alertTriangle"
 						value={
 							municipalFinances.debtRepaymentYears === undefined
 								? "Épargne négative"
@@ -72,7 +70,6 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							value: municipalFinances.grossSavingsPerResident,
 						}}
 						hint="Finance les investissements."
-						icon="sparkle"
 						value={formatPerResident(municipalFinances.grossSavingsPerResident)}
 					/>
 					<KeyFigure
@@ -82,7 +79,6 @@ export const FinancesSection = ({ profile }: ProfileProps) => {
 							value: municipalFinances.investmentPerResident,
 						}}
 						hint="Équipements de l'année, très variable."
-						icon="pencil"
 						value={formatPerResident(municipalFinances.investmentPerResident)}
 					/>
 				</Grid>
@@ -120,7 +116,6 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 								? undefined
 								: `Sur ${formatInteger(energyPerformance.diagnosticCount)} diagnostics. G interdits à la location depuis 2025, F en 2028.`
 						}
-						icon="alertTriangle"
 						value={formatOptional(energyPerformance?.thermalSieveShare, formatPercent)}
 					/>
 					<KeyFigure
@@ -130,7 +125,6 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 							value: getEfficientShare(energyPerformance),
 						}}
 						hint="Part des diagnostics."
-						icon="sparkle"
 						value={formatOptional(getEfficientShare(energyPerformance), formatPercent)}
 					/>
 					<KeyFigure
@@ -140,7 +134,6 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 								? undefined
 								: `Moyenne ${buildingPermits.fromYear}-${buildingPermits.toYear}.`
 						}
-						icon="pencil"
 						value={formatOptional(buildingPermits?.averagePerYear, formatInteger)}
 					/>
 					<KeyFigure
@@ -150,7 +143,6 @@ export const HousingQualitySection = ({ profile }: ProfileProps) => {
 							value: buildingPermits?.perThousandDwellings,
 						}}
 						hint="Autorisés par an pour 1 000 logements."
-						icon="grid"
 						value={formatOptional(buildingPermits?.perThousandDwellings, formatDecimal)}
 					/>
 				</Grid>
@@ -192,7 +184,6 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 							label="APL aux généralistes"
 							compare={{ metric: "health.apl", value: medicalAccess.apl }}
 							hint={yearHint(medicalAccess.year)}
-							icon="heart"
 							value={formatDecimal(medicalAccess.apl)}
 						/>
 						<KeyFigure
@@ -202,7 +193,6 @@ export const HealthSection = ({ profile }: ProfileProps) => {
 								value: medicalAccess.aplUnder65,
 							}}
 							hint="Un écart avec l'APL annonce des départs à la retraite."
-							icon="alertTriangle"
 							value={formatDecimal(medicalAccess.aplUnder65)}
 						/>
 					</Grid>
@@ -240,7 +230,6 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 						label="Voiture"
 						compare={{ metric: "commuting.car", value: commuting.carShare }}
 						hint={`Part des actifs occupés. ${yearHint(commuting.year) ?? ""}`.trim()}
-						icon="list"
 						value={formatOptional(commuting.carShare, formatPercent)}
 					/>
 					<KeyFigure
@@ -249,7 +238,6 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 							metric: "commuting.publicTransport",
 							value: commuting.publicTransportShare,
 						}}
-						icon="list"
 						value={formatOptional(commuting.publicTransportShare, formatPercent)}
 					/>
 					<KeyFigure
@@ -258,14 +246,12 @@ export const CommutingSection = ({ profile }: ProfileProps) => {
 							metric: "commuting.activeModes",
 							value: commuting.activeModesShare,
 						}}
-						icon="list"
 						value={formatOptional(commuting.activeModesShare, formatPercent)}
 					/>
 					<KeyFigure
 						label="Travail dans la commune"
 						compare={{ metric: "commuting.localWork", value: commuting.localWorkShare }}
 						hint="Part des actifs occupés."
-						icon="assign"
 						value={formatOptional(commuting.localWorkShare, formatPercent)}
 					/>
 				</Grid>
@@ -322,13 +308,11 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 						value: landCover.naturalShare + landCover.waterShare,
 					}}
 					hint="Forêts, landes, zones humides, eau."
-					icon="sparkle"
 					value={formatPercent(landCover.naturalShare + landCover.waterShare)}
 				/>
 				<KeyFigure
 					label="Terres agricoles"
 					compare={{ metric: "land.agricultural", value: landCover.agriculturalShare }}
-					icon="grid"
 					value={formatPercent(landCover.agriculturalShare)}
 				/>
 				<KeyFigure
@@ -338,7 +322,6 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 						value: landCover.artificialisedShare,
 					}}
 					hint="Bâti, routes, zones industrielles."
-					icon="box"
 					value={formatPercent(landCover.artificialisedShare)}
 				/>
 				{consumptionPeriod !== undefined && (
@@ -346,7 +329,6 @@ const LandCover = ({ landCover }: { landCover: NonNullable<CityProfileOutput["la
 						label="Espaces consommés"
 						compare={{ metric: "land.consumed", value: landCover.consumedShare }}
 						hint={`Devenus bâtis, ${consumptionPeriod.firstYear}-${consumptionPeriod.lastYear}${landCover.consumedHectares === undefined ? "" : ` (${formatDecimal(landCover.consumedHectares)} ha)`}.`}
-						icon="pencil"
 						value={formatOptional(landCover.consumedShare, formatPercent)}
 					/>
 				)}
@@ -361,7 +343,6 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 	return (
 		<LabeledBlock
 			label={`Climat (station de ${climate.stationName}, à ${formatInteger(climate.stationDistanceKm)} km, ${climate.period})`}
-			icon="sparkle"
 		>
 			<Stack
 				alignItems="stretch"
@@ -378,7 +359,6 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 							value: climate.sunshineHoursPerYear,
 						}}
 						hint="Heures de soleil par an."
-						icon="sparkle"
 						value={formatOptional(climate.sunshineHoursPerYear, (hours) => {
 							return `${formatInteger(hours)} h / an`;
 						})}
@@ -387,19 +367,16 @@ const ClimateFigures = ({ climate }: { climate: NonNullable<CityProfileOutput["c
 						label="Jours de forte chaleur"
 						compare={{ metric: "climate.hotDays", value: climate.hotDaysPerYear }}
 						hint="Jours par an à 30 °C ou plus."
-						icon="alertTriangle"
 						value={formatOptional(climate.hotDaysPerYear, formatDecimal)}
 					/>
 					<KeyFigure
 						label="Jours de gel"
 						compare={{ metric: "climate.frostDays", value: climate.frostDaysPerYear }}
-						icon="alertTriangle"
 						value={formatOptional(climate.frostDaysPerYear, formatDecimal)}
 					/>
 					<KeyFigure
 						label="Précipitations"
 						compare={{ metric: "climate.rainfall", value: climate.annualRainfallMm }}
-						icon="alertOctagon"
 						value={`${formatInteger(climate.annualRainfallMm)} mm / an`}
 					/>
 				</Grid>
@@ -431,13 +408,11 @@ const AirQualityFigures = ({
 					label="Jours d'air mauvais"
 					compare={{ metric: "air.badDays", value: airQuality.badDaysShare }}
 					hint={`Sur ${formatInteger(airQuality.observedDays)} jours observés.`}
-					icon="alertOctagon"
 					value={formatOptional(airQuality.badDaysShare, formatPercent)}
 				/>
 				<KeyFigure
 					label="Jours d'air bon ou moyen"
 					compare={{ metric: "air.goodDays", value: airQuality.goodDaysShare }}
-					icon="sparkle"
 					value={formatOptional(airQuality.goodDaysShare, formatPercent)}
 				/>
 			</Grid>
@@ -539,18 +514,15 @@ export const NoiseSection = ({ profile }: ProfileProps) => {
 								<KeyFigure
 									label="Zone la plus exposée"
 									hint={`Exposition ${ZONE_LABELS[aircraftNoise.zone]} (A la plus bruyante, D la plus faible).`}
-									icon="alertOctagon"
 									value={`Zone ${aircraftNoise.zone}`}
 								/>
 								<KeyFigure
 									label="Aérodromes concernés"
-									icon="bolt"
 									value={aircraftNoise.airports.join(", ")}
 								/>
 								<KeyFigure
 									label="Part de la commune dans la zone"
 									hint="Estimation."
-									icon="grid"
 									value={`${formatInteger(aircraftNoise.exposedAreaPercentage)} %`}
 								/>
 							</Grid>

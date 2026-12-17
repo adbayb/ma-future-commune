@@ -123,7 +123,6 @@ const BuildingFigures = ({
 						? "Moins de 3 ventes récentes."
 						: `${formatInteger(landPrices.salesCount)} ventes, ${landPrices.fromYear}-${landPrices.toYear}`
 				}
-				icon="grid"
 
 				value={formatOptional(landPrices?.medianPricePerSquareMeter, (value) => {
 					return `${formatEuros(value)} / m²`;
@@ -136,7 +135,6 @@ const BuildingFigures = ({
 					value: landPrices?.medianPlotArea,
 				}}
 				hint="Parcelles de 150 à 3 000 m²."
-				icon="box"
 
 				value={formatOptional(landPrices?.medianPlotArea, (value) => {
 					return `${formatInteger(value)} m²`;
@@ -150,14 +148,12 @@ const BuildingFigures = ({
 						? `Part communale. ${yearHint(developmentTax?.year) ?? ""}`.trim()
 						: `Part communale ; jusqu'à ${formatPercent(developmentTax.maxSectorRate)} selon le secteur.`
 				}
-				icon="pencil"
 
 				value={formatOptional(developmentTax?.baseRate, formatPercent)}
 			/>
 			<KeyFigure
 				label="Zone ABC"
 				hint="De A bis (très tendu) à C ; fixe plafonds de ressources et prêt à taux zéro."
-				icon="star"
 
 				value={housingZone === undefined ? undefined : `Zone ${toZoneLabel(housingZone)}`}
 			/>
@@ -202,7 +198,6 @@ export const Services = ({ broadband, localServices, population }: ServicesProps
 						? undefined
 						: `${formatInteger(broadband.premises)} locaux, au ${formatDate(broadband.date)}.`
 				}
-				icon="bolt"
 
 				value={formatOptional(broadband?.fibreCoverageShare, formatPercent)}
 			/>
@@ -293,14 +288,12 @@ export const PopulationAndHousing = ({
 				<KeyFigure
 					label="Population"
 					compare={{ metric: "population", value: population }}
-					icon="heart"
 					value={`${formatInteger(population)} hab.`}
 				/>
 				<KeyFigure
 					label="Densité"
 					compare={{ metric: "density", value: density }}
 					hint={areaKm2 === undefined ? undefined : formatArea(areaKm2)}
-					icon="grid"
 					value={density === undefined ? undefined : `${formatInteger(density)} hab./km²`}
 				/>
 				<KeyFigure
@@ -311,7 +304,6 @@ export const PopulationAndHousing = ({
 							? undefined
 							: `De ${formatInteger(populationTrend.fromPopulation)} (${populationTrend.fromYear}) à ${formatInteger(populationTrend.toPopulation)} (${populationTrend.toYear}), soit ${formatSignedPercent(populationTrend.annualChangeRate)} par an`
 					}
-					icon="heart"
 
 					value={formatOptional(populationTrend?.changeRate, formatSignedPercent)}
 				/>
@@ -323,7 +315,6 @@ export const PopulationAndHousing = ({
 							? undefined
 							: `Sur ${formatInteger(housing.dwellings)} logements (${housing.year}).`
 					}
-					icon="box"
 
 					value={formatOptional(housing?.houseShare, formatPercent)}
 				/>
@@ -334,7 +325,6 @@ export const PopulationAndHousing = ({
 						value: housing?.ownerOccupiedShare,
 					}}
 					hint="Part des résidences principales."
-					icon="check"
 
 					value={formatOptional(housing?.ownerOccupiedShare, formatPercent)}
 				/>
@@ -342,7 +332,6 @@ export const PopulationAndHousing = ({
 					label="Logements vacants"
 					compare={{ metric: "housing.vacancy", value: housing?.vacancyShare }}
 					hint="Part des logements inoccupés."
-					icon="minus"
 
 					value={formatOptional(housing?.vacancyShare, formatPercent)}
 				/>
@@ -353,7 +342,6 @@ export const PopulationAndHousing = ({
 						value: housing?.secondaryResidenceShare,
 					}}
 					hint="Part du parc, séjours occasionnels."
-					icon="calendar"
 
 					value={formatOptional(housing?.secondaryResidenceShare, formatPercent)}
 				/>
@@ -361,7 +349,6 @@ export const PopulationAndHousing = ({
 					label="Locations dans le parc social"
 					compare={{ metric: "housing.socialRental", value: housing?.socialRentalShare }}
 					hint="Part des résidences principales."
-					icon="box"
 
 					value={formatOptional(housing?.socialRentalShare, formatPercent)}
 				/>
@@ -427,21 +414,18 @@ const AgeStructure = ({ age }: { age: AgeOutput }) => {
 					label="Moins de 20 ans"
 					compare={{ metric: "age.under20", value: age.under20Share }}
 					hint={`Part de la population. ${yearHint(age.year) ?? ""}`.trim()}
-					icon="heart"
 					value={formatPercent(age.under20Share)}
 				/>
 				<KeyFigure
 					label="65 ans et plus"
 					compare={{ metric: "age.senior", value: age.seniorShare }}
 					hint="Part de la population."
-					icon="heart"
 					value={formatPercent(age.seniorShare)}
 				/>
 				<KeyFigure
 					label="Indice de jeunesse"
 					compare={{ metric: "age.youthIndex", value: age.youthIndex }}
 					hint="Jeunes pour 100 seniors : au-dessus de 100, les jeunes dominent."
-					icon="sparkle"
 					value={formatOptional(age.youthIndex, (index) => {
 						return `${formatInteger(index)} pour 100`;
 					})}
