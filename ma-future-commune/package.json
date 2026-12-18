@@ -32,10 +32,10 @@
 	"devDependencies": {
 		"@astrojs/react": "7.1.10",
 		"@types/node": "26.6.12",
-		"@types/react": "19.3.3",
+		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
-		"astro": "7.5.1",
-		"knip": "6.56.0",
+		"astro": "7.5.2",
+		"knip": "6.56.2",
 		"tsx": "4.23.16",
 		"vitest": "5.1.2"
 	}
