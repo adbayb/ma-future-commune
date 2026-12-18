@@ -1,4 +1,14 @@
-import { Badge, Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
+import {
+	Badge,
+	Box,
+	Card,
+	Icon,
+	Link,
+	Progress,
+	Section,
+	Stack,
+	Typography,
+} from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
@@ -116,23 +126,20 @@ const FigureRow = ({
 	);
 };
 
-// Inside a `HighlightedPanel`, figures render as plain cells of one shared card.
-const HighlightedPanelContext = createContext(false);
+// Inside `HighlightedFigures`, figures render as plain cells on the page background.
+const HighlightedFiguresContext = createContext(false);
 
-// The figures that lead a page, grouped in one regular card.
-export const HighlightedPanel = ({ children }: { children: ReactNode }) => {
+// The figures that lead a page, laid out without any card so that they read as part of the headline.
+export const HighlightedFigures = ({ children }: { children: ReactNode }) => {
 	return (
-		<Card>
-			<HighlightedPanelContext.Provider value>
-				<Stack
-					alignItems="stretch"
-					gap={6}
-					paddingVertical={2}
-				>
-					{children}
-				</Stack>
-			</HighlightedPanelContext.Provider>
-		</Card>
+		<HighlightedFiguresContext.Provider value>
+			<Stack
+				alignItems="stretch"
+				gap={10}
+			>
+				{children}
+			</Stack>
+		</HighlightedFiguresContext.Provider>
 	);
 };
 
@@ -149,19 +156,44 @@ const PanelCell = ({
 	footer?: ReactNode;
 	hint?: string | undefined;
 	size: "large" | "medium";
-	value: string;
+	value: ReactNode;
 }) => {
-	return (
-		<Stack
-			alignItems="stretch"
-			gap={1}
-		>
+	const hintElement =
+		hint === undefined ? undefined : (
 			<Typography
 				color="foregroundSecondary"
 				variant="caption"
 			>
-				{label}
+				{hint}
 			</Typography>
+		);
+
+	return (
+		<Box
+			display="flex"
+			flexDirection="column"
+			gap={2}
+			unsafe_style={{ height: "100%" }}
+		>
+			{size === "large" ? (
+				// A score names a verdict, so its label reads as a heading, not as a caption.
+				<Box
+					as="p"
+					color="foregroundPrimary"
+					fontSize="lg"
+					fontWeight="semibold"
+					lineHeight="tight"
+				>
+					{label}
+				</Box>
+			) : (
+				<Typography
+					color="foregroundSecondary"
+					variant="caption"
+				>
+					{label}
+				</Typography>
+			)}
 			<Box
 				as="p"
 				color="foregroundPrimary"
@@ -173,17 +205,49 @@ const PanelCell = ({
 			>
 				{value}
 			</Box>
-			{hint !== undefined && (
-				<Typography
-					color="foregroundSecondary"
-					variant="caption"
-				>
-					{hint}
-				</Typography>
-			)}
+			{hintElement !== undefined && size === "medium" && hintElement}
 			{children}
-			{footer !== undefined && <Box paddingTop={1}>{footer}</Box>}
-		</Stack>
+			{footer !== undefined && (
+				// Pinned to the bottom edge, so that it lines up across a row of cells.
+				<Box
+					paddingTop={2}
+					unsafe_style={{ marginTop: "auto" }}
+				>
+					{footer}
+				</Box>
+			)}
+			{/* A large figure ends with its hint, so that the optional line never shifts the rows above it. */}
+			{size === "large" && hintElement}
+		</Box>
+	);
+};
+
+// A link laid out like the other highlighted figures, for a source that is not a figure itself.
+export const HighlightedLink = ({
+	label,
+	hint,
+	href,
+	linkLabel,
+}: {
+	label: string;
+	hint: string;
+	href: string;
+	linkLabel: string;
+}) => {
+	return (
+		<PanelCell
+			label={label}
+			hint={hint}
+			size="medium"
+			value={
+				<Link
+					href={href}
+					isExternal
+				>
+					{linkLabel}
+				</Link>
+			}
+		/>
 	);
 };
 
@@ -213,7 +277,7 @@ export const KeyFigure = ({
 }: KeyFigureProps) => {
 	const medians = useContext(NationalMediansContext);
 	const isInList = useContext(FigureListContext);
-	const isInPanel = useContext(HighlightedPanelContext);
+	const isInPanel = useContext(HighlightedFiguresContext);
 
 	if (value === undefined) {
 		return;
@@ -304,7 +368,12 @@ export const ScoreFigure = ({ label, hint, score }: ScoreFigureProps) => {
 			hint={hint}
 			size="large"
 			value={`${score} / 100`}
-		/>
+		>
+			<Progress
+				accessibilityLabel={`${label} : ${score} sur 100`}
+				value={score}
+			/>
+		</PanelCell>
 	);
 };
 
@@ -396,7 +465,7 @@ export const DataSection = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={14}
+				gap={16}
 			>
 				{children}
 			</Stack>
@@ -415,11 +484,11 @@ export const DataSubSection = ({
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={6}
+			gap={8}
 		>
 			<Stack
 				alignItems="stretch"
-				gap={2}
+				gap={3}
 			>
 				<Box
 					as="h3"

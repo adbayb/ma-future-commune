@@ -33,7 +33,7 @@ export const CitiesPage = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={8}
+				gap={10}
 			>
 				<PageHeader
 					title="Toutes les communes"
@@ -86,7 +86,7 @@ export const CitiesPage = ({
 					id="liste-communes"
 					display="flex"
 					flexDirection="column"
-					gap={3}
+					gap={4}
 				>
 					{departments.map(({ department, departmentCities }) => {
 						return (

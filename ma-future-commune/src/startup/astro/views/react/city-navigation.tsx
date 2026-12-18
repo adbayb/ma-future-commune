@@ -63,7 +63,7 @@ export const CityNavigation = () => {
 			borderRadius="xl"
 			borderStyle="solid"
 			borderWidth={1}
-			marginBottom={4}
+			marginBottom={8}
 			paddingHorizontal={2}
 			paddingVertical={1.5}
 			unsafe_style={{ position: "sticky", top: 8, zIndex: 20 }}

@@ -109,7 +109,7 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 			>
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={6}
 				>
 					<Typography variant="body">
 						Chaque indicateur est classé parmi les communes disposant de la même année
@@ -210,7 +210,7 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 			>
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={6}
 				>
 					<Typography variant="body">
 						Un taux fiscal, un prix, un loyer, un taux de cambriolage, de chômage, de
@@ -269,7 +269,7 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 			>
 				<Stack
 					alignItems="stretch"
-					gap={4}
+					gap={6}
 				>
 					<Typography variant="body">
 						Les scores ne mesurent pas l&apos;efficacité réelle des dépenses publiques :

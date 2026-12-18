@@ -72,7 +72,7 @@ export const HomePage = ({
 			>
 				<Stack
 					alignItems="stretch"
-					gap={6}
+					gap={8}
 				>
 					<PageHeader
 						title="Ma future commune"
@@ -81,7 +81,7 @@ export const HomePage = ({
 					/>
 					<Stack
 						alignItems="stretch"
-						gap={5}
+						gap={6}
 					>
 						{children}
 						<Box
@@ -129,7 +129,7 @@ export const HomePage = ({
 				<Separator />
 				<Stack
 					alignItems="stretch"
-					gap={6}
+					gap={8}
 				>
 					<Typography variant="subTitle">Ce que vous y trouverez</Typography>
 					<Grid
@@ -141,7 +141,7 @@ export const HomePage = ({
 								<Stack
 									key={topic.label}
 									alignItems="stretch"
-									gap={1}
+									gap={2}
 								>
 									<Box
 										as="h3"

@@ -6,7 +6,6 @@ import {
 	Callout,
 	Grid,
 	Link,
-	PageHeader,
 	Progress,
 	Separator,
 	Stack,
@@ -27,7 +26,8 @@ import {
 	KeyFigure,
 	NationalMediansContext,
 	LabeledBlock,
-	HighlightedPanel,
+	HighlightedFigures,
+	HighlightedLink,
 	ScoreFigure,
 	UNAVAILABLE_LABEL,
 } from "./data-display";
@@ -107,8 +107,8 @@ export const CityPage = ({
 				>
 					<Stack
 						alignItems="stretch"
-						gap={8}
-						paddingBottom={8}
+						gap={10}
+						paddingBottom={10}
 					>
 						<Box
 							alignItems="center"
@@ -139,21 +139,22 @@ export const CityPage = ({
 								</Box>
 							)}
 						</Box>
-						<Stack
-							alignItems="stretch"
-							gap={4}
+						{/* Same markup as `PageHeader`, with the facts line kept close to the name it qualifies. */}
+						<Box
+							as="header"
+							display="flex"
+							flexDirection="column"
+							gap={2}
 						>
-							<PageHeader
-								title={profile.name}
-								description={describeCity(profile)}
-							/>
-						</Stack>
+							<Typography variant="title">{profile.name}</Typography>
+							<Typography>{describeCity(profile)}</Typography>
+						</Box>
 					</Stack>
 
 					<Stack
 						alignItems="stretch"
-						gap={8}
-						paddingBottom={14}
+						gap={10}
+						paddingBottom={16}
 					>
 						<KeyFigures
 							baseUrl={baseUrl}
@@ -569,9 +570,9 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 			alignItems="stretch"
 			gap={4}
 		>
-			<HighlightedPanel>
+			<HighlightedFigures>
 				<Grid
-					gap={4}
+					gap={8}
 					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 				>
 					{PERSONA_SCORES.map(({ label, persona }) => {
@@ -600,7 +601,7 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 				</Typography>
 				<Separator />
 				<Grid
-					gap={4}
+					gap={8}
 					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
 				>
 					<KeyFigure
@@ -611,7 +612,6 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 							medians,
 						)}
 						hint={getBurglaryHint(profile)}
-
 						value={formatOptional(burglary?.ratePerThousand, (rate) => {
 							return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
 						})}
@@ -649,20 +649,14 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 
 						value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
 					/>
+					<HighlightedLink
+						label="Avis des habitants"
+						hint="Avis volontaires et subjectifs, pas forcément représentatifs."
+						href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+						linkLabel="Ville Idéale"
+					/>
 				</Grid>
-			</HighlightedPanel>
-			<Typography
-				color="foregroundSecondary"
-				variant="caption"
-			>
-				Avis volontaires et subjectifs, pas forcément représentatifs :{" "}
-				<Link
-					href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
-					isExternal
-				>
-					avis des habitants sur Ville Idéale
-				</Link>
-			</Typography>
+			</HighlightedFigures>
 		</Stack>
 	);
 };
