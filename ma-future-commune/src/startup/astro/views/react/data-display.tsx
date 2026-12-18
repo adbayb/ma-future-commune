@@ -207,15 +207,7 @@ const PanelCell = ({
 			</Box>
 			{hintElement !== undefined && size === "medium" && hintElement}
 			{children}
-			{footer !== undefined && (
-				// Pinned to the bottom edge, so that it lines up across a row of cells.
-				<Box
-					paddingTop={2}
-					unsafe_style={{ marginTop: "auto" }}
-				>
-					{footer}
-				</Box>
-			)}
+			{footer !== undefined && <Box paddingTop={2}>{footer}</Box>}
 			{/* A large figure ends with its hint, so that the optional line never shifts the rows above it. */}
 			{size === "large" && hintElement}
 		</Box>
