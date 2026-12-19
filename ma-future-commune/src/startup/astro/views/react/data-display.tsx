@@ -1,14 +1,4 @@
-import {
-	Badge,
-	Box,
-	Card,
-	Icon,
-	Link,
-	Progress,
-	Section,
-	Stack,
-	Typography,
-} from "@adbayb/design-system";
+import { Badge, Box, Card, Icon, Link, Section, Stack, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
@@ -132,14 +122,7 @@ const HighlightedFiguresContext = createContext(false);
 // The figures that lead a page, laid out without any card so that they read as part of the headline.
 export const HighlightedFigures = ({ children }: { children: ReactNode }) => {
 	return (
-		<HighlightedFiguresContext.Provider value>
-			<Stack
-				alignItems="stretch"
-				gap={10}
-			>
-				{children}
-			</Stack>
-		</HighlightedFiguresContext.Provider>
+		<HighlightedFiguresContext.Provider value>{children}</HighlightedFiguresContext.Provider>
 	);
 };
 
@@ -175,25 +158,12 @@ const PanelCell = ({
 			gap={2}
 			unsafe_style={{ height: "100%" }}
 		>
-			{size === "large" ? (
-				// A score names a verdict, so its label reads as a heading, not as a caption.
-				<Box
-					as="p"
-					color="foregroundPrimary"
-					fontSize="lg"
-					fontWeight="semibold"
-					lineHeight="tight"
-				>
-					{label}
-				</Box>
-			) : (
-				<Typography
-					color="foregroundSecondary"
-					variant="caption"
-				>
-					{label}
-				</Typography>
-			)}
+			<Typography
+				color="foregroundSecondary"
+				variant="body"
+			>
+				{label}
+			</Typography>
 			<Box
 				as="p"
 				color="foregroundPrimary"
@@ -360,12 +330,7 @@ export const ScoreFigure = ({ label, hint, score }: ScoreFigureProps) => {
 			hint={hint}
 			size="large"
 			value={`${score} / 100`}
-		>
-			<Progress
-				accessibilityLabel={`${label} : ${score} sur 100`}
-				value={score}
-			/>
-		</PanelCell>
+		/>
 	);
 };
 

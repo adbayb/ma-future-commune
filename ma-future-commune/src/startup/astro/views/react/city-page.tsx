@@ -570,93 +570,107 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 			alignItems="stretch"
 			gap={4}
 		>
-			<HighlightedFigures>
-				<Grid
-					gap={8}
-					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
-				>
-					{PERSONA_SCORES.map(({ label, persona }) => {
-						return (
-							<ScoreFigure
-								key={persona}
-								label={label}
-								hint={getScoreHint(profile, persona)}
-								score={profile.benchmark.scores[persona].score}
+			<Card>
+				<HighlightedFigures>
+					<Stack
+						alignItems="stretch"
+						gap={6}
+						paddingHorizontal={1}
+						paddingVertical={2}
+					>
+						<Grid
+							gap={8}
+							minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+						>
+							{PERSONA_SCORES.map(({ label, persona }) => {
+								return (
+									<ScoreFigure
+										key={persona}
+										label={label}
+										hint={getScoreHint(profile, persona)}
+										score={profile.benchmark.scores[persona].score}
+									/>
+								);
+							})}
+						</Grid>
+						<Typography
+							color="foregroundSecondary"
+							variant="caption"
+						>
+							{hasScore(profile) ? (
+								<>
+									<Link href={toHref(baseUrl, "score/")}>
+										Comprendre le calcul
+									</Link>{" "}
+									(indices indicatifs ; plus élevé est favorable)
+								</>
+							) : (
+								"Indices indicatifs ; plus élevé est favorable."
+							)}
+						</Typography>
+						<Separator />
+						<Grid
+							gap={8}
+							minColumnWidth={KEY_FIGURE_MIN_WIDTH}
+						>
+							<KeyFigure
+								label="Cambriolages de logement"
+								comparison={getOffenceComparison(
+									"Cambriolages de logement",
+									burglary?.ratePerThousand,
+									medians,
+								)}
+								hint={getBurglaryHint(profile)}
+								value={formatOptional(burglary?.ratePerThousand, (rate) => {
+									return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
+								})}
 							/>
-						);
-					})}
-				</Grid>
-				<Typography
-					color="foregroundSecondary"
-					variant="caption"
-				>
-					{hasScore(profile) ? (
-						<>
-							<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul</Link>{" "}
-							(indices indicatifs ; plus élevé est favorable)
-						</>
-					) : (
-						"Indices indicatifs ; plus élevé est favorable."
-					)}
-				</Typography>
-				<Separator />
-				<Grid
-					gap={8}
-					minColumnWidth={KEY_FIGURE_MIN_WIDTH}
-				>
-					<KeyFigure
-						label="Cambriolages de logement"
-						comparison={getOffenceComparison(
-							"Cambriolages de logement",
-							burglary?.ratePerThousand,
-							medians,
-						)}
-						hint={getBurglaryHint(profile)}
-						value={formatOptional(burglary?.ratePerThousand, (rate) => {
-							return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
-						})}
-					/>
-					<KeyFigure
-						label="Prix médian d'un terrain"
-						compare={{
-							metric: "landPrice.median",
-							value: profile.landPrices?.medianPricePerSquareMeter,
-						}}
-						hint={
-							profile.landPrices === undefined
-								? undefined
-								: `Terrain à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}.`
-						}
+							<KeyFigure
+								label="Prix médian d'un terrain"
+								compare={{
+									metric: "landPrice.median",
+									value: profile.landPrices?.medianPricePerSquareMeter,
+								}}
+								hint={
+									profile.landPrices === undefined
+										? undefined
+										: `Terrain à bâtir, ${profile.landPrices.fromYear}-${profile.landPrices.toYear}.`
+								}
 
-						value={formatOptional(
-							profile.landPrices?.medianPricePerSquareMeter,
-							(value) => {
-								return `${formatEuros(value)} / m²`;
-							},
-						)}
-					/>
-					<KeyFigure
-						label="Taxe foncière (bâti)"
-						compare={{
-							metric: "tax.developedLand",
-							value: profile.localTaxes?.developedLandRate,
-						}}
-						hint={
-							profile.localTaxes === undefined
-								? undefined
-								: `Taux global voté en ${profile.localTaxes.year}.`
-						}
+								value={formatOptional(
+									profile.landPrices?.medianPricePerSquareMeter,
+									(value) => {
+										return `${formatEuros(value)} / m²`;
+									},
+								)}
+							/>
+							<KeyFigure
+								label="Taxe foncière (bâti)"
+								compare={{
+									metric: "tax.developedLand",
+									value: profile.localTaxes?.developedLandRate,
+								}}
+								hint={
+									profile.localTaxes === undefined
+										? undefined
+										: `Taux global voté en ${profile.localTaxes.year}.`
+								}
 
-						value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
-					/>
-					<HighlightedLink
-						label="Avis des habitants"
-						hint="Avis volontaires et subjectifs, pas forcément représentatifs."
-						href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
-						linkLabel="Ville Idéale"
-					/>
-				</Grid>
-			</HighlightedFigures>
+								value={formatOptional(
+									profile.localTaxes?.developedLandRate,
+									formatPercent,
+								)}
+							/>
+							<HighlightedLink
+								label="Avis des habitants"
+								hint="Avis volontaires et subjectifs, pas forcément représentatifs."
+								href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+								linkLabel="Ville Idéale"
+							/>
+						</Grid>
+					</Stack>
+				</HighlightedFigures>
+			</Card>
 		</Stack>
 	);
 };

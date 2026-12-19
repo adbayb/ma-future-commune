@@ -31,4 +31,18 @@ describe(ScoreMethod, () => {
 		expect(html).toContain("Très favorable");
 		expect(html).toContain('href="/villes/"');
 	});
+
+	test("should show every profile criterion without a disclosure", () => {
+		const html = renderToStaticMarkup(<ScoreMethod baseUrl="/" />);
+
+		expect(html).not.toContain("<details");
+
+		const visibleHtml = html.replaceAll("&#x27;", "'");
+
+		for (const { criteria } of SCORE_PROFILES) {
+			for (const [label] of criteria) {
+				expect(visibleHtml).toContain(label);
+			}
+		}
+	});
 });

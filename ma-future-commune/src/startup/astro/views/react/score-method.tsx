@@ -1,4 +1,4 @@
-import { Badge, Box, Link, Progress, Section, Stack, Typography } from "@adbayb/design-system";
+import { Badge, Link, Progress, Section, Stack, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import { DATA_SOURCES } from "./data-sources";
 import { SCORE_BANDS } from "./score-bands";
@@ -93,8 +93,6 @@ export const SCORE_PROFILES: readonly Profile[] = [
 	},
 ];
 
-const VISIBLE_CRITERIA_COUNT = 8;
-
 export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 	return (
 		<Stack
@@ -157,9 +155,9 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 					>
 						<Stack
 							alignItems="stretch"
-							gap={4}
+							gap={3}
 						>
-							{criteria.slice(0, VISIBLE_CRITERIA_COUNT).map(([label, weight]) => {
+							{criteria.map(([label, weight]) => {
 								return (
 									<Progress
 										key={label}
@@ -168,36 +166,6 @@ export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 									/>
 								);
 							})}
-							{criteria.length > VISIBLE_CRITERIA_COUNT && (
-								<Box
-									as="details"
-									color="foregroundSecondary"
-								>
-									<Box
-										as="summary"
-										cursor="pointer"
-										marginBottom={4}
-									>
-										{`Voir les ${criteria.length - VISIBLE_CRITERIA_COUNT} autres critères`}
-									</Box>
-									<Stack
-										alignItems="stretch"
-										gap={4}
-									>
-										{criteria
-											.slice(VISIBLE_CRITERIA_COUNT)
-											.map(([label, weight]) => {
-												return (
-													<Progress
-														key={label}
-														label={label}
-														value={weight}
-													/>
-												);
-											})}
-									</Stack>
-								</Box>
-							)}
 						</Stack>
 					</Section>
 				);
