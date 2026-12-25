@@ -1,9 +1,9 @@
 ---
-import Layout from "../layout.astro";
 import type { ListCitiesPort } from "../../../../../hexagon";
 import { CitySearch } from "../../react/city-search";
 import { HomePage } from "../../react/home-page";
 import { toSearchIndex, toSearchOptions } from "../../react/search-index";
+import Layout from "../layout.astro";
 
 type Props = {
 	cities: Awaited<ReturnType<ListCitiesPort["listCities"]>>;
@@ -26,9 +26,9 @@ const searchOptions = toSearchOptions(
 		{
 			"@context": "https://schema.org",
 			"@type": "WebSite",
-			inLanguage: "fr",
-			name: "Ma future commune",
-			url: new URL(import.meta.env.BASE_URL, Astro.site).href,
+			"inLanguage": "fr",
+			"name": "Ma future commune",
+			"url": new URL(import.meta.env.BASE_URL, Astro.site).href,
 		},
 	]}
 	description="Consultez les indicateurs des communes françaises pour choisir où vivre : fiscalité, logement, sécurité, transports, écoles et risques."
@@ -47,6 +47,10 @@ const searchOptions = toSearchOptions(
 		/>
 	</HomePage>
 	<noscript slot="scripts">
-		<style>#recherche-commune { display: none; }</style>
+		<style>
+			#recherche-commune {
+				display: none;
+			}
+		</style>
 	</noscript>
 </Layout>

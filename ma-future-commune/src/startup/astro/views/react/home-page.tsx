@@ -68,7 +68,7 @@ export const HomePage = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={10}
+				gap={12}
 			>
 				<Stack
 					alignItems="stretch"

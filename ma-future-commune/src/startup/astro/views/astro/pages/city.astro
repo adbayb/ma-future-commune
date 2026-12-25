@@ -1,9 +1,9 @@
 ---
 import type { GetCityProfilesPort } from "../../../../../hexagon";
-import Layout from "../layout.astro";
-import { CitySearch } from "../../react/city-search";
 import { CityPage } from "../../react/city-page";
+import { CitySearch } from "../../react/city-search";
 import type { NationalMedians } from "../../react/national-medians";
+import Layout from "../layout.astro";
 
 type Props = {
 	isDemoData: boolean;
@@ -14,7 +14,12 @@ type Props = {
 
 const { isDemoData, nationalMedians, profile, snapshotExportedAt } = Astro.props;
 const population = new Intl.NumberFormat("fr-FR").format(profile.population);
-const place = profile.region === undefined ? profile.department.name : `${profile.department.name}, ${profile.region.name}`;
+
+const place =
+	profile.region === undefined
+		? profile.department.name
+		: `${profile.department.name}, ${profile.region.name}`;
+
 const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 
@@ -22,26 +27,26 @@ const structuredData = [
 	{
 		"@context": "https://schema.org",
 		"@type": "City",
-		containedInPlace: { name: profile.department.name, "@type": "AdministrativeArea" },
+		"containedInPlace": { "name": profile.department.name, "@type": "AdministrativeArea" },
 		...(profile.center === undefined
 			? {}
 			: {
 					geo: {
 						"@type": "GeoCoordinates",
-						latitude: profile.center.latitude,
-						longitude: profile.center.longitude,
+						"latitude": profile.center.latitude,
+						"longitude": profile.center.longitude,
 					},
 				}),
-		name: profile.name,
-		url: pageUrl,
+		"name": profile.name,
+		"url": pageUrl,
 	},
 	{
 		"@context": "https://schema.org",
 		"@type": "BreadcrumbList",
-		itemListElement: [
-			{ name: "Accueil", "@type": "ListItem", item: siteUrl, position: 1 },
-			{ name: "Communes", "@type": "ListItem", item: `${siteUrl}villes/`, position: 2 },
-			{ name: profile.name, "@type": "ListItem", position: 3 },
+		"itemListElement": [
+			{ "name": "Accueil", "@type": "ListItem", "item": siteUrl, "position": 1 },
+			{ "name": "Communes", "@type": "ListItem", "item": `${siteUrl}villes/`, "position": 2 },
+			{ "name": profile.name, "@type": "ListItem", "position": 3 },
 		],
 	},
 ];
@@ -68,9 +73,16 @@ const structuredData = [
 		/>
 	</CityPage>
 	<noscript slot="scripts">
-		<style>[data-city-search] { display: none; }</style>
+		<style>
+			[data-city-search] {
+				display: none;
+			}
+		</style>
 	</noscript>
-	<script is:inline slot="scripts">
+	<script
+		is:inline
+		slot="scripts"
+	>
 		// Closes the table of contents menu of narrow screens once a link is followed.
 		document.querySelectorAll("[data-toc-menu] a").forEach((link) => {
 			link.addEventListener("click", () => {
@@ -78,20 +90,29 @@ const structuredData = [
 			});
 		});
 	</script>
-	<script is:inline slot="scripts">
+	<script
+		is:inline
+		slot="scripts"
+	>
 		// Marks the table of contents link of the section being read as the current one.
 		const links = [...document.querySelectorAll("[data-toc-inline] [data-toc-link]")];
 
 		const sections = links
-			.map((link) => {return document.querySelector(link.getAttribute("href"))})
+			.map((link) => {
+				return document.querySelector(link.getAttribute("href"));
+			})
 			.filter(Boolean);
 
 		const markCurrent = () => {
 			const line = window.innerHeight * 0.3;
-			const current = sections.findLast((section) => {return section.getBoundingClientRect().top <= line});
+
+			const current = sections.findLast((section) => {
+				return section.getBoundingClientRect().top <= line;
+			});
 
 			for (const link of links) {
-				const isCurrent = current !== undefined && link.getAttribute("href") === `#${current.id}`;
+				const isCurrent =
+					current !== undefined && link.getAttribute("href") === `#${current.id}`;
 
 				if (isCurrent) {
 					link.setAttribute("aria-current", "true");
