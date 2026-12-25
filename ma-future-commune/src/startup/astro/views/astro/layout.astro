@@ -125,7 +125,7 @@ const inlineStyleSheets = import.meta.env.DEV
 		))}
 		<style is:global>
 			/* Anchored sections stop below the sticky table of contents. */
-			html {
+			:root {
 				scroll-padding-top: 4.5rem;
 			}
 
@@ -151,7 +151,7 @@ const inlineStyleSheets = import.meta.env.DEV
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
-				html {
+				:root {
 					scroll-behavior: smooth;
 				}
 			}

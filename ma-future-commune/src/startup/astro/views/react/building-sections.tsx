@@ -2,7 +2,6 @@ import { Callout, Card, Grid, Progress, Stack, Table, Typography } from "@adbayb
 import { useContext } from "react";
 import type { GetCityProfilesPort, HousingZone } from "../../../../hexagon";
 import {
-	FigureTable,
 	KeyFigure,
 	LabeledBlock,
 	NationalMediansContext,
@@ -285,7 +284,7 @@ export const PopulationAndHousing = ({
 			alignItems="stretch"
 			gap={4}
 		>
-			<FigureTable>
+			<Grid minColumnWidth="14rem">
 				<KeyFigure
 					label="Population"
 					compare={{ metric: "population", value: population }}
@@ -353,7 +352,7 @@ export const PopulationAndHousing = ({
 
 					value={formatOptional(housing?.socialRentalShare, formatPercent)}
 				/>
-			</FigureTable>
+			</Grid>
 			{age !== undefined && <AgeStructure age={age} />}
 		</Stack>
 	);
@@ -410,7 +409,7 @@ const AgeStructure = ({ age }: { age: AgeOutput }) => {
 			alignItems="stretch"
 			gap={4}
 		>
-			<FigureTable>
+			<Grid minColumnWidth="14rem">
 				<KeyFigure
 					label="Moins de 20 ans"
 					compare={{ metric: "age.under20", value: age.under20Share }}
@@ -431,7 +430,7 @@ const AgeStructure = ({ age }: { age: AgeOutput }) => {
 						return `${formatInteger(index)} pour 100`;
 					})}
 				/>
-			</FigureTable>
+			</Grid>
 			<Card
 				description="Part de chaque tranche d'âge."
 				eyebrow="Répartition par âge"
