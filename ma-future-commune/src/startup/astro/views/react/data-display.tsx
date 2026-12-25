@@ -44,7 +44,7 @@ export const FigureTable = ({ children }: { children: ReactNode }) => {
 	return (
 		<Box
 			backdropFilter="frosted"
-			backgroundColor="backgroundSurface"
+			backgroundColor="backgroundSurfaceMatte"
 			borderColor="borderPrimary"
 			borderRadius="2xl"
 			borderStyle="solid"
@@ -102,7 +102,7 @@ const FigureRow = ({
 				color="foregroundPrimary"
 				fontFamily="display"
 				fontSize="xl"
-				fontWeight="semibold"
+				fontWeight="bold"
 				letterSpacing="-0.01em"
 				lineHeight="tight"
 				unsafe_style={{ flex: "1 1 9rem", minWidth: 0 }}
@@ -453,7 +453,7 @@ export const DataSubSection = ({
 					color="foregroundPrimary"
 					fontFamily="display"
 					fontSize="xl"
-					fontWeight="semibold"
+					fontWeight="bold"
 					letterSpacing="-0.01em"
 					lineHeight="tight"
 				>
