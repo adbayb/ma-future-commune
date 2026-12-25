@@ -1,6 +1,6 @@
 {
 	"name": "ma-future-commune",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"private": true,
 	"description": "Ma future commune : comparer les communes françaises et choisir où vivre",
 	"homepage": "https://adbayb.github.io/ma-future-commune/",
