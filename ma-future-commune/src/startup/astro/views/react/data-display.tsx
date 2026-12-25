@@ -393,7 +393,7 @@ const getContent = (children: ReactNode | undefined, sources: DataSectionProps["
 	return (
 		<Stack
 			alignItems="stretch"
-			gap={8}
+			gap={6}
 		>
 			{children === undefined || children === null || children === false ? (
 				<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
@@ -422,7 +422,7 @@ export const DataSection = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={16}
+				gap={12}
 			>
 				{children}
 			</Stack>
@@ -483,7 +483,7 @@ const SourceLinks = ({ sources }: { sources: readonly { label: string; href: str
 			<Stack
 				flexWrap="wrap"
 				gap={3}
-				marginTop={2}
+				marginTop={3}
 				orientation="horizontal"
 			>
 				{sources.map((source) => {

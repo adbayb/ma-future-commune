@@ -95,9 +95,11 @@ export const SCORE_PROFILES: readonly Profile[] = [
 
 export const ScoreMethod = ({ baseUrl }: { baseUrl: string }) => {
 	return (
+		// Match the footer spacing of pages without a padded final section.
 		<Stack
 			alignItems="stretch"
 			gap="none"
+			marginBottom="-14"
 		>
 			<Section
 				id="lecture"

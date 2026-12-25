@@ -33,55 +33,60 @@ export const CitiesPage = ({
 		>
 			<Stack
 				alignItems="stretch"
-				gap={10}
+				gap={12}
 			>
 				<PageHeader
 					title="Toutes les communes"
 					description={`${formatInteger(cities.length)} communes réparties dans ${formatInteger(departments.length)} départements. Choisissez un département ou filtrez par nom.`}
 				/>
-				{/* Rendered up front so it never shifts the page; hidden without JavaScript, where it does nothing. */}
-				<Box
-					id="filtre-communes-conteneur"
-					display="flex"
-					flexDirection="column"
-					gap={2}
+				<Stack
+					alignItems="stretch"
+					gap={4}
 				>
-					<TextInput
-						id={CITIES_FILTER_ID}
-						accessibilityLabel="Filtrer les communes"
-						autoComplete="off"
-						icon="search"
-						placeholder="Filtrer les communes par nom"
-						type="search"
-					/>
+					{/* Rendered up front so it never shifts the page; hidden without JavaScript, where it does nothing. */}
 					<Box
-						id={CITIES_STATUS_ID}
-						aria-live="polite"
-						color="foregroundSecondary"
-						fontSize="sm"
-						// Reserves the line so the result count does not push the content down.
-						minHeight={24}
-					/>
-				</Box>
-				<Box
-					as="nav"
-					id="departements"
-					aria-label="Départements"
-					display="flex"
-					flexWrap="wrap"
-					gap={2}
-				>
-					{departments.map(({ department }) => {
-						return (
-							<Link
-								key={department.code}
-								href={`#${getDepartmentAnchor(department.code)}`}
-							>
-								{`${department.code} ${department.name}`}
-							</Link>
-						);
-					})}
-				</Box>
+						id="filtre-communes-conteneur"
+						display="flex"
+						flexDirection="column"
+						gap={2}
+					>
+						<TextInput
+							id={CITIES_FILTER_ID}
+							accessibilityLabel="Filtrer les communes"
+							autoComplete="off"
+							icon="search"
+							placeholder="Filtrer les communes par nom"
+							type="search"
+						/>
+						<Box
+							id={CITIES_STATUS_ID}
+							aria-live="polite"
+							color="foregroundSecondary"
+							fontSize="sm"
+							// Reserves the line so the result count does not push the content down.
+							minHeight={24}
+						/>
+					</Box>
+					<Box
+						as="nav"
+						id="departements"
+						aria-label="Départements"
+						display="flex"
+						flexWrap="wrap"
+						gap={4}
+					>
+						{departments.map(({ department }) => {
+							return (
+								<Link
+									key={department.code}
+									href={`#${getDepartmentAnchor(department.code)}`}
+								>
+									{`${department.code} ${department.name}`}
+								</Link>
+							);
+						})}
+					</Box>
+				</Stack>
 				<Box
 					id="liste-communes"
 					display="flex"

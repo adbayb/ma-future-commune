@@ -1,7 +1,7 @@
 ---
-import Layout from "../layout.astro";
 import type { ListCitiesPort } from "../../../../../hexagon";
 import { CITIES_FILTER_ID, CITIES_STATUS_ID, CitiesPage } from "../../react/cities-page";
+import Layout from "../layout.astro";
 
 type Props = {
 	cities: Awaited<ReturnType<ListCitiesPort["listCities"]>>;
@@ -74,7 +74,12 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 				const link = item.querySelector("a");
 				const department = item.closest("details").id.replace("departement-", "");
 
-				return { name: link.textContent, department, href: link.getAttribute("href"), text: normalize(link.textContent) };
+				return {
+					name: link.textContent,
+					department,
+					href: link.getAttribute("href"),
+					text: normalize(link.textContent),
+				};
 			});
 		};
 
@@ -170,7 +175,6 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 		if (input instanceof HTMLInputElement && container) {
 			let frame = 0;
 
-
 			// Build the index when the field gets focus, before the first keystroke needs it.
 			input.addEventListener(
 				"focus",
@@ -196,6 +200,10 @@ const { cities, isDemoData, snapshotExportedAt } = Astro.props;
 		openFromHash();
 	</script>
 	<noscript slot="scripts">
-		<style>#filtre-communes-conteneur { display: none; }</style>
+		<style>
+			#filtre-communes-conteneur {
+				display: none;
+			}
+		</style>
 	</noscript>
 </Layout>

@@ -154,7 +154,7 @@ export const CityPage = ({
 					<Stack
 						alignItems="stretch"
 						gap={10}
-						paddingBottom={16}
+						paddingBottom={12}
 					>
 						<KeyFigures
 							baseUrl={baseUrl}
