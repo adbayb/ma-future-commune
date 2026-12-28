@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { SdesBuildingPermitsAdapter } from "./sdes-building-permits";
+import { SdesSitadelBuildingPermitsAdapter } from "./sdes-sitadel-building-permits";
 
 const HEADER = '"ANNEE";"MOIS";"CODE_INSEE";"TYPE_LGT";"LOG_AUT";"LOG_COM";"SDP_AUT";"SDP_COM"';
 
@@ -26,7 +26,7 @@ describe("sdes building permits adapter", () => {
 			.fn()
 			.mockResolvedValue(`${HEADER}\n${csvOf(2025, 12)}\n${csvOf(2024, 12)}`);
 
-		const adapter = new SdesBuildingPermitsAdapter(getText, () => {
+		const adapter = new SdesSitadelBuildingPermitsAdapter(getText, () => {
 			return new Date("2026-12-13");
 		});
 
@@ -58,7 +58,7 @@ describe("sdes building permits adapter", () => {
 			.fn()
 			.mockResolvedValue(`${HEADER}\n${csvOf(2025, 12)}\n${csvOf(2024, 6)}`);
 
-		const adapter = new SdesBuildingPermitsAdapter(getText, () => {
+		const adapter = new SdesSitadelBuildingPermitsAdapter(getText, () => {
 			return new Date("2026-12-13");
 		});
 

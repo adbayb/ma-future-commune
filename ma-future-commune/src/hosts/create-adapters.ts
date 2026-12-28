@@ -14,9 +14,9 @@ import { FakeLocalTaxRatesAdapter } from "../adapters/data-economie-gouv/fake-lo
 import { FakeMunicipalFinancesAdapter } from "../adapters/data-economie-gouv/fake-municipal-finances";
 import { DataEducationGouvSchoolOfferAdapter } from "../adapters/data-education-gouv/data-education-gouv-school-offer";
 import { FakeSchoolOfferAdapter } from "../adapters/data-education-gouv/fake-school-offer";
-import { DataGouvCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/data-gouv-crime-statistics";
-import { DataGouvHousingZoneAdapter } from "../adapters/data-gouv-tabular/data-gouv-housing-zone";
-import { DataGouvRentsAdapter } from "../adapters/data-gouv-tabular/data-gouv-rents";
+import { DataGouvTabularCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/data-gouv-tabular-crime-statistics";
+import { DataGouvTabularHousingZoneAdapter } from "../adapters/data-gouv-tabular/data-gouv-tabular-housing-zone";
+import { DataGouvTabularRentsAdapter } from "../adapters/data-gouv-tabular/data-gouv-tabular-rents";
 import { FakeCrimeStatisticsAdapter } from "../adapters/data-gouv-tabular/fake-crime-statistics";
 import { FakeHousingZoneAdapter } from "../adapters/data-gouv-tabular/fake-housing-zone";
 import { FakeRentsAdapter } from "../adapters/data-gouv-tabular/fake-rents";
@@ -63,7 +63,7 @@ import { MinistereInterieurPresidentialElectionAdapter } from "../adapters/minis
 import { FakeLandCoverAdapter } from "../adapters/ofb-cerema/fake-land-cover";
 import { OfbCeremaLandCoverAdapter } from "../adapters/ofb-cerema/ofb-cerema-land-cover";
 import { FakeBuildingPermitsAdapter } from "../adapters/sdes-sitadel/fake-building-permits";
-import { SdesBuildingPermitsAdapter } from "../adapters/sdes-sitadel/sdes-building-permits";
+import { SdesSitadelBuildingPermitsAdapter } from "../adapters/sdes-sitadel/sdes-sitadel-building-permits";
 import { FakeTransportAdapter } from "../adapters/sncf/fake-transport";
 import { SncfTransportAdapter } from "../adapters/sncf/sncf-transport";
 import type { GetCityProfiles } from "../hexagon";
@@ -151,7 +151,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		broadbandCoverage: new ArcepBroadbandCoverageAdapter(
 			createTextClient({ timeoutMs: 120_000 }),
 		),
-		buildingPermits: new SdesBuildingPermitsAdapter(
+		buildingPermits: new SdesSitadelBuildingPermitsAdapter(
 			createTextClient({ concurrency: 1, timeoutMs: 600_000 }),
 		),
 		cityDirectory: new GeoApiGouvCityDirectoryAdapter({ getJson: geoApi }),
@@ -160,7 +160,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 			getText: createTextClient({ concurrency: 8 }),
 		}),
 		commuting: new InseeMelodiCommutingAdapter(inseeMelodi),
-		crimeStatistics: new DataGouvCrimeStatisticsAdapter(dataGouvTabular),
+		crimeStatistics: new DataGouvTabularCrimeStatisticsAdapter(dataGouvTabular),
 		developmentTax: new DataEconomieGouvDevelopmentTaxAdapter(
 			dataEconomie,
 			new Date().toISOString().slice(0, 10),
@@ -169,7 +169,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 		employmentStatistics: new InseeMelodiEmploymentStatisticsAdapter(inseeMelodi),
 		energyPerformance: new AdemeEnergyPerformanceAdapter(jsonClient({ concurrency: 4 })),
 		housingStock: new InseeMelodiHousingStockAdapter(inseeMelodi),
-		housingZoning: new DataGouvHousingZoneAdapter(dataGouvTabular),
+		housingZoning: new DataGouvTabularHousingZoneAdapter(dataGouvTabular),
 		incomeStatistics: new InseeMelodiIncomeStatisticsAdapter(inseeMelodi),
 		landCover: new OfbCeremaLandCoverAdapter(
 			createTextClient({ retries: 5, timeoutMs: 600_000 }),
@@ -201,7 +201,7 @@ export const createRealAdapters = (jsonCacheDirectory?: string): GetCityProfiles
 			createBytesClient({ concurrency: 2, retries: 3, timeoutMs: 120_000 }),
 		),
 		realEstatePrices: new CeremaDv3fRealEstatePricesAdapter(jsonClient({ concurrency: 4 })),
-		rents: new DataGouvRentsAdapter(dataGouvTabular),
+		rents: new DataGouvTabularRentsAdapter(dataGouvTabular),
 		schoolOffer: new DataEducationGouvSchoolOfferAdapter(jsonClient({ concurrency: 2 })),
 		transport: {
 			async findByCityCodes(cityCodes) {

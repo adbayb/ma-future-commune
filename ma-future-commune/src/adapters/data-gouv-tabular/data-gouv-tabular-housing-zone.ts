@@ -9,7 +9,7 @@ const RESOURCE_ID = "13f7282b-8a25-43ab-9713-8bb4e476df55";
 const ZONES: ReadonlySet<string> = new Set<string>(["A", "Abis", "B1", "B2", "C"]);
 
 /** Zoning ABC of housing market tension, from the data.gouv.fr tabular API. */
-export class DataGouvHousingZoneAdapter implements HousingZonePort {
+export class DataGouvTabularHousingZoneAdapter implements HousingZonePort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {
@@ -37,7 +37,8 @@ export class DataGouvHousingZoneAdapter implements HousingZonePort {
 					const zoneColumn = findColumn(row, "Zonage ABC");
 					const zone = zoneColumn === undefined ? undefined : toText(row[zoneColumn]);
 
-					return cityCode === undefined || !DataGouvHousingZoneAdapter.isHousingZone(zone)
+					return cityCode === undefined ||
+						!DataGouvTabularHousingZoneAdapter.isHousingZone(zone)
 						? []
 						: [[cityCode, new HousingZone({ code: zone })] as const];
 				});

@@ -27,7 +27,7 @@ type Totals = {
 };
 
 /** Dwellings authorised and started per year over the last full years, from a single national query. */
-export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
+export class SdesSitadelBuildingPermitsAdapter implements BuildingPermitsPort {
 	private readonly getText: GetText;
 
 	private readonly now: () => Date;
@@ -93,7 +93,7 @@ export class SdesBuildingPermitsAdapter implements BuildingPermitsPort {
 					const totalsByYear = totalsByCity.get(cityCode) ?? new Map<number, Totals>();
 
 					const totals =
-						totalsByYear.get(year) ?? SdesBuildingPermitsAdapter.createTotals();
+						totalsByYear.get(year) ?? SdesSitadelBuildingPermitsAdapter.createTotals();
 
 					if (row.TYPE_LGT === COLLECTIVE_TYPE) {
 						totals.authorisedCollectiveDwellings += authorised;

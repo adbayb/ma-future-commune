@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { Rents } from "../../hexagon";
-import { DataGouvRentsAdapter } from "./data-gouv-rents";
+import { DataGouvTabularRentsAdapter } from "./data-gouv-tabular-rents";
 
 const row = (cityCode: string, rent: number, type: string, count: number) => {
 	return { INSEE_C: cityCode, loypredm2: rent, nbobs_com: count, TYPPRED: type };
@@ -39,13 +39,13 @@ const createGetJson = (
 	return getJson;
 };
 
-describe(DataGouvRentsAdapter, () => {
+describe(DataGouvTabularRentsAdapter, () => {
 	test("should merge apartment and house rents by commune and flag estimated ones", async () => {
 		const getJson = createGetJson(APARTMENT_ROWS, HOUSE_ROWS, [
 			row("44109", 13.2, "commune", 900),
 		]);
 
-		const result = await new DataGouvRentsAdapter(getJson).findByCityCodes([
+		const result = await new DataGouvTabularRentsAdapter(getJson).findByCityCodes([
 			"44109",
 			"56260",
 			"99999",
@@ -89,7 +89,7 @@ describe(DataGouvRentsAdapter, () => {
 			[],
 		);
 
-		const result = await new DataGouvRentsAdapter(getJson).findByCityCodes(["75056"]);
+		const result = await new DataGouvTabularRentsAdapter(getJson).findByCityCodes(["75056"]);
 
 		expect(result.get("75056")).toStrictEqual(
 			new Rents({

@@ -37,12 +37,12 @@ const PAST_EDITIONS = [
 const COMMUNE_PREDICTION = "commune";
 
 /** Predicted asking rents per square meter, from the data.gouv.fr tabular API. */
-export class DataGouvRentsAdapter implements RentsPort {
+export class DataGouvTabularRentsAdapter implements RentsPort {
 	// Paris, Lyon and Marseille are published by arrondissement only.
 	private static readonly ARRONDISSEMENTS: Readonly<Record<string, readonly string[]>> = {
-		"13055": DataGouvRentsAdapter.range(13_201, 13_216),
-		"69123": DataGouvRentsAdapter.range(69_381, 69_389),
-		"75056": DataGouvRentsAdapter.range(75_101, 75_120),
+		"13055": DataGouvTabularRentsAdapter.range(13_201, 13_216),
+		"69123": DataGouvTabularRentsAdapter.range(69_381, 69_389),
+		"75056": DataGouvTabularRentsAdapter.range(75_101, 75_120),
 	};
 
 	private readonly getJson: GetJson;
@@ -138,23 +138,27 @@ export class DataGouvRentsAdapter implements RentsPort {
 			cityCodes,
 			async fetchBatch(batch) {
 				const rowCodes = batch.flatMap((cityCode) => {
-					return DataGouvRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [cityCode];
+					return DataGouvTabularRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [cityCode];
 				});
 
 				const [apartments, houses] = await Promise.all([
-					DataGouvRentsAdapter.fetchMarkets(getJson, APARTMENT_RESOURCE_ID, rowCodes),
-					DataGouvRentsAdapter.fetchMarkets(getJson, HOUSE_RESOURCE_ID, rowCodes),
+					DataGouvTabularRentsAdapter.fetchMarkets(
+						getJson,
+						APARTMENT_RESOURCE_ID,
+						rowCodes,
+					),
+					DataGouvTabularRentsAdapter.fetchMarkets(getJson, HOUSE_RESOURCE_ID, rowCodes),
 				]);
 
 				const pastEditions = await Promise.all(
 					PAST_EDITIONS.map(async (edition) => {
 						const [pastApartments, pastHouses] = await Promise.all([
-							DataGouvRentsAdapter.fetchMarkets(
+							DataGouvTabularRentsAdapter.fetchMarkets(
 								getJson,
 								edition.apartmentResourceId,
 								rowCodes,
 							),
-							DataGouvRentsAdapter.fetchMarkets(
+							DataGouvTabularRentsAdapter.fetchMarkets(
 								getJson,
 								edition.houseResourceId,
 								rowCodes,
@@ -170,24 +174,28 @@ export class DataGouvRentsAdapter implements RentsPort {
 				);
 
 				return batch.flatMap((cityCode) => {
-					const codes = DataGouvRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [cityCode];
+					const codes = DataGouvTabularRentsAdapter.ARRONDISSEMENTS[cityCode] ?? [
+						cityCode,
+					];
 
 					const rents = new Rents({
-						apartments: DataGouvRentsAdapter.mergeMarkets(codes, apartments),
+						apartments: DataGouvTabularRentsAdapter.mergeMarkets(codes, apartments),
 						history: [...pastEditions, { apartments, houses, year: YEAR }].map(
 							(edition) => {
 								return {
-									apartments: DataGouvRentsAdapter.mergeMarkets(
+									apartments: DataGouvTabularRentsAdapter.mergeMarkets(
 										codes,
 										edition.apartments,
 									)?.rentPerSquareMeter,
-									houses: DataGouvRentsAdapter.mergeMarkets(codes, edition.houses)
-										?.rentPerSquareMeter,
+									houses: DataGouvTabularRentsAdapter.mergeMarkets(
+										codes,
+										edition.houses,
+									)?.rentPerSquareMeter,
 									year: edition.year,
 								};
 							},
 						),
-						houses: DataGouvRentsAdapter.mergeMarkets(codes, houses),
+						houses: DataGouvTabularRentsAdapter.mergeMarkets(codes, houses),
 						year: YEAR,
 					});
 

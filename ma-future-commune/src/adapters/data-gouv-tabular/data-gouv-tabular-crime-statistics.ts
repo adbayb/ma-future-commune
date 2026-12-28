@@ -13,7 +13,7 @@ const CITY_CODE_PREFIX = "CODGEO";
 const PUBLISHED = "diff";
 
 /** Offences recorded by the police and the gendarmerie, from the data.gouv.fr tabular API. */
-export class DataGouvCrimeStatisticsAdapter implements CrimeStatisticsPort {
+export class DataGouvTabularCrimeStatisticsAdapter implements CrimeStatisticsPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {
