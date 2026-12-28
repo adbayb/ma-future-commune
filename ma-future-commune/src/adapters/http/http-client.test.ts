@@ -4,6 +4,7 @@ import {
 	createJsonClient,
 	createTextClient,
 	HttpTransportError,
+	isTransientHttpError,
 } from "./http-client";
 
 const failedBody = () => {
@@ -162,6 +163,41 @@ describe("shared HTTP retry boundaries", () => {
 		const cause = await request;
 
 		expect(cause).toBeInstanceOf(SyntaxError);
+		expect(isTransientHttpError(cause)).toBe(false);
+	});
+
+	test("should retry an HTML response and recover when JSON returns", async () => {
+		const fetcher = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(new Response("<!DOCTYPE html><html>Maintenance</html>"))
+			.mockResolvedValueOnce(Response.json({ recovered: true }));
+
+		const request = createJsonClient({ fetcher, retries: 1 })("https://example.test");
+
+		await vi.runAllTimersAsync();
+		await expect(request).resolves.toStrictEqual({ recovered: true });
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	});
+
+	test("should classify exhausted HTML responses as transient without logging their body", async () => {
+		const fetcher = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(new Response(" \n<html>Maintenance</html>"))
+			.mockResolvedValueOnce(new Response(" \n<html>Maintenance</html>"));
+
+		const request = captureFailure(
+			createJsonClient({ fetcher, retries: 1 })("https://example.test"),
+		);
+
+		await vi.runAllTimersAsync();
+
+		const error = await request;
+
+		expect(isTransientHttpError(error)).toBe(true);
+		expect(error).toBeInstanceOf(Error);
+		expect(String(error)).toContain("https://example.test");
+		expect(String(error)).not.toContain("Maintenance");
+		expect(fetcher).toHaveBeenCalledTimes(2);
 	});
 
 	test.each(["999999", new Date(Date.now() + 86_400_000).toUTCString()])(

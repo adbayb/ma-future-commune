@@ -24,6 +24,7 @@ type HttpErrorDetails = {
 
 // Error bodies are only inspected for short diagnostics; never buffer a large payload.
 const MAX_ERROR_BODY_LENGTH = 64 * 1024;
+const HTML_DOCUMENT_PATTERN = /^\s*<(?:!doctype\s+html\b|html\b)/iu;
 
 export class HttpError extends Error {
 	declare public readonly body: string | undefined;
@@ -77,6 +78,13 @@ const TRANSPORT_CODES = new Set([
 	"UND_ERR_SOCKET",
 ]);
 
+class HttpUnexpectedHtmlError extends Error {
+	public constructor(url: string) {
+		super(`Expected JSON but received HTML on ${url}`);
+		this.name = "HttpUnexpectedHtmlError";
+	}
+}
+
 export class HttpTransportError extends Error {
 	public constructor(url: string, cause: unknown) {
 		super(`Transport retries exhausted on ${url}`, { cause });
@@ -87,6 +95,7 @@ export class HttpTransportError extends Error {
 export const isTransientHttpError = (error: unknown): boolean => {
 	return (
 		error instanceof HttpTransportError ||
+		error instanceof HttpUnexpectedHtmlError ||
 		(error instanceof HttpError && RETRYABLE_STATUSES.has(error.status))
 	);
 };
@@ -98,8 +107,18 @@ export const isTransientHttpError = (error: unknown): boolean => {
  * @returns A function fetching a URL as JSON.
  */
 export const createJsonClient = (options: HttpClientOptions = {}): GetJson => {
-	return createHttpClient(options, { Accept: "application/json" }, async (response) => {
-		return response.json() as Promise<unknown>;
+	return createHttpClient(options, { Accept: "application/json" }, async (response, url) => {
+		const body = await response.text();
+
+		try {
+			return JSON.parse(body) as unknown;
+		} catch (error) {
+			if (error instanceof SyntaxError && HTML_DOCUMENT_PATTERN.test(body)) {
+				throw new HttpUnexpectedHtmlError(url);
+			}
+
+			throw error;
+		}
 	});
 };
 
@@ -219,7 +238,7 @@ class HttpClient<Body> {
 
 	private nextStartAt = 0;
 
-	private readonly readBody: (response: Response) => Promise<Body>;
+	private readonly readBody: (response: Response, url: string) => Promise<Body>;
 
 	private readonly retries: number;
 
@@ -230,7 +249,7 @@ class HttpClient<Body> {
 	public constructor(
 		options: HttpClientOptions,
 		headers: Readonly<Record<string, string>>,
-		readBody: (response: Response) => Promise<Body>,
+		readBody: (response: Response, url: string) => Promise<Body>,
 	) {
 		this.concurrency = options.concurrency ?? 4;
 		this.fetcher = options.fetcher ?? fetch;
@@ -318,7 +337,7 @@ class HttpClient<Body> {
 				throw await HttpError.fromResponse(url, response);
 			}
 
-			return await this.readBody(response);
+			return await this.readBody(response, url);
 		} catch (error) {
 			const transportFailure = HttpClient.isTransportFailure(error);
 
@@ -361,7 +380,7 @@ class HttpClient<Body> {
 const createHttpClient = <Body>(
 	options: HttpClientOptions,
 	headers: Readonly<Record<string, string>>,
-	readBody: (response: Response) => Promise<Body>,
+	readBody: (response: Response, url: string) => Promise<Body>,
 ): HttpRequest<Body> => {
 	const client = new HttpClient(options, headers, readBody);
 
