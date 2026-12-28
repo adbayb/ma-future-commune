@@ -49,6 +49,16 @@ describe("national snapshot validation", () => {
 		}).toThrow("fewer than 30000 communes");
 	});
 
+	test("should still reject a national source with no planning documents", async () => {
+		const planningDocument = {
+			findByCityCodes: vi.fn().mockResolvedValue(new Map()),
+		};
+
+		await expect(
+			guardNationalSource("planningDocument", planningDocument).findByCityCodes(["97411"]),
+		).rejects.toThrow("insufficient planningDocument coverage");
+	});
+
 	test("should reject a major drop in source coverage", async () => {
 		const sample = await createCitySnapshot(createFakeAdapters(), () => {
 			return new Date();

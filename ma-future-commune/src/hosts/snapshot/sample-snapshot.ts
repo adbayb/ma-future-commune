@@ -26,7 +26,7 @@ const SAMPLE_CITY_CODES: ReadonlySet<string> = new Set([
 	"97608",
 ]);
 
-// Sections every sample commune set must expose at least once when its source works.
+// Missing sample sections are diagnostic; national ingestion enforces source coverage.
 const SECTIONS = [
 	"age",
 	"aircraftNoise",
@@ -84,7 +84,8 @@ export const restrictToSample = (
 };
 
 /**
- * Reject a sample export whose directory or any source returned nothing.
+ * Reject an empty directory and warn about missing sections in the small sample. National ingestion
+ * checks source coverage and can reuse previous source snapshots after an outage.
  *
  * @param snapshot - Sample export.
  */
@@ -100,6 +101,8 @@ export const validateSampleSnapshot = (snapshot: CitySnapshot) => {
 	});
 
 	if (missingSections.length > 0) {
-		throw new Error(`Sample snapshot has no data for: ${missingSections.join(", ")}`);
+		console.warn(
+			`Sample snapshot has no data for: ${missingSections.join(", ")}. Continuing to national source coverage checks.`,
+		);
 	}
 };
