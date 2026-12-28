@@ -1,6 +1,6 @@
 import { City } from "../domain/city";
-import type { CityDirectoryPort } from "../ports/driven/city-directory-port";
-import type { ListCitiesPort } from "../ports/driver/list-cities-port";
+import type { CityDirectoryPort } from "../ports/driven/city-directory";
+import type { ListCitiesPort } from "../ports/driver/list-cities";
 
 export class ListCities implements ListCitiesPort {
 	private readonly cityDirectory: CityDirectoryPort;

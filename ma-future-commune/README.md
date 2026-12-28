@@ -86,11 +86,11 @@ Le job `ingest` restaure les points de reprise des API et les sauvegarde même a
 
 ### Architecture hexagonale
 
-Le code suit une architecture hexagonale : le cœur métier (`hexagon/`) ne dépend de rien, les adaptateurs et le démarrage dépendent de lui.
+Le code suit une architecture hexagonale : le cœur métier (`hexagon/`) ne dépend de rien, les adaptateurs et les hôtes dépendent de lui.
 
 ```mermaid
 flowchart LR
-    subgraph startup["startup/ : composition et points d'entrée"]
+    subgraph hosts["hosts/ : composition et points d'entrée"]
         astro["astro/ : routes, vues"]
         snapshot["snapshot/ : ingestion et instantanés"]
         wiring["create-adapters.ts"]
@@ -99,7 +99,7 @@ flowchart LR
     subgraph adapters["adapters/ : adaptateurs pilotés (driven)"]
         providers["API publiques, groupées par fournisseur"]
         http["http/ : client, reprise, lots, CSV"]
-        fake["fake-*-adapter.ts : échantillons hors ligne, à côté de chaque adaptateur réel"]
+        fake["fake-<role>.ts : échantillons hors ligne, à côté de chaque adaptateur réel"]
     end
 
     subgraph hexagon["hexagon/ : cœur métier, sans entrée/sortie"]
@@ -131,14 +131,14 @@ src/
 │   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
 │   ├── ports/driven/   # Contrats des sources de données
 │   └── use-cases/      # ListCities, GetCityProfiles
-├── adapters/           # Un dossier par fournisseur, client HTTP partagé (http/), adaptateurs de démonstration (fake-*-adapter.ts) à côté des adaptateurs réels, socle commun (fake/)
-└── startup/
+├── adapters/           # Fournisseurs, HTTP partagé (http/), adaptateurs Astro/React et doubles fake-<role>.ts
+└── hosts/
     ├── create-adapters.ts  # Composition : adaptateurs réels ou de démonstration
-    ├── astro/              # Routes (pages/), vues React et Astro (views/)
+    ├── astro/              # Routes, intégration Astro et commandes de vues
     └── snapshot/           # Format d'instantané et commande d'ingestion (index.ts)
 ```
 
-Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
+Les routes Astro dans `hosts/astro/pages/` fournissent les données aux vues React/Astro de `adapters/astro/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles.
 
 ### Ingestion des données et livraison
 
@@ -216,20 +216,20 @@ Pertinent : le site est un comparateur, les visiteurs présélectionnent plusieu
 
 **Première version (périmètre minimal)**
 
-1. **Résumé par commune** : un fichier `ville/<slug>/resume.json` (environ 1 à 2 Ko), généré depuis le `profile` que reçoit déjà `startup/astro/pages/city.astro`. Il contient :
+1. **Résumé par commune** : un fichier `ville/<slug>/resume.json` (environ 1 à 2 Ko), généré depuis le `profile` que reçoit déjà `hosts/astro/pages/city.astro`. Il contient :
     - les trois scores par profil et leur couverture ;
     - une dizaine d'indicateurs clés : prix au m², loyer, rendement brut, taxe foncière, niveau de vie médian, chômage, cambriolages, évolution de la population, etc. ;
     - pour chaque indicateur, le sens « meilleur » (plus bas ou plus haut), repris de `lowerIsBetter` dans `hexagon/domain/city-benchmark.ts` pour ne pas dupliquer cette connaissance.
     - Surcoût attendu : environ 50 Mo, très en deçà du budget CI de 900 Mo. Un index global unique est écarté : trop lourd à télécharger.
-2. **Page `/comparer/?villes=slug-a,slug-b[,slug-c]`** : page statique unique, adresse partageable, déclarée dans `ROUTES` de `astro.config.ts` (entrée `compare.astro` sous `startup/astro/pages/`).
-3. **Vue de comparaison** : îlot React sous `startup/astro/views/react/` qui télécharge uniquement les 2 ou 3 résumés demandés et affiche un tableau (colonnes : communes ; lignes : scores puis indicateurs). La meilleure valeur de chaque ligne est mise en évidence. Les communes s'ajoutent et se retirent avec le composant `CitySearch` existant (3 communes maximum). Sans JavaScript, un message l'indique et renvoie vers les fiches.
+2. **Page `/comparer/?villes=slug-a,slug-b[,slug-c]`** : page statique unique, adresse partageable, déclarée dans `ROUTES` de `astro.config.ts` (entrée `compare.astro` sous `hosts/astro/pages/`).
+3. **Vue de comparaison** : îlot React sous `adapters/astro/react/` qui télécharge uniquement les 2 ou 3 résumés demandés et affiche un tableau (colonnes : communes ; lignes : scores puis indicateurs). La meilleure valeur de chaque ligne est mise en évidence. Les communes s'ajoutent et se retirent avec le composant `CitySearch` existant (3 communes maximum). Sans JavaScript, un message l'indique et renvoie vers les fiches.
 4. **Point d'entrée** : un lien « Comparer » à côté du sélecteur de commune de la fiche, vers `/comparer/?villes=<commune courante>`.
 
 **Hors périmètre de la première version** : carte, graphiques, sélection mémorisée (`localStorage`), bouton « comparer » sur chaque carte de liste, comparaison de tous les indicateurs de la fiche (la page renvoie vers chaque fiche pour le détail).
 
 **Contraintes d'architecture** (voir [Architecture hexagonale](#architecture-hexagonale))
 
-- Le format du résumé et sa construction restent dans `startup/astro/`, sur le modèle de `search-index.json.ts` ; aucun import de composition depuis les vues.
+- Le format du résumé et sa construction restent dans `adapters/astro/`, sur le modèle de `search-index.ts` ; aucun import de composition depuis les vues.
 - Aucune nouvelle entité de domaine : le résumé est une vue des sorties existantes du port `GetCityProfilesPort`.
 
 **Tests**

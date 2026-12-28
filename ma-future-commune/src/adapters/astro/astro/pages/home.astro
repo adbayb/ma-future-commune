@@ -1,0 +1,56 @@
+---
+import type { ListCitiesPort } from "../../../../hexagon";
+import { CitySearch } from "../../react/city-search";
+import { HomePage } from "../../react/home-page";
+import { toSearchIndex, toSearchOptions } from "../../react/search-index";
+import Layout from "../layout.astro";
+
+type Props = {
+	cities: Awaited<ReturnType<ListCitiesPort["listCities"]>>;
+	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
+};
+
+const { cities, isDemoData, snapshotExportedAt } = Astro.props;
+// The full list is fetched after rendering (search-index.json): only the largest communes are inlined.
+const INLINE_OPTIONS_COUNT = 8;
+
+const searchOptions = toSearchOptions(
+	toSearchIndex(cities).slice(0, INLINE_OPTIONS_COUNT),
+	import.meta.env.BASE_URL,
+);
+---
+
+<Layout
+	structuredData={[
+		{
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			"inLanguage": "fr",
+			"name": "Ma future commune",
+			"url": new URL(import.meta.env.BASE_URL, Astro.site).href,
+		},
+	]}
+	description="Consultez les indicateurs des communes françaises pour choisir où vivre : fiscalité, logement, sécurité, transports, écoles et risques."
+	title="Ma future commune : choisir où vivre"
+>
+	<HomePage
+		baseUrl={import.meta.env.BASE_URL}
+		cities={cities}
+		isDemoData={isDemoData}
+		snapshotExportedAt={snapshotExportedAt}
+	>
+		<CitySearch
+			baseUrl={import.meta.env.BASE_URL}
+			options={searchOptions}
+			client:load
+		/>
+	</HomePage>
+	<noscript slot="scripts">
+		<style>
+			#recherche-commune {
+				display: none;
+			}
+		</style>
+	</noscript>
+</Layout>

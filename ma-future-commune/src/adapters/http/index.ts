@@ -1,10 +1,7 @@
-export { createCachedJsonClient } from "./create-cached-json-client";
-export type { GetBytes, GetJson, GetText, HttpClientOptions } from "./http-client";
+export type { GetBytes, GetJson, GetText } from "./http-client";
 
 export {
-	createBytesClient,
 	createJsonClient,
-	createTextClient,
 	HttpError,
 	HttpTransportError,
 	isTransientHttpError,
