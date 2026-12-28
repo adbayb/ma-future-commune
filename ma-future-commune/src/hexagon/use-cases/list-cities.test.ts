@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FakeCityDirectoryAdapter } from "../../adapters/geo-api-gouv/fake-city-directory-adapter";
+import { FakeCityDirectoryAdapter } from "../../adapters/geo-api-gouv/fake-city-directory";
 import { City } from "../domain/city";
 import { ListCities } from "./list-cities";
 

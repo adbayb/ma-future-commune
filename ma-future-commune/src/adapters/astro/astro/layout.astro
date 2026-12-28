@@ -1,0 +1,223 @@
+---
+import { getCriticalStyleSheets, getStyleSheets, theme } from "@adbayb/design-system";
+import { BUILD_VERSION } from "../build-version";
+import { shareIcons } from "../shared-icon-sprite";
+import {
+	prefixFontUrls,
+	registerStyleSheets,
+	SHARED_STYLE_SHEET_FILE,
+} from "../shared-style-sheet";
+
+type Props = {
+	title: string;
+	description: string;
+	/** Keeps the page out of search results (error pages). */
+	noindex?: boolean;
+	/** Schema.org JSON-LD objects describing the page. */
+	structuredData?: readonly Record<string, unknown>[];
+};
+
+const { title, description, noindex = false, structuredData = [] } = Astro.props;
+
+const canonicalUrl =
+	Astro.site === undefined ? undefined : new URL(Astro.url.pathname, Astro.site).href;
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/u, "/");
+const renderedHtml = await Astro.slots.render("default");
+// The dev server has no build step to write the shared icon sprite.
+const html = import.meta.env.DEV ? renderedHtml : shareIcons(renderedHtml, baseUrl);
+
+registerStyleSheets(getStyleSheets);
+
+/*
+ * The build links to one shared style sheet written once all pages are rendered; the dev server inlines
+ * the styles of the page instead.
+ */
+const inlineStyleSheets = import.meta.env.DEV
+	? getCriticalStyleSheets(html).map((styleSheet) => {
+			return Object.assign(styleSheet, {
+				content: prefixFontUrls(styleSheet.content, baseUrl),
+			});
+		})
+	: [];
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/>
+		<title>{title}</title>
+		<meta
+			name="theme-color"
+			content={theme.colors.backgroundCanvas}
+		/>
+		{noindex ? (
+			<meta
+				name="robots"
+				content="noindex"
+			/>
+		) : null}
+		{canonicalUrl === undefined || noindex ? null : (
+			<link
+				rel="canonical"
+				href={canonicalUrl}
+			/>
+		)}
+		<link
+			rel="sitemap"
+			type="application/xml"
+			href={`${baseUrl}sitemap.xml`}
+		/>
+		<meta
+			property="og:site_name"
+			content="Ma future commune"
+		/>
+		<meta
+			property="og:locale"
+			content="fr_FR"
+		/>
+		<meta
+			property="og:type"
+			content="website"
+		/>
+		<meta
+			property="og:title"
+			content={title}
+		/>
+		<meta
+			property="og:description"
+			content={description}
+		/>
+		{canonicalUrl === undefined || noindex ? null : (
+			<meta
+				property="og:url"
+				content={canonicalUrl}
+			/>
+		)}
+		{Astro.site === undefined ? null : (
+			<meta
+				property="og:image"
+				content={new URL(`${baseUrl}apple-touch-icon.png`, Astro.site).href}
+			/>
+		)}
+		<meta
+			name="twitter:card"
+			content="summary"
+		/>
+		<meta
+			name="twitter:title"
+			content={title}
+		/>
+		<meta
+			name="twitter:description"
+			content={description}
+		/>
+		{structuredData.map((data) => (
+			<script
+				is:inline
+				type="application/ld+json"
+				set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}
+			/>
+		))}
+		<style is:global>
+			/* Anchored sections stop below the sticky table of contents. */
+			:root {
+				scroll-padding-top: 4.5rem;
+			}
+
+			/* Table of contents of the city page: a menu on narrow screens, a row of links on wide ones. */
+			[data-toc-inline] {
+				display: none !important;
+			}
+
+			@media (min-width: 48rem) {
+				[data-toc-inline] {
+					display: flex !important;
+				}
+
+				[data-toc-menu] {
+					display: none !important;
+				}
+			}
+
+			/* The section being read: set by the page script on the table of contents link. */
+			[data-toc-link][aria-current] {
+				background-color: var(--colors-backgroundSecondaryActive);
+				color: var(--colors-foregroundPrimary);
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				:root {
+					scroll-behavior: smooth;
+				}
+			}
+		</style>
+		<meta
+			name="version"
+			content={BUILD_VERSION}
+		/>
+		<meta
+			name="description"
+			content={description}
+		/>
+		<link
+			rel="icon"
+			href={`${baseUrl}favicon.svg`}
+			type="image/svg+xml"
+		/>
+		<link
+			rel="icon"
+			href={`${baseUrl}favicon-32.png`}
+			type="image/png"
+			sizes="32x32"
+		/>
+		<link
+			rel="apple-touch-icon"
+			href={`${baseUrl}apple-touch-icon.png`}
+			sizes="180x180"
+		/>
+		{
+			// Both fonts are used above the fold: a late swap reflows the text (layout shift).
+			["InterTightVariable.woff2", "GeistVariable.woff2"].map((font) => (
+				<link
+					rel="preload"
+					href={`${baseUrl}${font}`}
+					as="font"
+					type="font/woff2"
+					crossorigin
+				/>
+			))
+		}
+		{import.meta.env.DEV ? null : (
+			<link
+				rel="stylesheet"
+				href={`${baseUrl}${SHARED_STYLE_SHEET_FILE}?v=${BUILD_VERSION}`}
+			/>
+		)}
+		{inlineStyleSheets.map((styleSheet) => (
+			<style
+				{...styleSheet.attributes}
+				set:html={styleSheet.content}
+			/>
+		))}
+		{
+			// Cookieless audience measurement (Cloudflare Web Analytics); the token is public by design.
+			import.meta.env.DEV ? null : (
+				<script
+					is:inline
+					type="module"
+					src="https://static.cloudflareinsights.com/beacon.min.js"
+					data-cf-beacon='{"token": "44694a43f1c24a918ad7bb7bf20a0f84"}'
+				/>
+			)
+		}
+	</head>
+	<body>
+		<Fragment set:html={html} />
+		<slot name="scripts" />
+	</body>
+</html>

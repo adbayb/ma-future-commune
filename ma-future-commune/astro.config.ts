@@ -2,10 +2,10 @@ import { fileURLToPath } from "node:url";
 import react from "@astrojs/react";
 import type { AstroIntegration, AstroUserConfig } from "astro";
 import { defineConfig } from "astro/config";
-import { writeSharedIconSprite } from "./src/startup/astro/shared-icon-sprite";
-import { writeSharedStyleSheet } from "./src/startup/astro/shared-style-sheet";
+import { writeSharedIconSprite } from "./src/adapters/astro/shared-icon-sprite";
+import { writeSharedStyleSheet } from "./src/adapters/astro/shared-style-sheet";
 
-const PAGES_DIRECTORY = "./src/startup/astro/pages";
+const PAGES_DIRECTORY = "./src/hosts/astro/pages";
 const BASE = "/ma-future-commune";
 
 const ROUTES = [

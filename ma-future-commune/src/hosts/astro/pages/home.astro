@@ -1,0 +1,12 @@
+---
+import Page from "../../../adapters/astro/astro/pages/home.astro";
+import { isDemoData, listCities, snapshotExportedAt } from "../index";
+
+const cities = await listCities();
+---
+
+<Page
+	cities={cities}
+	isDemoData={isDemoData}
+	snapshotExportedAt={snapshotExportedAt}
+/>

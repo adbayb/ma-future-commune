@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from "astro";
+import Page from "../../../adapters/astro/astro/pages/city.astro";
+import type { GetCityProfilesPort } from "../../../hexagon";
+import { getCityProfiles, getNationalMedians, isDemoData, snapshotExportedAt } from "../index";
+
+export const getStaticPaths = (async () => {
+	const profiles = await getCityProfiles();
+
+	return profiles.map((profile) => {
+		return { params: { slug: profile.slug }, props: { profile } };
+	});
+}) satisfies GetStaticPaths;
+
+type Props = { profile: Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number] };
+
+const { profile } = Astro.props;
+const nationalMedians = await getNationalMedians();
+---
+
+<Page
+	nationalMedians={nationalMedians}
+	profile={profile}
+	isDemoData={isDemoData}
+	snapshotExportedAt={snapshotExportedAt}
+/>
