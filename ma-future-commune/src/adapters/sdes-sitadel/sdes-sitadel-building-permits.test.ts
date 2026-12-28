@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { HttpError } from "../http";
 import { SdesSitadelBuildingPermitsAdapter } from "./sdes-sitadel-building-permits";
 
 const HEADER = '"ANNEE";"MOIS";"CODE_INSEE";"TYPE_LGT";"LOG_AUT";"LOG_COM";"SDP_AUT";"SDP_COM"';
@@ -69,5 +70,62 @@ describe("sdes building permits adapter", () => {
 				return year;
 			}),
 		).toStrictEqual([2025]);
+	});
+
+	test("should use the previous published vintage while the latest is embargoed", async () => {
+		const getText = vi
+			.fn()
+			.mockRejectedValueOnce(new HttpError("csv", 400))
+			.mockResolvedValueOnce(
+				JSON.stringify({
+					date_diffusion: "2026-12-30T07:45:00.000Z",
+					next_millesime_href:
+						"https://www.statistiques.developpement-durable.gouv.fr/catalogue?datafileMillesime=2026-11",
+				}),
+			)
+			.mockResolvedValueOnce(`${HEADER}\n${csvOf(2025, 12)}`);
+
+		const adapter = new SdesSitadelBuildingPermitsAdapter(getText, () => {
+			return new Date("2026-12-28");
+		});
+
+		const result = await adapter.findByCityCodes(["44109"]);
+
+		expect(result.get("44109")?.years[0]?.authorisedDwellings).toBe(1200);
+		expect(getText).toHaveBeenLastCalledWith(expect.stringContaining("millesime=2026-11"));
+	});
+
+	test.each([
+		{
+			date_diffusion: "2026-12-27T07:45:00.000Z",
+			next_millesime_href: "https://example.com/?datafileMillesime=2026-11",
+		},
+		{
+			date_diffusion: "2026-12-30T07:45:00.000Z",
+			next_millesime_href: "https://example.com/?datafileMillesime=invalid",
+		},
+		{ date_diffusion: "2026-12-30T07:45:00.000Z" },
+	])("should not hide a 400 without an available previous vintage: %o", async (metadata) => {
+		const failure = new HttpError("csv", 400);
+
+		const getText = vi
+			.fn()
+			.mockRejectedValueOnce(failure)
+			.mockResolvedValueOnce(JSON.stringify(metadata));
+
+		const adapter = new SdesSitadelBuildingPermitsAdapter(getText, () => {
+			return new Date("2026-12-28");
+		});
+
+		await expect(adapter.findByCityCodes(["44109"])).rejects.toHaveProperty("cause", failure);
+		expect(getText).toHaveBeenCalledTimes(2);
+	});
+
+	test("should not fall back on other HTTP errors", async () => {
+		const failure = new HttpError("csv", 403);
+		const getText = vi.fn().mockRejectedValue(failure);
+		const adapter = new SdesSitadelBuildingPermitsAdapter(getText);
+
+		await expect(adapter.findByCityCodes(["44109"])).rejects.toHaveProperty("cause", failure);
 	});
 });

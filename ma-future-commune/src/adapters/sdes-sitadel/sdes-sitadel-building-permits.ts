@@ -1,7 +1,7 @@
 import { BuildingPermits } from "../../hexagon";
 import type { BuildingPermitsPort } from "../../hexagon";
 import type { GetText } from "../http";
-import { iterateCsv, lookupInBatches, toNumber } from "../http";
+import { HttpError, iterateCsv, lookupInBatches, toNumber } from "../http";
 
 /*
  * "Logements autorisés et commencés, séries mensuelles communales" (SDES, base Sitadel), served by
@@ -10,7 +10,7 @@ import { iterateCsv, lookupInBatches, toNumber } from "../http";
  * whole period is requested once rather than per commune.
  */
 const FILE_URL =
-	"https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/577a8a66-4157-4787-b00a-031b61afea61/csv";
+	"https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/577a8a66-4157-4787-b00a-031b61afea61";
 
 const YEAR_COUNT = 5;
 const MONTHS_PER_YEAR = 12;
@@ -18,6 +18,7 @@ const MONTHS_PER_YEAR = 12;
 const FIRST_MONTH_WITH_LAST_YEAR = 2;
 const ALL_TYPES = "Tous Logements";
 const COLLECTIVE_TYPE = "Collectif";
+const VINTAGE_PATTERN = /^\d{4}-\d{2}$/u;
 
 type Totals = {
 	authorisedCollectiveDwellings: number;
@@ -51,6 +52,47 @@ export class SdesSitadelBuildingPermitsAdapter implements BuildingPermitsPort {
 		};
 	}
 
+	private static async getCsv(getText: GetText, query: URLSearchParams, today: Date) {
+		try {
+			return await getText(`${FILE_URL}/csv?${query.toString()}`);
+		} catch (error) {
+			if (!(error instanceof HttpError) || error.status !== 400) {
+				throw error;
+			}
+
+			let previousVintage: string | undefined;
+
+			try {
+				const metadata: unknown = JSON.parse(await getText(FILE_URL));
+
+				if (
+					typeof metadata === "object" &&
+					metadata !== null &&
+					"date_diffusion" in metadata &&
+					typeof metadata.date_diffusion === "string" &&
+					Date.parse(metadata.date_diffusion) > today.getTime() &&
+					"next_millesime_href" in metadata &&
+					typeof metadata.next_millesime_href === "string"
+				) {
+					previousVintage =
+						new URL(metadata.next_millesime_href).searchParams.get(
+							"datafileMillesime",
+						) ?? undefined;
+				}
+			} catch {
+				throw error;
+			}
+
+			if (previousVintage === undefined || !VINTAGE_PATTERN.test(previousVintage)) {
+				throw error;
+			}
+
+			query.set("millesime", previousVintage);
+
+			return getText(`${FILE_URL}/csv?${query.toString()}`);
+		}
+	}
+
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getText, now } = this;
 		const today = now();
@@ -73,7 +115,7 @@ export class SdesSitadelBuildingPermitsAdapter implements BuildingPermitsPort {
 					TYPE_LGT: `in:${ALL_TYPES},${COLLECTIVE_TYPE}`,
 				});
 
-				const text = await getText(`${FILE_URL}?${query.toString()}`);
+				const text = await SdesSitadelBuildingPermitsAdapter.getCsv(getText, query, today);
 				const totalsByCity = new Map<string, Map<number, Totals>>();
 
 				// Streamed: the five years amount to about 4 million rows (170 MB).
